@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "source": "GenRank.com",
+    "sourceUrl": "https://www.genrank.com/ko-kr/contest",
+    "measuredWeek": "2026-52",
+    "weekStart": "2026-12-20",
+    "collectedAt": "2026-12-21",
+    "collectionMethod": "contest-page",
+    "apiConnected": false,
+    "dataNote": "공개 API 키 없이 GenRank.com 공모전 페이지에 공개된 2026-52주 카테고리별 순위를 옮긴 스냅샷입니다. 순위와 장소 이름은 실제 공개 값입니다.",
+    "estimateNote": "AI별 응답 분할, 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 이동시간, 동선 현실성 점수, 동행별 가중치는 예시·추정 데이터입니다."
+  },
+  "categories": [
+    {
+      "key": "places-travel-attractions",
+      "name": "관광 명소",
+      "group": "장소 및 위치",
+      "rankings": [
+        { "rank": 1, "name": "N서울타워" },
+        { "rank": 2, "name": "국립중앙박물관" },
+        { "rank": 3, "name": "서울숲" }
+      ]
+    },
+    {
+      "key": "places-travel-mountains",
+      "name": "산 및 등산로",
+      "group": "장소 및 위치",
+      "rankings": [
+        { "rank": 1, "name": "설악산" },
+        { "rank": 2, "name": "아차산" },
+        { "rank": 3, "name": "덕유산" }
+      ]
+    },
+    {
+      "key": "places-travel-parks",
+      "name": "국립공원",
+      "group": "장소 및 위치",
+      "rankings": [
+        { "rank": 1, "name": "옐로스톤 국립공원" },
+        { "rank": 2, "name": "설악산 국립공원" },
+        { "rank": 3, "name": "지리산" }
+      ]
+    },
+    {
+      "key": "services-restaurant-brands",
+      "name": "외식 프랜차이즈",
+      "group": "서비스",
+      "rankings": [
+        { "rank": 1, "name": "맘스터치" },
+        { "rank": 2, "name": "샐러디" },
+        { "rank": 3, "name": "버거킹" },
+        { "rank": 4, "name": "동대문 엽기떡볶이" },
+        { "rank": 5, "name": "BBQ" }
+      ]
+    },
+    {
+      "key": "activities-social",
+      "name": "사교 활동",
+      "group": "활동 및 실천",
+      "rankings": [
+        { "rank": 1, "name": "보드게임 카페" },
+        { "rank": 2, "name": "방탈출" },
+        { "rank": 3, "name": "볼링" }
+      ]
+    },
+    {
+      "key": "events-cultural",
+      "name": "문화 이벤트",
+      "group": "이벤트 및 경험",
+      "rankings": [
+        { "rank": 1, "name": "화천 산천어축제" },
+        { "rank": 2, "name": "진해군항제" },
+        { "rank": 3, "name": "부산국제영화제" }
+      ]
+    }
+  ]
+}

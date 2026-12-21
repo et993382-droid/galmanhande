@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>갈만한데? — AI 환상 코스 vs 현실 동선 코스</title>
+    <meta
+      name="description"
+      content="AI가 추천한 주말 나들이 코스, 지도에 찍으면 말이 되나? GenRank 순위만 보고 이어 붙인 환상 코스와 출발 동네에서 실제로 돌 수 있는 현실 동선 코스를 나란히 비교해 드려요."
+    />
+    <meta name="theme-color" content="#FAF7F2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="갈만한데? — AI 환상 코스 vs 현실 동선 코스" />
+    <meta
+      property="og:description"
+      content="AI 순위표만 보고 이어 붙인 환상 코스 vs 출발 동네에서 실제로 돌 수 있는 현실 동선 코스. 지도와 거리로 바로 비교해 보세요."
+    />
+    <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <script type="module" crossorigin src="./assets/index-BgQWy2aC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-hrXNTcF7.css">
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="./" aria-label="갈만한데? 홈">갈만한데<span class="brand-q">?</span></a>
+          <span class="demo-badge" id="api-badge">AI 미연동 데모 · 일부 좌표 예시</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <p class="eyebrow">GenRank 개발·영상 공모전 2027 출품작</p>
+          <h1>AI가 뽑은 주말 코스,<br />지도에 찍으면 말이 되나?</h1>
+          <p class="lede">
+            이번 주말 아이·가족·연인과 어디 갈지 고민된다면 — 출발 동네만 고르세요. AI 순위표만 보고 이어 붙인
+            <b class="c-fantasy">환상 코스</b>와, 실제로 하루에 돌 수 있는
+            <b class="c-reality">현실 동선 코스</b>를 나란히 비교해 드려요.
+          </p>
+        </section>
+
+        <section class="picker" aria-label="조건 고르기">
+          <div class="pick-group">
+            <h2><span class="step">1</span>출발 동네</h2>
+            <div class="chips" id="chips-departure" role="group" aria-label="출발 동네"></div>
+          </div>
+          <div class="pick-group">
+            <h2><span class="step">2</span>누구와</h2>
+            <div class="chips" id="chips-companion" role="group" aria-label="동행"></div>
+            <p class="pick-hint" id="companion-hint"></p>
+          </div>
+          <div class="pick-group">
+            <h2><span class="step">3</span>추천 모드</h2>
+            <div class="chips" id="chips-mode" role="group" aria-label="추천 모드"></div>
+            <p class="pick-hint" id="mode-hint"></p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-generate">이 조건으로 코스 뽑기</button>
+        </section>
+
+        <section id="result" class="result" aria-live="polite"></section>
+
+        <section class="map-section" aria-label="코스 지도">
+          <div class="section-head">
+            <h2>한 장에 비교하기</h2>
+            <div class="legend" aria-hidden="true">
+              <span class="legend-item"><i class="swatch swatch--fantasy"></i>AI 환상 코스</span>
+              <span class="legend-item"><i class="swatch swatch--reality"></i>현실 동선 코스</span>
+              <span class="legend-item"><i class="swatch swatch--departure"></i>출발지</span>
+            </div>
+          </div>
+          <div class="map-tools" id="map-tools" role="group" aria-label="지도에 보여 줄 코스" hidden>
+            <button type="button" class="map-tool" data-focus="all" aria-pressed="true">전체 보기</button>
+            <button type="button" class="map-tool" data-focus="fantasy" aria-pressed="false">환상 코스만</button>
+            <button type="button" class="map-tool" data-focus="reality" aria-pressed="false">현실 코스만</button>
+          </div>
+          <div id="map" class="map" role="region" aria-label="출발지와 코스 장소를 표시한 지도"></div>
+          <p class="map-note" id="map-note">
+            지도 © OpenStreetMap contributors · 장소 좌표 일부는 예시·추정 · 핀을 누르면 지도 앱 링크가 열려요
+          </p>
+        </section>
+
+        <section class="share-section" aria-label="공유">
+          <h2>이 코스 공유하기</h2>
+          <p class="share-sub">같은 조건의 링크를 복사하거나, 1장 요약 카드를 저장해 카톡·릴스에 바로 올려보세요.</p>
+          <div class="share-buttons">
+            <button type="button" class="btn-chip" id="btn-copy-link">링크 복사</button>
+            <button type="button" class="btn-chip" id="btn-save-card">요약 카드 PNG 저장</button>
+            <button type="button" class="btn-chip" id="btn-copy-text">텍스트 복사</button>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="data-note" aria-label="데이터 안내">
+          <details>
+            <summary>데이터 안내 — 무엇이 실제 값이고 무엇이 추정인가요?</summary>
+            <div id="data-note-body"></div>
+          </details>
+        </section>
+      </main>
+
+      <footer class="fixed-foot">
+        <span id="foot-week">측정 주: 2026-52</span><span class="dot">·</span><span>출처: GenRank.com</span>
+      </footer>
+    </div>
+  </body>
+</html>

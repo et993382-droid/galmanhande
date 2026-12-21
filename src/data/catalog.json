@@ -1,0 +1,199 @@
+{
+  "note": "출발지 좌표는 역·동네 중심 근사치입니다. landmark 장소는 실제 좌표 근사치이고, sample-branch(프랜차이즈·활동)는 고정된 매장이 아니라 앞 장소 인근에 있다고 가정한 예시 좌표입니다. offsetKm은 앞 장소 기준 동/서·남/북 오프셋(km)입니다.",
+  "departures": [
+    { "id": "sangdo", "name": "상도동", "detail": "상도역 일대", "lat": 37.5012, "lng": 126.9495 },
+    { "id": "seoul", "name": "서울역", "detail": "서울역 광장", "lat": 37.5539, "lng": 126.9699 },
+    { "id": "gangnam", "name": "강남역", "detail": "강남대로", "lat": 37.4943, "lng": 127.0296 },
+    { "id": "hongdae", "name": "홍대입구", "detail": "홍대입구역", "lat": 37.5567, "lng": 126.9236 },
+    { "id": "pangyo", "name": "판교역", "detail": "판교테크노밸리", "lat": 37.3944, "lng": 127.1112 },
+    { "id": "suwon", "name": "수원역", "detail": "수원역 광장", "lat": 37.2655, "lng": 127.0002 }
+  ],
+  "companions": [
+    {
+      "id": "family",
+      "name": "아이·가족",
+      "tagline": "넓고 편한 명소 + 앉아서 노는 곳",
+      "tip": "아이와 함께라면 오전은 넓고 편한 명소, 오후는 앉아서 즐기는 보드게임 카페가 무난해요.",
+      "morning": {
+        "categories": ["places-travel-attractions", "places-travel-parks", "events-cultural"],
+        "categoryBias": { "places-travel-attractions": 1.3, "places-travel-parks": 1.1, "events-cultural": 1.0 },
+        "entityBias": {}
+      },
+      "lunch": {
+        "categories": ["services-restaurant-brands"],
+        "categoryBias": { "services-restaurant-brands": 1.0 },
+        "entityBias": {}
+      },
+      "afternoon": {
+        "categories": ["activities-social", "places-travel-attractions"],
+        "categoryBias": { "activities-social": 1.1, "places-travel-attractions": 1.0 },
+        "entityBias": { "보드게임 카페": 1.4 }
+      }
+    },
+    {
+      "id": "couple",
+      "name": "커플",
+      "tagline": "전망·분위기 + 체험 한 판",
+      "tip": "둘이서라면 오전은 전망 좋은 명소, 오후는 방탈출처럼 같이 머리 쓰는 체험이 잘 맞아요.",
+      "morning": {
+        "categories": ["places-travel-attractions", "events-cultural", "places-travel-parks"],
+        "categoryBias": { "places-travel-attractions": 1.1, "events-cultural": 1.3, "places-travel-parks": 0.8 },
+        "entityBias": {}
+      },
+      "lunch": {
+        "categories": ["services-restaurant-brands"],
+        "categoryBias": { "services-restaurant-brands": 1.0 },
+        "entityBias": { "샐러디": 1.15 }
+      },
+      "afternoon": {
+        "categories": ["activities-social", "places-travel-attractions"],
+        "categoryBias": { "activities-social": 1.2, "places-travel-attractions": 1.0 },
+        "entityBias": { "방탈출": 2.0 }
+      }
+    },
+    {
+      "id": "friends",
+      "name": "친구",
+      "tagline": "가볍게 산 → 먹고 → 놀기",
+      "tip": "친구들과라면 오전에 가까운 산을 가볍게 오르고, 점심 먹고 볼링 한 판이 깔끔해요.",
+      "morning": {
+        "categories": ["places-travel-mountains"],
+        "categoryBias": { "places-travel-mountains": 1.0 },
+        "entityBias": {}
+      },
+      "lunch": {
+        "categories": ["services-restaurant-brands"],
+        "categoryBias": { "services-restaurant-brands": 1.0 },
+        "entityBias": { "BBQ": 1.1 }
+      },
+      "afternoon": {
+        "categories": ["activities-social", "places-travel-attractions"],
+        "categoryBias": { "activities-social": 1.3, "places-travel-attractions": 1.0 },
+        "entityBias": { "볼링": 2.4 }
+      }
+    }
+  ],
+  "placeRules": {
+    "realityDistanceWeight": 4.0,
+    "fantasySlots": [
+      { "slot": "오전", "categoryKey": "places-travel-mountains" },
+      { "slot": "점심", "categoryKey": "services-restaurant-brands" },
+      { "slot": "오후", "categoryKey": "events-cultural" }
+    ]
+  },
+  "places": {
+    "places-travel-attractions::N서울타워": {
+      "coordinate": { "lat": 37.5513, "lng": 126.9883 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "N서울타워",
+      "areaHint": "서울 남산"
+    },
+    "places-travel-attractions::국립중앙박물관": {
+      "coordinate": { "lat": 37.524, "lng": 126.9803 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "국립중앙박물관",
+      "areaHint": "서울 용산"
+    },
+    "places-travel-attractions::서울숲": {
+      "coordinate": { "lat": 37.5436, "lng": 127.0447 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "서울숲",
+      "areaHint": "서울 성동"
+    },
+    "places-travel-mountains::설악산": {
+      "coordinate": { "lat": 38.1191, "lng": 128.4654 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "설악산",
+      "areaHint": "강원"
+    },
+    "places-travel-mountains::아차산": {
+      "coordinate": { "lat": 37.5591, "lng": 127.1023 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "아차산",
+      "areaHint": "서울 광진"
+    },
+    "places-travel-mountains::덕유산": {
+      "coordinate": { "lat": 35.8717, "lng": 127.7701 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "덕유산 국립공원",
+      "areaHint": "전북 무주"
+    },
+    "places-travel-parks::옐로스톤 국립공원": {
+      "coordinate": { "lat": 44.428, "lng": -110.5885 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "Yellowstone National Park",
+      "areaHint": "미국 와이오밍",
+      "overseas": true
+    },
+    "places-travel-parks::설악산 국립공원": {
+      "coordinate": { "lat": 38.1341, "lng": 128.4172 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "설악산국립공원",
+      "areaHint": "강원 인제"
+    },
+    "places-travel-parks::지리산": {
+      "coordinate": { "lat": 35.3312, "lng": 127.653 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "지리산국립공원",
+      "areaHint": "전남·전북·경남"
+    },
+    "events-cultural::화천 산천어축제": {
+      "coordinate": { "lat": 38.1059, "lng": 127.7106 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "화천 산천어축제",
+      "areaHint": "강원 화천"
+    },
+    "events-cultural::진해군항제": {
+      "coordinate": { "lat": 35.1639, "lng": 128.6606 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "진해 군항제",
+      "areaHint": "경남 창원 진해"
+    },
+    "events-cultural::부산국제영화제": {
+      "coordinate": { "lat": 35.1712, "lng": 129.1267 },
+      "coordinateKind": "landmark-approx",
+      "searchName": "부산 영화의전당",
+      "areaHint": "부산 해운대"
+    },
+    "services-restaurant-brands::맘스터치": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": 0.2, "east": 0.25 },
+      "searchName": "맘스터치"
+    },
+    "services-restaurant-brands::샐러디": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": -0.18, "east": 0.22 },
+      "searchName": "샐러디"
+    },
+    "services-restaurant-brands::버거킹": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": 0.3, "east": -0.16 },
+      "searchName": "버거킹"
+    },
+    "services-restaurant-brands::동대문 엽기떡볶이": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": -0.22, "east": -0.2 },
+      "searchName": "동대문엽기떡볶이"
+    },
+    "services-restaurant-brands::BBQ": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": 0.16, "east": -0.32 },
+      "searchName": "BBQ 치킨"
+    },
+    "activities-social::보드게임 카페": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": 0.26, "east": 0.18 },
+      "searchName": "보드게임 카페"
+    },
+    "activities-social::방탈출": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": -0.12, "east": 0.3 },
+      "searchName": "방탈출 카페"
+    },
+    "activities-social::볼링": {
+      "coordinateKind": "sample-branch",
+      "offsetKm": { "north": 0.4, "east": -0.24 },
+      "searchName": "볼링장"
+    }
+  }
+}
