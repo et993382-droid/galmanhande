@@ -2,7 +2,13 @@
 
 import snapshot from './data/genrank-snapshot.json';
 import catalog from './data/catalog.json';
-import { buildResult, normalizeSelection, ageBandsFor, MODES } from './lib/course.js';
+import {
+  buildResult,
+  normalizeSelection,
+  ageBandsFor,
+  MODES,
+  ROUTE_BUDGET_DEFAULT,
+} from './lib/course.js';
 import {
   formatKm,
   formatMinutes,
@@ -23,6 +29,7 @@ const RANK_SHORT = {
 };
 
 const WEEK = snapshot.meta?.measuredWeek ?? '2026-52';
+const ROUTE_BUDGET = { ...ROUTE_BUDGET_DEFAULT, ...(catalog.routeBudget ?? {}) };
 
 const state = {
   selection: { departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' },
@@ -267,8 +274,10 @@ function renderDataNote() {
       <li><b>예시·추정 값</b>: 장소 좌표(근사치), 직선거리를 도로 거리로 환산한 값(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도.</li>
       <li><b>일반 AI 추천 코스</b>: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 3곳 조합을 프로필별 예시로 정리한 것입니다.</li>
       <li><b>동선 정리 코스</b>: 출발지 반경 ${escapeHtml(
-        String(catalog.routeMaxKm ?? 5.5),
-      )}km 안의 실제 장소 중 프로필에 맞는 오전·점심·오후 조합을 총 도로 이동거리 최소로 고릅니다.</li>
+        String(catalog.routeMaxKm ?? 3),
+      )}km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 ${escapeHtml(
+        `${ROUTE_BUDGET.minKm}~${ROUTE_BUDGET.maxKm}km · ${ROUTE_BUDGET.minMinutes}~${ROUTE_BUDGET.maxMinutes}분`,
+      )} 안에 드는 2~3곳 조합을 고릅니다. 3곳이 예산 안에 들면 3곳 알찬 코스, 아니면 가까운 2곳 반나절 코스가 됩니다.</li>
       <li>측정 주 ${escapeHtml(m.measuredWeek ?? WEEK)} (주 시작 ${escapeHtml(
         m.weekStart ?? '-',
       )}) · 출처: GenRank.com · GenRank 개발·영상 공모전 2027 출품작</li>

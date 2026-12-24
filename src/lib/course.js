@@ -155,7 +155,7 @@ export function buildAiCourse({ snapshot, catalog, departure, profileKey }) {
 }
 
 function routeCandidates(catalog, departure, profileKey, slot) {
-  const maxKm = catalog.routeMaxKm ?? 6.5;
+  const maxKm = catalog.routeMaxKm ?? 3;
   const fitKey = placeProfileKey(profileKey);
   const out = [];
   const zone = departure.zone ?? departure.id;
@@ -173,53 +173,96 @@ function routeCandidates(catalog, departure, profileKey, slot) {
   return out;
 }
 
-/** 동선 정리 코스 — 출발지 권역 안에서 총 도로 이동거리가 가장 짧은 오전·점심·오후 조합. */
-export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
-  const departureCoord = { lat: departure.lat, lng: departure.lng };
-  const pools = Object.fromEntries(
-    SLOTS.map((slot) => [slot, routeCandidates(catalog, departure, profileKey, slot)]),
-  );
-  if (SLOTS.some((slot) => pools[slot].length === 0)) return null;
+/** 동선 정리 코스의 이동 예산 기본값 — 반경(직선) 안에서 총 도로 이동거리·시간이 이 범위에 드는 조합만 고른다. */
+export const ROUTE_BUDGET_DEFAULT = { minKm: 1.5, maxKm: 5.5, minMinutes: 15, maxMinutes: 28 };
+/** 적합도(fit) 1점을 이동거리 몇 km를 아끼는 것과 같이 볼지. */
+export const ROUTE_FIT_WEIGHT = 0.55;
+/** 같은 예산 안에 들면 2곳보다 3곳(오전·점심·오후) 코스를 살짝 우선한다. */
+export const ROUTE_THIRD_STOP_BONUS = 0.9;
 
-  const FIT_WEIGHT = 0.55;
-  let best = null;
+/** 오전·점심·오후 3곳 조합과, 3곳이 예산을 넘을 때를 위한 2곳(반나절) 조합. */
+function routeCombos(pools) {
+  const combos = [];
   for (const m of pools.morning) {
     for (const l of pools.lunch) {
       if (l.id === m.id) continue;
       for (const a of pools.afternoon) {
         if (a.id === m.id || a.id === l.id) continue;
-        const legs = [
-          estimateLeg(departureCoord, m.coord),
-          estimateLeg(m.coord, l.coord),
-          estimateLeg(l.coord, a.coord),
-        ];
-        const totalKm = round1(legs.reduce((sum, x) => sum + x.km, 0));
-        const totalMinutes = legs.reduce((sum, x) => sum + x.minutes, 0);
-        const fitSum = m.fit + l.fit + a.fit;
-        const score = totalKm - FIT_WEIGHT * fitSum;
-        const tieKey = `${m.id}>${l.id}>${a.id}`;
-        if (
-          !best ||
-          score < best.score - 1e-9 ||
-          (Math.abs(score - best.score) <= 1e-9 &&
-            (totalKm < best.totalKm - 1e-9 ||
-              (Math.abs(totalKm - best.totalKm) <= 1e-9 && tieKey < best.tieKey)))
-        ) {
-          best = { m, l, a, legs, totalKm, totalMinutes, fitSum, score, tieKey };
-        }
+        combos.push([
+          { item: m, slot: 'morning' },
+          { item: l, slot: 'lunch' },
+          { item: a, slot: 'afternoon' },
+        ]);
       }
+    }
+  }
+  const pairs = [
+    ['morning', 'lunch'],
+    ['morning', 'afternoon'],
+    ['lunch', 'afternoon'],
+  ];
+  for (const [s0, s1] of pairs) {
+    for (const x of pools[s0]) {
+      for (const y of pools[s1]) {
+        if (x.id === y.id) continue;
+        combos.push([
+          { item: x, slot: s0 },
+          { item: y, slot: s1 },
+        ]);
+      }
+    }
+  }
+  return combos;
+}
+
+/**
+ * 동선 정리 코스 — 출발지 반경 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어,
+ * 총 이동이 예산(1.5~5.5km · 15~28분) 안에 드는 2~3곳 조합 중
+ * `총 이동거리 − 0.55 × 적합도 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고른다.
+ */
+export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
+  const departureCoord = { lat: departure.lat, lng: departure.lng };
+  const maxKm = catalog.routeMaxKm ?? 3;
+  const budget = { ...ROUTE_BUDGET_DEFAULT, ...(catalog.routeBudget ?? {}) };
+  const pools = Object.fromEntries(
+    SLOTS.map((slot) => [slot, routeCandidates(catalog, departure, profileKey, slot)]),
+  );
+  const combos = routeCombos(pools);
+  if (combos.length === 0) return null;
+
+  let best = null;
+  for (const combo of combos) {
+    let prev = departureCoord;
+    const legs = [];
+    for (const { item } of combo) {
+      legs.push(estimateLeg(prev, item.coord));
+      prev = item.coord;
+    }
+    const totalKm = round1(legs.reduce((sum, x) => sum + x.km, 0));
+    const totalMinutes = legs.reduce((sum, x) => sum + x.minutes, 0);
+    if (totalKm < budget.minKm - 1e-9 || totalKm > budget.maxKm + 1e-9) continue;
+    if (totalMinutes < budget.minMinutes || totalMinutes > budget.maxMinutes) continue;
+    const fitSum = combo.reduce((sum, { item }) => sum + item.fit, 0);
+    const score =
+      totalKm - ROUTE_FIT_WEIGHT * fitSum - (combo.length === 3 ? ROUTE_THIRD_STOP_BONUS : 0);
+    const tieKey = combo.map(({ item }) => item.id).join('>');
+    if (
+      !best ||
+      score < best.score - 1e-9 ||
+      (Math.abs(score - best.score) <= 1e-9 &&
+        (totalKm < best.totalKm - 1e-9 ||
+          (Math.abs(totalKm - best.totalKm) <= 1e-9 &&
+            (totalMinutes < best.totalMinutes ||
+              (totalMinutes === best.totalMinutes && tieKey < best.tieKey)))))
+    ) {
+      best = { combo, legs, totalKm, totalMinutes, fitSum, score, tieKey };
     }
   }
   if (!best) return null;
 
-  const picks = [
-    { item: best.m, slot: 'morning' },
-    { item: best.l, slot: 'lunch' },
-    { item: best.a, slot: 'afternoon' },
-  ];
   let prevLabel = departure.name;
   const stops = [];
-  picks.forEach(({ item, slot }, index) => {
+  best.combo.forEach(({ item, slot }, index) => {
     stops.push(
       makeStop({
         placeId: item.id,
@@ -234,10 +277,13 @@ export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
     prevLabel = item.place.name;
   });
 
+  const stopCount = stops.length;
   return finishCourse({
     kind: 'route',
     title: '동선 정리 코스',
-    subtitle: `${departure.name} 출발 · 반경 ${catalog.routeMaxKm ?? 6.5}km 안 · 총 이동거리 최소 조합`,
+    subtitle: `${departure.name} 출발 · 반경 ${maxKm}km 안 · ${stopCount}곳 ${
+      stopCount === 3 ? '알찬 코스' : '반나절 코스'
+    }`,
     stops,
     departureCoord,
   });

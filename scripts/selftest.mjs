@@ -17,6 +17,8 @@ import { haversineKm } from '../src/lib/geo.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const snapshot = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
 const catalog = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
+// 동선 정리 이동 예산 — 카탈로그 값 그대로 읽고, 필드가 없으면 기본값을 쓴다.
+const routeBudget = { minKm: 1.5, maxKm: 5.5, minMinutes: 15, maxMinutes: 28, ...(catalog.routeBudget ?? {}) };
 const indexHtml = readFileSync(join(root, 'index.html'), 'utf8');
 const mainJs = readFileSync(join(root, 'src/main.js'), 'utf8');
 
@@ -52,6 +54,15 @@ check(
 
 /* ── 카탈로그 기본 ───────────────────────── */
 check('출발지 6곳', catalog.departures.length === 6);
+check(
+  '동선 정리 탐색 반경 3km · 이동 예산 1.5~5.5km · 15~28분',
+  catalog.routeMaxKm === 3 &&
+    routeBudget.minKm === 1.5 &&
+    routeBudget.maxKm === 5.5 &&
+    routeBudget.minMinutes === 15 &&
+    routeBudget.maxMinutes === 28,
+  `반경 ${catalog.routeMaxKm}km · ${routeBudget.minKm}~${routeBudget.maxKm}km · ${routeBudget.minMinutes}~${routeBudget.maxMinutes}분`,
+);
 check('동행 3종', catalog.companions.length === 3);
 check('아이 연령대 3단계 유지', catalog.ageBands?.map((b) => b.name).join('|') === '유아 (0~4세)|유치·초등저 (5~9세)|초등고+ (10세+)');
 const family = catalog.companions.find((c) => c.id === 'family');
@@ -126,6 +137,7 @@ let aiMinMax = 0;
 
 const aiSignaturesByProfile = {};
 const routeSignaturesByDeparture = {};
+const stopCounts = {};
 
 for (const d of catalog.departures) {
   routeSignaturesByDeparture[d.id] = new Set();
@@ -147,19 +159,19 @@ for (const d of catalog.departures) {
       const route = res.route;
       const ai = res.ai;
 
-      // 동선 정리 코스
-      check(`${label} 동선 정리 3곳·중복 없음`, route.stops.length === 3 && new Set(route.stops.map((s) => s.placeId)).size === 3);
+      // 동선 정리 코스 — 3곳(오전·점심·오후) 또는 2곳(반나절), 예산(거리·시간) 안
+      check(`${label} 동선 정리 2~3곳·중복 없음`, route.stops.length >= 2 && route.stops.length <= 3 && new Set(route.stops.map((s) => s.placeId)).size === route.stops.length);
       check(
         `${label} 동선 정리 슬롯 순서`,
-        route.stops.map((s) => s.slot).join('>') === '오전>점심>오후',
+        ['오전>점심>오후', '오전>점심', '오전>오후', '점심>오후'].includes(route.stops.map((s) => s.slot).join('>')),
       );
       check(
-        `${label} 동선 정리 수치 유효`,
-        route.totalKm >= 4 &&
-          route.totalKm <= 11.5 &&
-          route.totalMinutes >= 20 &&
-          route.totalMinutes <= 50 &&
-          route.maxFromDepartureKm <= (catalog.routeMaxKm ?? 5.5) + 0.05,
+        `${label} 동선 정리 수치 유효(반경 ${catalog.routeMaxKm}km · ${routeBudget.minKm}~${routeBudget.maxKm}km · ${routeBudget.minMinutes}~${routeBudget.maxMinutes}분)`,
+        route.totalKm >= routeBudget.minKm &&
+          route.totalKm <= routeBudget.maxKm &&
+          route.totalMinutes >= routeBudget.minMinutes &&
+          route.totalMinutes <= routeBudget.maxMinutes &&
+          route.maxFromDepartureKm <= (catalog.routeMaxKm ?? 3) + 0.05,
         `${route.totalKmLabel} · ${route.totalTimeLabel} · 최대 ${route.maxFromDepartureKm}km`,
       );
       check(
@@ -241,12 +253,20 @@ for (const d of catalog.departures) {
       aiMinMin = Math.min(aiMinMin, ai.totalMinutes);
       aiMinMax = Math.max(aiMinMax, ai.totalMinutes);
 
-      if (mode === 'both') routeSignaturesByDeparture[d.id].add(route.stops.map((s) => s.placeId).join('>'));
+      if (mode === 'both') {
+        routeSignaturesByDeparture[d.id].add(route.stops.map((s) => s.placeId).join('>'));
+        stopCounts[route.stops.length] = (stopCounts[route.stops.length] ?? 0) + 1;
+      }
     }
   }
 }
 
 check('조합 90개(60조합 이상) 점검', combos === 90, `${combos}개`);
+check(
+  '동선 정리에 3곳 알찬 코스와 2곳 반나절 코스가 둘 다 있음',
+  (stopCounts[3] ?? 0) > 0 && (stopCounts[2] ?? 0) > 0,
+  `3곳 ${stopCounts[3] ?? 0}조합 · 2곳 ${stopCounts[2] ?? 0}조합`,
+);
 check(
   '프로필별 AI 추천 코스는 출발지가 달라도 동일',
   Object.values(aiSignaturesByProfile).every((set) => set.size === 1),
@@ -268,11 +288,29 @@ console.log('차이:', sample.compare);
 
 check('상도동 기본 아이 연령대 = 유치·초등저', sample.ageBand?.id === 'young');
 check(
-  '상도동 동선 정리 = 보라매공원 → 여의도 더현대 서울 → 주렁주렁 동물원 영등포점',
-  sample.route.stops.map((s) => s.name).join(' > ') === '보라매공원 > 여의도 더현대 서울 > 주렁주렁 동물원 영등포점',
+  '상도동 동선 정리 = 보라매공원 → 보라매공원 카페거리 → 보라매안전체험관 (3곳)',
+  sample.route.stops.map((s) => s.name).join(' > ') === '보라매공원 > 보라매공원 카페거리 > 보라매안전체험관',
   sample.route.stops.map((s) => s.name).join(' > '),
 );
-check('상도동 동선 정리 6~11.5km · 25~45분', sample.route.totalKm >= 6 && sample.route.totalKm <= 11.5 && sample.route.totalMinutes >= 25 && sample.route.totalMinutes <= 45, `${sample.route.totalKmLabel} · ${sample.route.totalTimeLabel}`);
+check('상도동 동선 정리 1.5~5.5km · 15~28분', sample.route.totalKm >= 1.5 && sample.route.totalKm <= 5.5 && sample.route.totalMinutes >= 15 && sample.route.totalMinutes <= 28, `${sample.route.totalKmLabel} · ${sample.route.totalTimeLabel}`);
+check(
+  '상도동 동선 정리에 다른 동네(여의도·영등포) 끼워 넣기 없음',
+  sample.route.stops.every((s) => !['여의도 더현대 서울', '주렁주렁 동물원 영등포점', '여의도 한강공원', '타임스퀘어 영등포'].includes(s.name)),
+  sample.route.stops.map((s) => s.name).join(' > '),
+);
+check(
+  '모든 상도동 동선 정리 장소가 반경 3km(직선) 안',
+  [
+    { companionId: 'family', age: 'toddler' },
+    { companionId: 'family', age: 'young' },
+    { companionId: 'family', age: 'older' },
+    { companionId: 'couple', age: null },
+    { companionId: 'friends', age: null },
+  ].every((p) => {
+    const r = buildResult({ snapshot, catalog, departureId: 'sangdo', companionId: p.companionId, mode: 'route', age: p.age });
+    return !r.error && r.route.maxFromDepartureKm <= (catalog.routeMaxKm ?? 3) + 0.05;
+  }),
+);
 check(
   '상도동 일반 AI 추천 = 롯데월드 어드벤처 → 광장시장 → N서울타워',
   sample.ai.stops.map((s) => s.name).join(' > ') === '롯데월드 어드벤처 > 광장시장 > N서울타워',
@@ -296,20 +334,38 @@ for (const res of Object.values(byAge)) {
 const ageSigs = new Set(Object.values(byAge).map((r) => r.route.stops.map((s) => s.placeId).join('>')));
 check('상도동 연령대 3단계 동선 정리 코스가 모두 다름', ageSigs.size === 3);
 check(
-  '유아(0~4세) = 보라매공원 → 여의도 더현대 서울 → 여의도 한강공원',
-  byAge.toddler.route.stops.map((s) => s.name).join(' > ') === '보라매공원 > 여의도 더현대 서울 > 여의도 한강공원',
-  byAge.toddler.route.stops.map((s) => s.name).join(' > '),
+  '유아(0~4세) = 보라매공원 → 보라매공원 카페거리 (2곳 · 15~20분)',
+  byAge.toddler.route.stops.map((s) => s.name).join(' > ') === '보라매공원 > 보라매공원 카페거리' &&
+    byAge.toddler.route.stops.length === 2 &&
+    byAge.toddler.route.totalMinutes >= 15 &&
+    byAge.toddler.route.totalMinutes <= 20,
+  `${byAge.toddler.route.stops.map((s) => s.name).join(' > ')} · ${byAge.toddler.route.totalKmLabel} · ${byAge.toddler.route.totalTimeLabel}`,
 );
 check(
-  '초등고+(10세+) = 국립서울현충원 → 노량진 수산시장 → 여의도 한강공원',
-  byAge.older.route.stops.map((s) => s.name).join(' > ') === '국립서울현충원 > 노량진 수산시장 > 여의도 한강공원',
-  byAge.older.route.stops.map((s) => s.name).join(' > '),
+  '초등고+(10세+) = 노량진 수산시장 → 노들섬 (2곳 · 15~22분)',
+  byAge.older.route.stops.map((s) => s.name).join(' > ') === '노량진 수산시장 > 노들섬' &&
+    byAge.older.route.stops.length === 2 &&
+    byAge.older.route.totalMinutes >= 15 &&
+    byAge.older.route.totalMinutes <= 22,
+  `${byAge.older.route.stops.map((s) => s.name).join(' > ')} · ${byAge.older.route.totalKmLabel} · ${byAge.older.route.totalTimeLabel}`,
 );
 check(
   '유아 코스에 시장·직업체험 등 어른 위주 장소 없음',
   Object.values(byAge.toddler.route.stops).every(
     (s) => !['노량진 수산시장', '광장시장', '망원시장', '수원 통닭거리', '한국잡월드'].includes(s.name),
   ),
+);
+check(
+  '모든 출발지 유아 동선 정리에 시장·직업체험 등 어른 위주 장소 없음',
+  catalog.departures.every((d) => {
+    const r = buildResult({ snapshot, catalog, departureId: d.id, companionId: 'family', mode: 'route', age: 'toddler' });
+    return (
+      !r.error &&
+      r.route.stops.every(
+        (s) => !['노량진 수산시장', '광장시장', '망원시장', '남대문시장', '수원 통닭거리', '한국잡월드'].includes(s.name),
+      )
+    );
+  }),
 );
 check(
   '유아(수유실·유모차) 메모가 코스에 포함',
