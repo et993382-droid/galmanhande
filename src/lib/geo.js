@@ -1,7 +1,19 @@
-// 직선거리(Haversine)·좌표 오프셋·이동시간 추정 — 모두 추정치 계산용 순수 함수 모음.
+// 좌표 거리(Haversine)와 도로 거리·이동시간 추정 — 모두 추정치 계산용 순수 함수 모음.
+// 실제 내비게이션 경로가 아니라 "같은 권역인지 / 얼마나 멀어지는지"를 재는 용도다.
 
 const EARTH_RADIUS_KM = 6371.0088;
 const DEG = Math.PI / 180;
+
+/** 직선거리(km)를 도로 거리로 환산하는 계수 (서울 도심 평균 우회율 근사). */
+export const ROAD_FACTOR = 1.32;
+
+/** 대중교통: 승차·환승 대기 4분 + 도로 1km당 2.8분. */
+export const TRANSIT_BASE_MIN = 5;
+export const TRANSIT_PER_KM = 2.7;
+
+/** 차량: 주차·출발 준비 3분 + 도로 1km당 1.9분 (주말 정체 미반영). */
+export const CAR_BASE_MIN = 3;
+export const CAR_PER_KM = 1.9;
 
 /** 두 좌표 사이의 직선거리(km). */
 export function haversineKm(a, b) {
@@ -15,29 +27,43 @@ export function haversineKm(a, b) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-/**
- * 앞 장소(anchor)에서 북쪽 north km, 동쪽 east km 떨어진 예시 좌표.
- * 프랜차이즈·활동처럼 고정 매장이 없는 항목의 '인근 지점 예시 좌표'를 만들 때만 쓴다.
- */
-export function offsetCoord(anchor, { north = 0, east = 0 } = {}) {
-  const dLat = north / 111.32;
-  const dLng = east / (111.32 * Math.cos(anchor.lat * DEG));
-  return {
-    lat: Math.round((anchor.lat + dLat) * 1e6) / 1e6,
-    lng: Math.round((anchor.lng + dLng) * 1e6) / 1e6,
-  };
+export function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+export function roadKmFrom(straightKm) {
+  return Math.max(0.1, round1(straightKm * ROAD_FACTOR));
 }
 
 /**
- * 직선거리 기반 대략 이동시간 추정.
- * 실제 도로·대중교통 소요시간이 아니라 화면용 추정치다.
+ * 한 구간의 예상 이동 정보.
+ * - 가까우면(직선 0.9km 미만) 도보
+ * - 그 외에는 대중교통을 기본 값(minutes)으로, 차량 시간을 함께 돌려준다.
  */
-export function estimateTravel(km) {
-  if (km < 0.8) {
-    return { mode: '도보', minutes: Math.max(3, Math.round(km * 14)) };
+export function estimateLeg(from, to) {
+  const straightKm = haversineKm(from, to);
+  const km = roadKmFrom(straightKm);
+  if (straightKm < 0.9) {
+    return {
+      straightKm: round1(straightKm),
+      km,
+      mode: '도보',
+      minutes: Math.max(3, Math.round(straightKm * 14)),
+      transitMinutes: null,
+      carMinutes: null,
+      transfers: 0,
+    };
   }
-  if (km < 10) {
-    return { mode: '대중교통', minutes: Math.round(7 + km * 3.4) };
-  }
-  return { mode: '광역 대중교통·차량', minutes: Math.round(10 + km * 1.25) };
+  const transitMinutes = Math.round(TRANSIT_BASE_MIN + TRANSIT_PER_KM * km);
+  const carMinutes = Math.round(CAR_BASE_MIN + CAR_PER_KM * km);
+  const transfers = km >= 18 ? 2 : km >= 8 ? 1 : 0;
+  return {
+    straightKm: round1(straightKm),
+    km,
+    mode: '대중교통',
+    minutes: transitMinutes,
+    transitMinutes,
+    carMinutes,
+    transfers,
+  };
 }

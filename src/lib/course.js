@@ -1,26 +1,15 @@
-// 코스 생성 로직 — AI가 막 고른 코스(순위만 보고 이어 붙임) vs 집 근처 현실 코스(출발지 기준 거리 페널티).
-// GenRank 순위(스냅샷)는 실제 공개 값이고, 좌표·이동시간·점수·동행·연령대 가중치는 추정/기획 값이다.
+// 코스 생성 로직
+// - 일반 AI 추천 코스: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합(예시, 프로필별).
+// - 동선 정리 코스: 출발지 반경 routeMaxKm 안의 실제 장소 중 프로필에 맞는 곳을
+//   오전 → 점심 → 오후 순서로, 총 도로 이동거리가 가장 짧은 조합으로 고른다.
+// GenRank 2026-52 주간 순위(스냅샷)는 실제 공개 값이고, 좌표·이동시간은 추정치다.
 
-import { haversineKm, offsetCoord, estimateTravel } from './geo.js';
+import { haversineKm, estimateLeg, round1 } from './geo.js';
 import { formatKm, formatMinutes, mapLinks } from './format.js';
 
+export const SLOTS = ['morning', 'lunch', 'afternoon'];
 export const SLOT_LABEL = { morning: '오전', lunch: '점심', afternoon: '오후' };
-
-/** 순위 점수: 1위 100, 2위 80, 3위 60, 4위 40, 5위 20 (6위 이하는 0). */
-export function rankScore(rank) {
-  if (!Number.isFinite(rank) || rank < 1 || rank > 5) return 0;
-  return (6 - rank) * 20;
-}
-
-/** '갈 만한 점수'(0~100) — 거리·이동시간이 짧을수록 높다. 앱 자체 추정 공식. */
-export function realismScore(totalKm, totalMinutes) {
-  const raw = 100 - totalKm * 1.2 - totalMinutes * 0.25;
-  return Math.max(3, Math.min(98, Math.round(raw)));
-}
-
-export function entityKey(categoryKey, name) {
-  return `${categoryKey}::${name}`;
-}
+export const MODES = ['both', 'route', 'ai'];
 
 /** 동행이 쓸 수 있는 아이 연령대 목록(카탈로그 순서 유지). */
 export function ageBandsFor(catalog, companion) {
@@ -30,274 +19,228 @@ export function ageBandsFor(catalog, companion) {
   return ids.map((id) => all.find((b) => b.id === id)).filter(Boolean);
 }
 
-/** 스냅샷 카테고리 순위표를 엔티티 목록으로 펼친다. */
-export function listEntities(snapshot, catalog) {
+/** 프로필 키: 아이랑이면 `family:toddler` 처럼 연령대까지 붙인다. */
+export function profileKeyFor(catalog, companionId, age) {
+  const companion = catalog.companions.find((c) => c.id === companionId);
+  if (!companion) return null;
+  const bands = ageBandsFor(catalog, companion);
+  if (bands.length === 0) return companion.id;
+  const band = bands.find((b) => b.id === age) ?? bands[0];
+  return `${companion.id}:${band.id}`;
+}
+
+/** 프로필 표시 이름: "아이랑 · 유치·초등저 (5~9세)" / "커플" */
+export function profileLabelFor(catalog, companionId, age) {
+  const companion = catalog.companions.find((c) => c.id === companionId);
+  if (!companion) return '';
+  const bands = ageBandsFor(catalog, companion);
+  if (bands.length === 0) return companion.name;
+  const band = bands.find((b) => b.id === age) ?? bands[0];
+  return `${companion.name} · ${band.name}`;
+}
+
+/** 장소에 붙은 GenRank 순위를 스냅샷에서 확인해 배지로 돌려준다. */
+export function genrankBadges(snapshot, place) {
   const out = [];
-  const excluded = [];
-  for (const category of snapshot.categories ?? []) {
-    for (const item of category.rankings ?? []) {
-      const key = entityKey(category.key, item.name);
-      const place = catalog.places?.[key];
-      const entity = {
-        key,
-        categoryKey: category.key,
-        categoryName: category.name,
-        rank: item.rank,
-        name: item.name,
-        place: place ?? null,
-      };
-      if (!place) excluded.push(entity);
-      out.push(entity);
-    }
+  for (const g of place?.genrank ?? []) {
+    const category = snapshot?.categories?.find((c) => c.key === g.categoryKey);
+    if (!category) continue;
+    const item = (category.rankings ?? []).find((r) => r.rank === g.rank);
+    if (!item) continue;
+    out.push({ categoryKey: g.categoryKey, categoryName: category.name, rank: g.rank, name: item.name });
   }
-  return { entities: out, excluded };
+  return out;
 }
 
-function coordinateFor(place, anchorCoord) {
-  if (place?.coordinate) {
-    return {
-      coord: place.coordinate,
-      kind: 'landmark-approx',
-      label: '실제 좌표 근사치',
-    };
-  }
-  if (place?.coordinateKind === 'sample-branch' && anchorCoord && place.offsetKm) {
-    return {
-      coord: offsetCoord(anchorCoord, place.offsetKm),
-      kind: 'sample-branch',
-      label: '앞 장소 인근 지점 · 예시 좌표',
-    };
-  }
-  return null;
+/** 장소 프로필 키: `family:toddler` → `toddler`, `couple` → `couple`. */
+export function placeProfileKey(profileKey) {
+  return String(profileKey ?? '').includes(':') ? profileKey.split(':')[1] : profileKey;
 }
 
-function makeLeg(from, to) {
-  const km = haversineKm(from, to);
-  const est = estimateTravel(km);
-  return { km, mode: est.mode, minutes: est.minutes };
-}
-
-function buildStop({
+function makeStop({
+  placeId,
+  place,
   slot,
-  slotKey,
-  entity,
-  coord,
-  coordMeta,
-  anchorLabel,
-  prevCoord,
+  leg,
+  fromLabel,
+  profileKey,
+  transitHint = null,
   snapshot,
-  anchorKindNote,
-  ageBandId,
 }) {
-  const leg = makeLeg(prevCoord, coord);
-  const place = entity.place;
-  const links = mapLinks(place.searchName ?? entity.name, coord.lat, coord.lng);
-  const category = snapshot.categories.find((c) => c.key === entity.categoryKey);
+  const profile = place.profiles?.[placeProfileKey(profileKey)] ?? {};
   return {
+    placeId,
+    name: place.name,
+    category: place.category,
+    area: place.area,
+    region: place.region,
     slot,
-    slotKey,
-    entityKey: entity.key,
-    name: entity.name,
-    categoryKey: entity.categoryKey,
-    categoryName: entity.categoryName,
-    rank: entity.rank,
-    leaders: (category?.rankings ?? []).map((r) => ({ rank: r.rank, name: r.name })),
-    coord,
-    coordinateKind: coordMeta.kind,
-    coordinateLabel: coordMeta.label,
-    areaHint: place.areaHint ?? null,
-    searchName: place.searchName ?? entity.name,
-    ageNote: ageBandId ? (place.ageNotes?.[ageBandId] ?? null) : null,
-    fromLabel: anchorLabel,
+    coord: { lat: place.lat, lng: place.lng },
+    searchName: place.searchName,
+    note: profile.note ?? null,
+    caution: place.caution ?? null,
+    genrank: genrankBadges(snapshot, place),
     leg,
-    mapLinks: links,
-    note: anchorKindNote ?? null,
+    transitHint: transitHint ?? null,
+    fromLabel,
+    mapLinks: mapLinks(place.searchName ?? place.name, place.lat, place.lng),
   };
 }
 
-/** 아이와 함께일 때 연령대에 맞지 않는 장소는 후보에서 거른다. */
-function allowedForAge(entity, ageBandId) {
-  if (!ageBandId) return true;
-  const bands = entity.place?.ageBands;
-  return Array.isArray(bands) && bands.includes(ageBandId);
-}
-
-/** 주어진 슬롯 설정에서 후보를 점수화해 가장 좋은 곳 하나를 고른다. */
-function pickStop({
-  pool,
-  entities,
-  departureCoord,
-  anchorCoord,
-  used,
-  distanceWeight,
-  snapshot,
-  ageBandId,
-}) {
-  const candidates = [];
-  for (const entity of entities) {
-    if (used.has(entity.key)) continue;
-    if (!pool.categories.includes(entity.categoryKey)) continue;
-    if (!entity.place) continue;
-    if (!allowedForAge(entity, ageBandId)) continue;
-    const coordMeta = coordinateFor(entity.place, anchorCoord ?? departureCoord);
-    if (!coordMeta) continue;
-    const catBias = pool.categoryBias?.[entity.categoryKey] ?? 1;
-    const entBias = pool.entityBias?.[entity.name] ?? 1;
-    const dist = haversineKm(anchorCoord ?? departureCoord, coordMeta.coord);
-    const score = rankScore(entity.rank) * catBias * entBias - dist * distanceWeight;
-    candidates.push({ entity, coord: coordMeta.coord, coordMeta, dist, score });
-  }
-  candidates.sort((a, b) => b.score - a.score || a.entity.rank - b.entity.rank);
-  return { best: candidates[0] ?? null, runnersUp: candidates.slice(1, 4) };
-}
-
-function finishCourse({ kind, title, subtitle, stops, departureCoord, snapshot }) {
+function finishCourse({ kind, title, subtitle, stops, departureCoord }) {
   const legs = stops.map((s) => s.leg);
-  const totalKm = legs.reduce((sum, l) => sum + l.km, 0);
+  const totalKm = round1(legs.reduce((sum, l) => sum + l.km, 0));
+  const totalStraightKm = round1(legs.reduce((sum, l) => sum + l.straightKm, 0));
   const totalMinutes = legs.reduce((sum, l) => sum + l.minutes, 0);
-  const maxFromDeparture = Math.max(
-    ...stops.map((s) => haversineKm(departureCoord, s.coord)),
+  const totalTransfers = legs.reduce((sum, l) => sum + (l.transfers ?? 0), 0);
+  const carLegs = legs.filter((l) => Number.isFinite(l.carMinutes));
+  const totalCarMinutes = carLegs.length
+    ? carLegs.reduce((sum, l) => sum + l.carMinutes, 0) + (legs.length - carLegs.length) * 5
+    : null;
+  const maxFromDepartureKm = round1(
+    Math.max(...stops.map((s) => haversineKm(departureCoord, s.coord))),
   );
   return {
     kind,
     title,
     subtitle,
-    week: snapshot.meta?.measuredWeek ?? null,
     stops,
     totalKm,
+    totalStraightKm,
     totalMinutes,
+    totalCarMinutes,
+    totalTransfers,
     totalKmLabel: formatKm(totalKm),
     totalTimeLabel: formatMinutes(totalMinutes),
-    realismScore: realismScore(totalKm, totalMinutes),
-    maxFromDepartureKm: maxFromDeparture,
+    maxFromDepartureKm,
   };
 }
 
-const SAMPLE_BRANCH_NOTE = '앞 장소 인근의 예시 지점으로 표시했어요.';
-
-/** AI가 막 고른 코스 — 출발지와 무관하게 카테고리 1위만 이어 붙인다. */
-export function buildFantasyCourse({ snapshot, catalog, departure, entities }) {
-  const slots = catalog.placeRules?.fantasySlots ?? [];
-  const stops = [];
-  const used = new Set();
-  let prevCoord = { lat: departure.lat, lng: departure.lng };
-  let prevLabel = departure.name;
-
-  for (const cfg of slots) {
-    const poolEntities = entities.filter((e) => e.categoryKey === cfg.categoryKey);
-    const sorted = [...poolEntities].sort((a, b) => a.rank - b.rank);
-    let picked = null;
-    for (const entity of sorted) {
-      if (used.has(entity.key) || !entity.place) continue;
-      const coordMeta = coordinateFor(entity.place, prevCoord);
-      if (!coordMeta) continue;
-      picked = { entity, coordMeta };
-      break;
-    }
-    if (!picked) continue;
-    const slotKey = cfg.slot === '오전' ? 'morning' : cfg.slot === '점심' ? 'lunch' : 'afternoon';
-    const stop = buildStop({
-      slot: cfg.slot,
-      slotKey,
-      entity: picked.entity,
-      coord: picked.coordMeta.coord,
-      coordMeta: picked.coordMeta,
-      anchorLabel: prevLabel,
-      prevCoord,
-      snapshot,
-      anchorKindNote: picked.coordMeta.kind === 'sample-branch' ? SAMPLE_BRANCH_NOTE : null,
-    });
-    stops.push(stop);
-    used.add(picked.entity.key);
-    prevCoord = picked.coordMeta.coord;
-    prevLabel = picked.entity.name;
-  }
-
-  if (stops.length < 3) return null;
-
-  return finishCourse({
-    kind: 'fantasy',
-    title: 'AI가 막 고른 코스',
-    subtitle: '어디서 출발하는지 안 묻고, AI 추천 1위만 모았어요.',
-    stops,
-    departureCoord: { lat: departure.lat, lng: departure.lng },
-    snapshot,
-  });
-}
-
-/** 집 근처 현실 코스 — 출발지에서 가깝고 순위가 높은 곳을 슬롯별로 고른다. */
-export function buildRealityCourse({
-  snapshot,
-  catalog,
-  departure,
-  companion,
-  entities,
-  ageBand = null,
-}) {
-  const w = catalog.placeRules?.realityDistanceWeight ?? 4;
+/** 일반 AI 추천 코스 — 출발지와 무관하게, 프로필별 서울 인기 장소 3곳을 이어 붙인다. */
+export function buildAiCourse({ snapshot, catalog, departure, profileKey }) {
+  const cfg = catalog.aiCourses?.[profileKey];
+  if (!cfg) return null;
   const departureCoord = { lat: departure.lat, lng: departure.lng };
-  const ageBandId = ageBand?.id ?? null;
-  const pools = (ageBandId && companion.ageSlots?.[ageBandId]) || companion;
-  const used = new Set();
-  const stops = [];
-  const runnersUp = {};
   let prevCoord = departureCoord;
   let prevLabel = departure.name;
-
-  for (const slotKey of ['morning', 'lunch', 'afternoon']) {
-    const pool = pools[slotKey];
-    if (!pool) return { course: null, runnersUp, missingSlot: slotKey };
-    const { best, runnersUp: rest } = pickStop({
-      pool,
-      entities,
-      departureCoord,
-      anchorCoord: prevCoord,
-      used,
-      distanceWeight: w,
-      snapshot,
-      ageBandId,
-    });
-    if (!best) return { course: null, runnersUp, missingSlot: slotKey };
-    const stop = buildStop({
-      slot: SLOT_LABEL[slotKey],
-      slotKey,
-      entity: best.entity,
-      coord: best.coord,
-      coordMeta: best.coordMeta,
-      anchorLabel: prevLabel,
-      prevCoord,
-      snapshot,
-      anchorKindNote: best.coordMeta.kind === 'sample-branch' ? SAMPLE_BRANCH_NOTE : null,
-      ageBandId,
-    });
-    stops.push(stop);
-    used.add(best.entity.key);
-    runnersUp[slotKey] = rest.map((r) => ({
-      name: r.entity.name,
-      categoryName: r.entity.categoryName,
-      rank: r.entity.rank,
-    }));
-    prevCoord = best.coord;
-    prevLabel = best.entity.name;
+  const stops = [];
+  for (const step of cfg.stops) {
+    const place = catalog.places?.[step.placeId];
+    if (!place) return null;
+    const coord = { lat: place.lat, lng: place.lng };
+    const leg = estimateLeg(prevCoord, coord);
+    stops.push(
+      makeStop({
+        placeId: step.placeId,
+        place,
+        slot: step.slot,
+        leg,
+        fromLabel: prevLabel,
+        profileKey,
+        transitHint: step.transitHint ?? null,
+        snapshot,
+      }),
+    );
+    prevCoord = coord;
+    prevLabel = place.name;
   }
-
-  const course = finishCourse({
-    kind: 'reality',
-    title: `${departure.name}에서 돌 수 있는 하루 코스`,
-    subtitle: ageBand
-      ? `${ageBand.name} 기준 · 가깝고 순위 높은 곳을 오전·점심·오후 순서로 골랐어요.`
-      : '가깝고 순위 높은 곳을 오전·점심·오후 순서로 골랐어요.',
+  if (stops.length < 3) return null;
+  return finishCourse({
+    kind: 'ai',
+    title: '일반 AI 추천 코스',
+    subtitle: cfg.title,
     stops,
     departureCoord,
-    snapshot,
   });
-  return { course, runnersUp: mapRunnersUp(runnersUp), missingSlot: null };
 }
 
-function mapRunnersUp(raw) {
-  const out = {};
-  for (const [key, list] of Object.entries(raw)) out[key] = list;
+function routeCandidates(catalog, departure, profileKey, slot) {
+  const maxKm = catalog.routeMaxKm ?? 6.5;
+  const fitKey = placeProfileKey(profileKey);
+  const out = [];
+  const zone = departure.zone ?? departure.id;
+  for (const [id, place] of Object.entries(catalog.places ?? {})) {
+    const profile = place.profiles?.[fitKey];
+    if (!profile) continue;
+    if (!Array.isArray(place.zones) || !place.zones.includes(zone)) continue;
+    const slots = Array.isArray(profile.slots) ? profile.slots : place.slots;
+    if (!Array.isArray(slots) || !slots.includes(slot)) continue;
+    const coord = { lat: place.lat, lng: place.lng };
+    const dist = haversineKm(departure, coord);
+    if (dist > maxKm) continue;
+    out.push({ id, place, coord, dist, fit: profile.fit ?? 1 });
+  }
   return out;
+}
+
+/** 동선 정리 코스 — 출발지 권역 안에서 총 도로 이동거리가 가장 짧은 오전·점심·오후 조합. */
+export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
+  const departureCoord = { lat: departure.lat, lng: departure.lng };
+  const pools = Object.fromEntries(
+    SLOTS.map((slot) => [slot, routeCandidates(catalog, departure, profileKey, slot)]),
+  );
+  if (SLOTS.some((slot) => pools[slot].length === 0)) return null;
+
+  const FIT_WEIGHT = 0.55;
+  let best = null;
+  for (const m of pools.morning) {
+    for (const l of pools.lunch) {
+      if (l.id === m.id) continue;
+      for (const a of pools.afternoon) {
+        if (a.id === m.id || a.id === l.id) continue;
+        const legs = [
+          estimateLeg(departureCoord, m.coord),
+          estimateLeg(m.coord, l.coord),
+          estimateLeg(l.coord, a.coord),
+        ];
+        const totalKm = round1(legs.reduce((sum, x) => sum + x.km, 0));
+        const totalMinutes = legs.reduce((sum, x) => sum + x.minutes, 0);
+        const fitSum = m.fit + l.fit + a.fit;
+        const score = totalKm - FIT_WEIGHT * fitSum;
+        const tieKey = `${m.id}>${l.id}>${a.id}`;
+        if (
+          !best ||
+          score < best.score - 1e-9 ||
+          (Math.abs(score - best.score) <= 1e-9 &&
+            (totalKm < best.totalKm - 1e-9 ||
+              (Math.abs(totalKm - best.totalKm) <= 1e-9 && tieKey < best.tieKey)))
+        ) {
+          best = { m, l, a, legs, totalKm, totalMinutes, fitSum, score, tieKey };
+        }
+      }
+    }
+  }
+  if (!best) return null;
+
+  const picks = [
+    { item: best.m, slot: 'morning' },
+    { item: best.l, slot: 'lunch' },
+    { item: best.a, slot: 'afternoon' },
+  ];
+  let prevLabel = departure.name;
+  const stops = [];
+  picks.forEach(({ item, slot }, index) => {
+    stops.push(
+      makeStop({
+        placeId: item.id,
+        place: item.place,
+        slot: SLOT_LABEL[slot],
+        leg: best.legs[index],
+        fromLabel: prevLabel,
+        profileKey,
+        snapshot,
+      }),
+    );
+    prevLabel = item.place.name;
+  });
+
+  return finishCourse({
+    kind: 'route',
+    title: '동선 정리 코스',
+    subtitle: `${departure.name} 출발 · 반경 ${catalog.routeMaxKm ?? 6.5}km 안 · 총 이동거리 최소 조합`,
+    stops,
+    departureCoord,
+  });
 }
 
 export function defaultSelection(catalog) {
@@ -306,13 +249,13 @@ export function defaultSelection(catalog) {
   const companion = catalog.companions.find((c) => c.id === companionId);
   const bands = ageBandsFor(catalog, companion);
   const age = bands.length ? (companion.defaultAge ?? bands[0].id) : null;
-  return { departureId, companionId, mode: 'compare', age };
+  return { departureId, companionId, mode: 'both', age };
 }
 
 /**
  * 선택값이 카탈로그에 없으면 기본값으로 되돌린다.
  * age는 아이 연령대가 있는 동행(아이랑)일 때만 유지하고, 없거나 잘못되면 기본 연령대로 채운다.
- * 기존 URL(?from=&with=&mode=)에 age가 없어도 그대로 동작한다.
+ * mode: both(둘 다 보기) | route(동선 정리) | ai(일반 AI 추천)
  */
 export function normalizeSelection(catalog, raw) {
   const base = defaultSelection(catalog);
@@ -322,7 +265,7 @@ export function normalizeSelection(catalog, raw) {
   const companionId = catalog.companions.some((c) => c.id === raw?.with)
     ? raw.with
     : base.companionId;
-  const mode = raw?.mode === 'safe' || raw?.mode === 'compare' ? raw.mode : base.mode;
+  const mode = MODES.includes(raw?.mode) ? raw.mode : base.mode;
   const companion = catalog.companions.find((c) => c.id === companionId);
   const bands = ageBandsFor(catalog, companion);
   let age = null;
@@ -333,16 +276,13 @@ export function normalizeSelection(catalog, raw) {
   return { departureId, companionId, mode, age };
 }
 
-/**
- * 전체 결과를 만든다.
- * 데이터가 비었거나 후보가 없으면 { error: { code, message } }를 돌려준다.
- */
+/** 전체 결과를 만든다. 후보가 없으면 { error: { code, message } }. */
 export function buildResult({ snapshot, catalog, departureId, companionId, mode, age }) {
   if (!snapshot?.categories?.length || !catalog?.departures?.length) {
     return {
       error: {
         code: 'NO_DATA',
-        message: 'GenRank 순위 스냅샷을 읽지 못했어요. 잠시 후 다시 시도해 주세요.',
+        message: 'GenRank 순위 스냅샷을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.',
       },
     };
   }
@@ -357,65 +297,46 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode,
   const ageBand = selection.age
     ? (ageBandsFor(catalog, companion).find((b) => b.id === selection.age) ?? null)
     : null;
+  const profileKey = profileKeyFor(catalog, selection.companionId, selection.age);
 
-  const { entities, excluded } = listEntities(snapshot, catalog);
-
-  const realityResult = buildRealityCourse({
-    snapshot,
-    catalog,
-    departure,
-    companion,
-    entities,
-    ageBand,
-  });
-  if (!realityResult.course) {
+  const route = buildRouteCourse({ snapshot, catalog, departure, profileKey });
+  if (!route) {
     return {
       error: {
         code: 'NO_CANDIDATE',
-        message: `${departure.name} 출발 · ${companion.name}${
-          ageBand ? ` · ${ageBand.short}` : ''
-        } 조건에 맞는 장소를 찾지 못했어요. 다른 동네나 동행, 연령대를 골라 보세요.`,
-        missingSlot: realityResult.missingSlot,
+        message: `${departure.name} 출발 · ${profileLabelFor(
+          catalog,
+          selection.companionId,
+          selection.age,
+        )} 조건에 맞는 권역 안 장소를 찾지 못했습니다. 다른 동네나 동행을 골라 주세요.`,
       },
     };
   }
+  const ai = buildAiCourse({ snapshot, catalog, departure, profileKey });
 
-  const fantasy = selection.mode === 'compare'
-    ? buildFantasyCourse({ snapshot, catalog, departure, entities })
-    : null;
-
-  const compare = fantasy
-    ? {
-        kmSaved: Math.max(0, fantasy.totalKm - realityResult.course.totalKm),
-        kmRatio: realityResult.course.totalKm > 0
-          ? fantasy.totalKm / realityResult.course.totalKm
-          : 0,
-        minutesSaved: Math.max(0, fantasy.totalMinutes - realityResult.course.totalMinutes),
-        scoreGap: realityResult.course.realismScore - fantasy.realismScore,
-      }
-    : null;
-
-  const notices = [];
-  if (excluded.length > 0) {
-    notices.push(`좌표 정보가 없는 장소 ${excluded.length}곳은 코스 후보에서 제외했어요.`);
-  }
-  if (snapshot.meta?.apiConnected === false) {
-    notices.push('공개 API 미연동 — 순위는 공개 페이지 스냅샷, 좌표·이동시간은 예시·추정치예요.');
-  }
+  const compare =
+    ai && route
+      ? {
+          kmDiff: round1(Math.max(0, ai.totalKm - route.totalKm)),
+          minutesDiff: Math.max(0, ai.totalMinutes - route.totalMinutes),
+          kmRatio: route.totalKm > 0 ? round1(ai.totalKm / route.totalKm) : 0,
+          roundTripMinutesDiff: Math.max(0, ai.totalMinutes - route.totalMinutes) * 2,
+        }
+      : null;
 
   return {
     selection: { ...selection },
     departure,
     companion,
     ageBand,
+    profileKey,
+    profileLabel: profileLabelFor(catalog, selection.companionId, selection.age),
     mode: selection.mode,
     week: snapshot.meta?.measuredWeek ?? null,
     meta: snapshot.meta ?? {},
-    fantasy,
-    reality: realityResult.course,
-    runnersUp: realityResult.runnersUp,
+    ai,
+    route,
     compare,
-    notices,
     error: null,
   };
 }

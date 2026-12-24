@@ -5,10 +5,10 @@
     "measuredWeek": "2026-52",
     "weekStart": "2026-12-20",
     "collectedAt": "2026-12-21",
-    "collectionMethod": "contest-page",
+    "collectionMethod": "contest-page+category-page",
     "apiConnected": false,
-    "dataNote": "공개 API 키 없이 GenRank.com 공모전 페이지에 공개된 2026-52주 카테고리별 순위를 옮긴 스냅샷입니다. 순위와 장소 이름은 실제 공개 값입니다.",
-    "estimateNote": "AI별 응답 분할, 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 이동시간, 갈 만한 점수, 동행·아이 연령대별 가중치는 예시·추정 데이터입니다."
+    "dataNote": "GenRank.com에 공개된 2026-52주(에디션 2026-12-20) 카테고리별 주간 순위를 옮긴 스냅샷입니다. 순위·이름·점수는 공개 페이지에 표시된 값입니다.",
+    "estimateNote": "장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 일반 AI 추천 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다."
   },
   "categories": [
     {
@@ -16,51 +16,1027 @@
       "name": "관광 명소",
       "group": "장소 및 위치",
       "rankings": [
-        { "rank": 1, "name": "N서울타워" },
-        { "rank": 2, "name": "국립중앙박물관" },
-        { "rank": 3, "name": "서울숲" }
+        {
+          "rank": 1,
+          "name": "N서울타워",
+          "score": 122.0
+        },
+        {
+          "rank": 2,
+          "name": "국립중앙박물관",
+          "score": 90.8
+        },
+        {
+          "rank": 3,
+          "name": "서울숲",
+          "score": 80.7
+        },
+        {
+          "rank": 4,
+          "name": "서울식물원",
+          "score": 72.0
+        },
+        {
+          "rank": 5,
+          "name": "에펠탑",
+          "score": 71.1
+        },
+        {
+          "rank": 6,
+          "name": "별마당 도서관 (Starfield Library)",
+          "score": 66.4
+        },
+        {
+          "rank": 7,
+          "name": "경복궁",
+          "score": 55.5
+        },
+        {
+          "rank": 8,
+          "name": "낙산공원",
+          "score": 54.3
+        },
+        {
+          "rank": 9,
+          "name": "로마 콜로세움",
+          "score": 50.5
+        },
+        {
+          "rank": 10,
+          "name": "타지마할",
+          "score": 50.3
+        },
+        {
+          "rank": 11,
+          "name": "제주",
+          "score": 49.5
+        },
+        {
+          "rank": 12,
+          "name": "만리장성",
+          "score": 48.1
+        },
+        {
+          "rank": 13,
+          "name": "전주 한옥마을",
+          "score": 47.7
+        },
+        {
+          "rank": 14,
+          "name": "코엑스 아쿠아리움",
+          "score": 47.6
+        },
+        {
+          "rank": 15,
+          "name": "경주",
+          "score": 45.8
+        },
+        {
+          "rank": 16,
+          "name": "동궁과 월지",
+          "score": 43.1
+        },
+        {
+          "rank": 17,
+          "name": "자유의 여신상",
+          "score": 41.8
+        },
+        {
+          "rank": 18,
+          "name": "DDP",
+          "score": 41.8
+        },
+        {
+          "rank": 19,
+          "name": "대릉원",
+          "score": 41.7
+        },
+        {
+          "rank": 20,
+          "name": "부산",
+          "score": 41.7
+        },
+        {
+          "rank": 21,
+          "name": "북촌 한옥마을",
+          "score": 40.5
+        },
+        {
+          "rank": 22,
+          "name": "마추픽추",
+          "score": 36.4
+        },
+        {
+          "rank": 23,
+          "name": "해운대",
+          "score": 35.7
+        },
+        {
+          "rank": 24,
+          "name": "청계천",
+          "score": 34.8
+        },
+        {
+          "rank": 25,
+          "name": "여의도 더현대 서울",
+          "score": 34.6
+        },
+        {
+          "rank": 26,
+          "name": "성산일출봉",
+          "score": 32.1
+        },
+        {
+          "rank": 27,
+          "name": "강릉",
+          "score": 31.5
+        },
+        {
+          "rank": 28,
+          "name": "코엑스 (쇼핑몰)",
+          "score": 31.3
+        },
+        {
+          "rank": 29,
+          "name": "불국사",
+          "score": 30.9
+        },
+        {
+          "rank": 30,
+          "name": "황리단길",
+          "score": 28.2
+        },
+        {
+          "rank": 31,
+          "name": "롯데월드 어드벤처",
+          "score": 27.7
+        },
+        {
+          "rank": 32,
+          "name": "첨성대",
+          "score": 26.5
+        },
+        {
+          "rank": 33,
+          "name": "광안대교",
+          "score": 26.4
+        },
+        {
+          "rank": 34,
+          "name": "국립현대미술관 서울",
+          "score": 25.0
+        },
+        {
+          "rank": 35,
+          "name": "광안리",
+          "score": 24.2
+        },
+        {
+          "rank": 36,
+          "name": "앙코르 와트",
+          "score": 23.6
+        },
+        {
+          "rank": 37,
+          "name": "감천문화마을",
+          "score": 21.9
+        },
+        {
+          "rank": 38,
+          "name": "반포한강공원",
+          "score": 21.7
+        },
+        {
+          "rank": 39,
+          "name": "서울",
+          "score": 21.5
+        },
+        {
+          "rank": 40,
+          "name": "성수동 카페거리",
+          "score": 21.0
+        },
+        {
+          "rank": 41,
+          "name": "고수동굴",
+          "score": 19.6
+        },
+        {
+          "rank": 42,
+          "name": "블루라인파크",
+          "score": 18.8
+        },
+        {
+          "rank": 43,
+          "name": "광안리 해수욕장",
+          "score": 18.6
+        },
+        {
+          "rank": 44,
+          "name": "서울스카이 전망대",
+          "score": 18.3
+        },
+        {
+          "rank": 45,
+          "name": "속초",
+          "score": 18.2
+        },
+        {
+          "rank": 46,
+          "name": "덕수궁 돌담길",
+          "score": 18.2
+        },
+        {
+          "rank": 47,
+          "name": "Grand Canyon",
+          "score": 18.0
+        },
+        {
+          "rank": 48,
+          "name": "성수동",
+          "score": 17.9
+        },
+        {
+          "rank": 49,
+          "name": "이집트의 피라미드와 스핑크스 (기자 네크로폴리스)",
+          "score": 17.6
+        },
+        {
+          "rank": 50,
+          "name": "Sydney Opera House",
+          "score": 17.3
+        }
       ]
     },
     {
-      "key": "places-travel-mountains",
-      "name": "산 및 등산로",
+      "key": "places-shopping",
+      "name": "쇼핑 거리 및 쇼핑 명소",
       "group": "장소 및 위치",
       "rankings": [
-        { "rank": 1, "name": "설악산" },
-        { "rank": 2, "name": "아차산" },
-        { "rank": 3, "name": "덕유산" }
+        {
+          "rank": 1,
+          "name": "명동",
+          "score": 99.3
+        },
+        {
+          "rank": 2,
+          "name": "신세계백화점 강남점",
+          "score": 96.2
+        },
+        {
+          "rank": 3,
+          "name": "여주 프리미엄 아울렛",
+          "score": 86.2
+        },
+        {
+          "rank": 4,
+          "name": "광장시장",
+          "score": 83.2
+        },
+        {
+          "rank": 5,
+          "name": "런던",
+          "score": 65.9
+        },
+        {
+          "rank": 6,
+          "name": "현대프리미엄아울렛 김포",
+          "score": 65.9
+        },
+        {
+          "rank": 7,
+          "name": "여의도 더현대 서울",
+          "score": 63.6
+        },
+        {
+          "rank": 8,
+          "name": "스타필드 코엑스몰",
+          "score": 61.8
+        },
+        {
+          "rank": 9,
+          "name": "롯데월드몰",
+          "score": 61.4
+        },
+        {
+          "rank": 10,
+          "name": "도쿄",
+          "score": 58.9
+        },
+        {
+          "rank": 11,
+          "name": "파리",
+          "score": 56.5
+        },
+        {
+          "rank": 12,
+          "name": "남대문시장",
+          "score": 54.5
+        },
+        {
+          "rank": 13,
+          "name": "미국 뉴욕",
+          "score": 54.3
+        },
+        {
+          "rank": 14,
+          "name": "상하이",
+          "score": 51.4
+        },
+        {
+          "rank": 15,
+          "name": "시흥프리미엄아울렛",
+          "score": 46.0
+        },
+        {
+          "rank": 16,
+          "name": "롯데백화점 잠실점 (에비뉴엘 월드타워점)",
+          "score": 45.9
+        },
+        {
+          "rank": 17,
+          "name": "성수동",
+          "score": 44.8
+        },
+        {
+          "rank": 18,
+          "name": "파주 프리미엄 아울렛",
+          "score": 39.3
+        },
+        {
+          "rank": 19,
+          "name": "갤러리아백화점 명품관",
+          "score": 38.6
+        },
+        {
+          "rank": 20,
+          "name": "현대프리미엄아울렛 스페이스원",
+          "score": 38.0
+        },
+        {
+          "rank": 21,
+          "name": "서울",
+          "score": 34.9
+        },
+        {
+          "rank": 22,
+          "name": "신사동 가로수길",
+          "score": 33.9
+        },
+        {
+          "rank": 23,
+          "name": "통인시장",
+          "score": 31.2
+        },
+        {
+          "rank": 24,
+          "name": "대구 서문시장",
+          "score": 31.1
+        },
+        {
+          "rank": 25,
+          "name": "롯데백화점 본점",
+          "score": 30.9
+        },
+        {
+          "rank": 26,
+          "name": "롯데프리미엄아울렛 동부산점",
+          "score": 30.8
+        },
+        {
+          "rank": 27,
+          "name": "홍대",
+          "score": 30.3
+        },
+        {
+          "rank": 28,
+          "name": "신세계백화점 센텀시티점",
+          "score": 29.5
+        },
+        {
+          "rank": 29,
+          "name": "속초 중앙시장",
+          "score": 29.5
+        },
+        {
+          "rank": 30,
+          "name": "밀라노",
+          "score": 29.3
+        },
+        {
+          "rank": 31,
+          "name": "아랍에미리트 두바이",
+          "score": 29.2
+        },
+        {
+          "rank": 32,
+          "name": "동대문",
+          "score": 26.5
+        },
+        {
+          "rank": 33,
+          "name": "현대백화점 본점",
+          "score": 24.9
+        },
+        {
+          "rank": 34,
+          "name": "강남",
+          "score": 24.6
+        },
+        {
+          "rank": 35,
+          "name": "현대프리미엄아울렛 송도점",
+          "score": 24.5
+        },
+        {
+          "rank": 36,
+          "name": "5번가",
+          "score": 23.4
+        },
+        {
+          "rank": 37,
+          "name": "신세계백화점 본점",
+          "score": 22.3
+        },
+        {
+          "rank": 38,
+          "name": "타임스퀘어 영등포",
+          "score": 22.0
+        },
+        {
+          "rank": 39,
+          "name": "긴자",
+          "score": 21.8
+        },
+        {
+          "rank": 40,
+          "name": "인천 신포국제시장",
+          "score": 21.3
+        },
+        {
+          "rank": 41,
+          "name": "스타필드 수원",
+          "score": 20.9
+        },
+        {
+          "rank": 42,
+          "name": "스타필드 하남",
+          "score": 20.2
+        },
+        {
+          "rank": 43,
+          "name": "망원시장",
+          "score": 19.3
+        },
+        {
+          "rank": 44,
+          "name": "롯데프리미엄아울렛 의왕점",
+          "score": 18.9
+        },
+        {
+          "rank": 45,
+          "name": "인사동",
+          "score": 18.9
+        },
+        {
+          "rank": 46,
+          "name": "갤러리아백화점 명품관 (압구정)",
+          "score": 18.8
+        },
+        {
+          "rank": 47,
+          "name": "본드 스트리트",
+          "score": 17.8
+        },
+        {
+          "rank": 48,
+          "name": "압구정 로데오 거리",
+          "score": 17.4
+        },
+        {
+          "rank": 49,
+          "name": "샹젤리제 거리",
+          "score": 16.6
+        },
+        {
+          "rank": 50,
+          "name": "부산 부평깡통시장",
+          "score": 16.3
+        }
       ]
     },
     {
-      "key": "places-travel-parks",
-      "name": "국립공원",
+      "key": "places-cultural",
+      "name": "박물관 및 문화 명소",
       "group": "장소 및 위치",
       "rankings": [
-        { "rank": 1, "name": "옐로스톤 국립공원" },
-        { "rank": 2, "name": "설악산 국립공원" },
-        { "rank": 3, "name": "지리산" }
+        {
+          "rank": 1,
+          "name": "국립중앙박물관",
+          "score": 192.4
+        },
+        {
+          "rank": 2,
+          "name": "루브르 박물관",
+          "score": 102.2
+        },
+        {
+          "rank": 3,
+          "name": "국립현대미술관 서울",
+          "score": 96.3
+        },
+        {
+          "rank": 4,
+          "name": "국립경주박물관",
+          "score": 81.8
+        },
+        {
+          "rank": 5,
+          "name": "국립과천과학관",
+          "score": 75.4
+        },
+        {
+          "rank": 6,
+          "name": "경복궁",
+          "score": 72.4
+        },
+        {
+          "rank": 7,
+          "name": "리움미술관",
+          "score": 61.1
+        },
+        {
+          "rank": 8,
+          "name": "대영박물관",
+          "score": 55.8
+        },
+        {
+          "rank": 9,
+          "name": "바티칸 미술관",
+          "score": 53.9
+        },
+        {
+          "rank": 10,
+          "name": "메트로폴리탄 미술관",
+          "score": 53.8
+        },
+        {
+          "rank": 11,
+          "name": "서울시립미술관 본관",
+          "score": 47.4
+        },
+        {
+          "rank": 12,
+          "name": "국립중앙박물관 어린이박물관",
+          "score": 43.3
+        },
+        {
+          "rank": 13,
+          "name": "불국사",
+          "score": 40.8
+        },
+        {
+          "rank": 14,
+          "name": "창덕궁",
+          "score": 37.1
+        },
+        {
+          "rank": 15,
+          "name": "국립민속박물관",
+          "score": 35.7
+        },
+        {
+          "rank": 16,
+          "name": "대한민국역사박물관",
+          "score": 34.9
+        },
+        {
+          "rank": 17,
+          "name": "국립현대미술관 덕수궁관",
+          "score": 34.0
+        },
+        {
+          "rank": 18,
+          "name": "북촌 한옥마을",
+          "score": 28.7
+        },
+        {
+          "rank": 19,
+          "name": "전주 한옥마을",
+          "score": 27.2
+        },
+        {
+          "rank": 20,
+          "name": "국립고궁박물관",
+          "score": 26.8
+        },
+        {
+          "rank": 21,
+          "name": "대릉원",
+          "score": 26.4
+        },
+        {
+          "rank": 22,
+          "name": "첨성대",
+          "score": 24.7
+        },
+        {
+          "rank": 23,
+          "name": "동궁과 월지",
+          "score": 24.6
+        },
+        {
+          "rank": 24,
+          "name": "전쟁기념관",
+          "score": 23.6
+        },
+        {
+          "rank": 25,
+          "name": "국립어린이과학관",
+          "score": 23.4
+        },
+        {
+          "rank": 26,
+          "name": "국립부여박물관",
+          "score": 23.1
+        },
+        {
+          "rank": 27,
+          "name": "석굴암",
+          "score": 21.8
+        },
+        {
+          "rank": 28,
+          "name": "에르미타주 박물관",
+          "score": 21.2
+        },
+        {
+          "rank": 29,
+          "name": "국립제주박물관",
+          "score": 20.5
+        },
+        {
+          "rank": 30,
+          "name": "국립현대미술관 과천관",
+          "score": 20.4
+        },
+        {
+          "rank": 31,
+          "name": "국립해양박물관",
+          "score": 19.9
+        },
+        {
+          "rank": 32,
+          "name": "서울상상나라",
+          "score": 17.6
+        },
+        {
+          "rank": 33,
+          "name": "서울시립 사진미술관",
+          "score": 17.5
+        },
+        {
+          "rank": 34,
+          "name": "서울공예박물관",
+          "score": 16.8
+        },
+        {
+          "rank": 35,
+          "name": "종묘",
+          "score": 16.7
+        },
+        {
+          "rank": 36,
+          "name": "경주 역사유적지구",
+          "score": 16.6
+        },
+        {
+          "rank": 37,
+          "name": "서대문자연사박물관",
+          "score": 16.1
+        },
+        {
+          "rank": 38,
+          "name": "감천문화마을",
+          "score": 15.9
+        },
+        {
+          "rank": 39,
+          "name": "프라도 미술관",
+          "score": 15.8
+        },
+        {
+          "rank": 40,
+          "name": "안동 하회마을",
+          "score": 15.8
+        },
+        {
+          "rank": 41,
+          "name": "후원 (비원)",
+          "score": 15.1
+        },
+        {
+          "rank": 42,
+          "name": "국립인류학박물관",
+          "score": 14.7
+        },
+        {
+          "rank": 43,
+          "name": "국립중앙과학관",
+          "score": 13.8
+        },
+        {
+          "rank": 44,
+          "name": "국립민속박물관 어린이박물관",
+          "score": 13.6
+        },
+        {
+          "rank": 45,
+          "name": "수원화성",
+          "score": 13.3
+        },
+        {
+          "rank": 46,
+          "name": "국립공주박물관",
+          "score": 13.0
+        },
+        {
+          "rank": 47,
+          "name": "경기도어린이박물관",
+          "score": 12.8
+        },
+        {
+          "rank": 48,
+          "name": "우피치 미술관",
+          "score": 12.4
+        },
+        {
+          "rank": 49,
+          "name": "서울로봇인공지능과학관 (RAIM)",
+          "score": 12.4
+        },
+        {
+          "rank": 50,
+          "name": "에르미타주 미술관",
+          "score": 11.8
+        }
       ]
     },
     {
-      "key": "services-restaurant-brands",
-      "name": "외식 프랜차이즈",
-      "group": "서비스",
+      "key": "places-entertainment",
+      "name": "엔터테인먼트 시설",
+      "group": "장소 및 위치",
       "rankings": [
-        { "rank": 1, "name": "맘스터치" },
-        { "rank": 2, "name": "샐러디" },
-        { "rank": 3, "name": "버거킹" },
-        { "rank": 4, "name": "동대문 엽기떡볶이" },
-        { "rank": 5, "name": "BBQ" }
-      ]
-    },
-    {
-      "key": "activities-social",
-      "name": "사교 활동",
-      "group": "활동 및 실천",
-      "rankings": [
-        { "rank": 1, "name": "보드게임 카페" },
-        { "rank": 2, "name": "방탈출" },
-        { "rank": 3, "name": "볼링" }
+        {
+          "rank": 1,
+          "name": "에버랜드",
+          "score": 114.7
+        },
+        {
+          "rank": 2,
+          "name": "캐리비안베이",
+          "score": 87.1
+        },
+        {
+          "rank": 3,
+          "name": "롯데월드 아쿠아리움",
+          "score": 78.4
+        },
+        {
+          "rank": 4,
+          "name": "서울대공원 동물원",
+          "score": 78.3
+        },
+        {
+          "rank": 5,
+          "name": "코엑스 아쿠아리움",
+          "score": 77.9
+        },
+        {
+          "rank": 6,
+          "name": "롯데월드 어드벤처",
+          "score": 74.4
+        },
+        {
+          "rank": 7,
+          "name": "도쿄 디즈니씨",
+          "score": 66.0
+        },
+        {
+          "rank": 8,
+          "name": "롤링홀",
+          "score": 62.5
+        },
+        {
+          "rank": 9,
+          "name": "아쿠아플라넷 제주",
+          "score": 61.6
+        },
+        {
+          "rank": 10,
+          "name": "Europa-Park",
+          "score": 58.1
+        },
+        {
+          "rank": 11,
+          "name": "유니버설 스튜디오 재팬",
+          "score": 57.7
+        },
+        {
+          "rank": 12,
+          "name": "경주월드",
+          "score": 56.7
+        },
+        {
+          "rank": 13,
+          "name": "오션월드",
+          "score": 51.7
+        },
+        {
+          "rank": 14,
+          "name": "SEA LIFE 아쿠아리움",
+          "score": 51.4
+        },
+        {
+          "rank": 15,
+          "name": "김해 롯데워터파크",
+          "score": 50.9
+        },
+        {
+          "rank": 16,
+          "name": "서울랜드",
+          "score": 48.6
+        },
+        {
+          "rank": 17,
+          "name": "대구 이월드",
+          "score": 39.7
+        },
+        {
+          "rank": 18,
+          "name": "Walt Disney World Magic Kingdom",
+          "score": 36.4
+        },
+        {
+          "rank": 19,
+          "name": "설악 워터피아",
+          "score": 35.4
+        },
+        {
+          "rank": 20,
+          "name": "에버랜드 주토피아",
+          "score": 34.0
+        },
+        {
+          "rank": 21,
+          "name": "웅진플레이도시",
+          "score": 29.3
+        },
+        {
+          "rank": 22,
+          "name": "도쿄 디즈니랜드",
+          "score": 29.3
+        },
+        {
+          "rank": 23,
+          "name": "아쿠아플라넷 여수",
+          "score": 28.7
+        },
+        {
+          "rank": 24,
+          "name": "아쿠아플라넷 일산",
+          "score": 27.8
+        },
+        {
+          "rank": 25,
+          "name": "클럽 FF",
+          "score": 26.6
+        },
+        {
+          "rank": 26,
+          "name": "주렁주렁 동물원 영등포점",
+          "score": 25.1
+        },
+        {
+          "rank": 27,
+          "name": "원마운트 워터파크",
+          "score": 25.0
+        },
+        {
+          "rank": 28,
+          "name": "대구 아쿠아리움",
+          "score": 24.2
+        },
+        {
+          "rank": 29,
+          "name": "서울어린이대공원 동물원",
+          "score": 23.9
+        },
+        {
+          "rank": 30,
+          "name": "월트 디즈니 월드",
+          "score": 23.0
+        },
+        {
+          "rank": 31,
+          "name": "레고랜드 코리아 리조트",
+          "score": 21.3
+        },
+        {
+          "rank": 32,
+          "name": "레고랜드 코리아",
+          "score": 21.0
+        },
+        {
+          "rank": 33,
+          "name": "에프텔링",
+          "score": 20.2
+        },
+        {
+          "rank": 34,
+          "name": "Universal Studios Singapore",
+          "score": 19.9
+        },
+        {
+          "rank": 35,
+          "name": "디즈니랜드 파리",
+          "score": 19.6
+        },
+        {
+          "rank": 36,
+          "name": "서울어린이대공원",
+          "score": 19.5
+        },
+        {
+          "rank": 37,
+          "name": "대전 오월드",
+          "score": 19.3
+        },
+        {
+          "rank": 38,
+          "name": "부기우기",
+          "score": 18.6
+        },
+        {
+          "rank": 39,
+          "name": "KSPO DOME",
+          "score": 18.5
+        },
+        {
+          "rank": 40,
+          "name": "올림픽홀",
+          "score": 17.7
+        },
+        {
+          "rank": 41,
+          "name": "O2 Arena",
+          "score": 17.5
+        },
+        {
+          "rank": 42,
+          "name": "클럽 에반스",
+          "score": 17.4
+        },
+        {
+          "rank": 43,
+          "name": "홍천 알파카월드",
+          "score": 17.1
+        },
+        {
+          "rank": 44,
+          "name": "퓌뒤푸",
+          "score": 16.8
+        },
+        {
+          "rank": 45,
+          "name": "예스24 라이브홀",
+          "score": 16.6
+        },
+        {
+          "rank": 46,
+          "name": "스플라스 리솜",
+          "score": 16.3
+        },
+        {
+          "rank": 47,
+          "name": "부산 클럽디오아시스",
+          "score": 16.1
+        },
+        {
+          "rank": 48,
+          "name": "Bowery Ballroom",
+          "score": 15.9
+        },
+        {
+          "rank": 49,
+          "name": "Red Rocks Amphitheatre",
+          "score": 15.6
+        },
+        {
+          "rank": 50,
+          "name": "유니버설 에픽 유니버스",
+          "score": 14.4
+        }
       ]
     },
     {
@@ -68,9 +1044,256 @@
       "name": "문화 이벤트",
       "group": "이벤트 및 경험",
       "rankings": [
-        { "rank": 1, "name": "화천 산천어축제" },
-        { "rank": 2, "name": "진해군항제" },
-        { "rank": 3, "name": "부산국제영화제" }
+        {
+          "rank": 1,
+          "name": "화천 산천어축제",
+          "score": 111.3
+        },
+        {
+          "rank": 2,
+          "name": "진해군항제",
+          "score": 96.3
+        },
+        {
+          "rank": 3,
+          "name": "부산국제영화제",
+          "score": 92.5
+        },
+        {
+          "rank": 4,
+          "name": "전주국제영화제",
+          "score": 79.0
+        },
+        {
+          "rank": 5,
+          "name": "서울 빛초롱 축제",
+          "score": 73.8
+        },
+        {
+          "rank": 6,
+          "name": "Oktoberfest in Munich",
+          "score": 67.2
+        },
+        {
+          "rank": 7,
+          "name": "부천국제판타스틱영화제",
+          "score": 65.0
+        },
+        {
+          "rank": 8,
+          "name": "해운대 빛축제",
+          "score": 63.0
+        },
+        {
+          "rank": 9,
+          "name": "평창 송어축제",
+          "score": 62.4
+        },
+        {
+          "rank": 10,
+          "name": "부산불꽃축제",
+          "score": 54.7
+        },
+        {
+          "rank": 11,
+          "name": "Songkran",
+          "score": 48.6
+        },
+        {
+          "rank": 12,
+          "name": "삿포로 눈축제",
+          "score": 45.7
+        },
+        {
+          "rank": 13,
+          "name": "서울세계불꽃축제",
+          "score": 44.9
+        },
+        {
+          "rank": 14,
+          "name": "석촌호수",
+          "score": 44.6
+        },
+        {
+          "rank": 15,
+          "name": "서울윈터페스티벌",
+          "score": 44.1
+        },
+        {
+          "rank": 16,
+          "name": "리우 카니발",
+          "score": 44.1
+        },
+        {
+          "rank": 17,
+          "name": "DMZ국제다큐멘터리영화제",
+          "score": 37.1
+        },
+        {
+          "rank": 18,
+          "name": "여의도 한강공원",
+          "score": 37.1
+        },
+        {
+          "rank": 19,
+          "name": "함평 겨울빛축제",
+          "score": 36.4
+        },
+        {
+          "rank": 20,
+          "name": "이촌한강공원",
+          "score": 36.3
+        },
+        {
+          "rank": 21,
+          "name": "광안리 해수욕장",
+          "score": 34.9
+        },
+        {
+          "rank": 22,
+          "name": "양평 빙송어 축제",
+          "score": 34.6
+        },
+        {
+          "rank": 23,
+          "name": "무주산골영화제",
+          "score": 33.3
+        },
+        {
+          "rank": 24,
+          "name": "요모조모 이슬기",
+          "score": 33.1
+        },
+        {
+          "rank": 25,
+          "name": "2026 양촌곶감축제",
+          "score": 30.6
+        },
+        {
+          "rank": 26,
+          "name": "La Tomatina",
+          "score": 29.5
+        },
+        {
+          "rank": 27,
+          "name": "서울독립영화제",
+          "score": 28.4
+        },
+        {
+          "rank": 28,
+          "name": "Venice Carnival",
+          "score": 27.3
+        },
+        {
+          "rank": 29,
+          "name": "태백산 눈축제",
+          "score": 25.1
+        },
+        {
+          "rank": 30,
+          "name": "대관령 눈꽃축제",
+          "score": 24.3
+        },
+        {
+          "rank": 31,
+          "name": "경주",
+          "score": 24.2
+        },
+        {
+          "rank": 32,
+          "name": "서울시립미술관 본관",
+          "score": 23.9
+        },
+        {
+          "rank": 33,
+          "name": "Edinburgh Festival Fringe",
+          "score": 23.1
+        },
+        {
+          "rank": 34,
+          "name": "제천국제음악영화제",
+          "score": 22.5
+        },
+        {
+          "rank": 35,
+          "name": "여좌천",
+          "score": 22.5
+        },
+        {
+          "rank": 36,
+          "name": "이기대",
+          "score": 22.3
+        },
+        {
+          "rank": 37,
+          "name": "대릉원 돌담길",
+          "score": 21.9
+        },
+        {
+          "rank": 38,
+          "name": "여의도 벚꽃축제",
+          "score": 21.8
+        },
+        {
+          "rank": 39,
+          "name": "사육신역사공원",
+          "score": 21.6
+        },
+        {
+          "rank": 40,
+          "name": "경화역",
+          "score": 21.5
+        },
+        {
+          "rank": 41,
+          "name": "서울라이트 광화문",
+          "score": 21.1
+        },
+        {
+          "rank": 42,
+          "name": "국립중앙박물관",
+          "score": 21.0
+        },
+        {
+          "rank": 43,
+          "name": "동백섬",
+          "score": 20.0
+        },
+        {
+          "rank": 44,
+          "name": "《린 허쉬만 리슨: 나의 [나]들》 — 서울시립미술관 서소문본관",
+          "score": 19.9
+        },
+        {
+          "rank": 45,
+          "name": "철원 한탄강 얼음트레킹 축제",
+          "score": 19.3
+        },
+        {
+          "rank": 46,
+          "name": "황령산",
+          "score": 18.8
+        },
+        {
+          "rank": 47,
+          "name": "모던 아트의 탄생",
+          "score": 18.7
+        },
+        {
+          "rank": 48,
+          "name": "Día de los Muertos",
+          "score": 18.4
+        },
+        {
+          "rank": 49,
+          "name": "포항 국제불빛축제",
+          "score": 18.1
+        },
+        {
+          "rank": 50,
+          "name": "Sapporo Snow Festival",
+          "score": 17.8
+        }
       ]
     }
   ]
