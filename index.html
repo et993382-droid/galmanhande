@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>갈만한데? — AI 환상 코스 vs 현실 동선 코스</title>
+    <title>갈만한데? — AI가 추천한 나들이, 진짜 갈 만해?</title>
     <meta
       name="description"
-      content="AI가 추천한 주말 나들이 코스, 지도에 찍으면 말이 되나? GenRank 순위만 보고 이어 붙인 환상 코스와 출발 동네에서 실제로 돌 수 있는 현실 동선 코스를 나란히 비교해 드려요."
+      content="동네랑 누구랑 가는지 고르면, AI가 막 고른 코스와 집 근처 알찬 코스를 거리·시간으로 바로 비교해 드려요. 아이 연령대별 맞춤 코스까지."
     />
-    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="갈만한데? — AI 환상 코스 vs 현실 동선 코스" />
+    <meta property="og:title" content="갈만한데? — AI가 추천한 나들이, 진짜 갈 만해?" />
     <meta
       property="og:description"
-      content="AI 순위표만 보고 이어 붙인 환상 코스 vs 출발 동네에서 실제로 돌 수 있는 현실 동선 코스. 지도와 거리로 바로 비교해 보세요."
+      content="AI가 막 고른 코스 vs 집 근처 알찬 코스. 거리·시간으로 바로 비교하고, 아이 연령대에 맞는 코스도 골라 드려요."
     />
     <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -28,18 +28,17 @@
       <header class="topbar">
         <div class="topbar-inner">
           <a class="brand" href="./" aria-label="갈만한데? 홈">갈만한데<span class="brand-q">?</span></a>
-          <span class="demo-badge" id="api-badge">AI 미연동 데모 · 일부 좌표 예시</span>
+          <span class="demo-badge" id="api-badge">데모 버전 · 일부 정보는 예시</span>
         </div>
       </header>
 
       <main>
         <section class="hero">
-          <p class="eyebrow">GenRank 개발·영상 공모전 2027 출품작</p>
-          <h1>AI가 뽑은 주말 코스,<br />지도에 찍으면 말이 되나?</h1>
+          <p class="eyebrow">주말 나들이 코스 비교</p>
+          <h1>AI가 추천한 나들이,<br />진짜 갈 만해?</h1>
           <p class="lede">
-            이번 주말 아이·가족·연인과 어디 갈지 고민된다면 — 출발 동네만 고르세요. AI 순위표만 보고 이어 붙인
-            <b class="c-fantasy">환상 코스</b>와, 실제로 하루에 돌 수 있는
-            <b class="c-reality">현실 동선 코스</b>를 나란히 비교해 드려요.
+            동네랑 누구랑 가는지 고르면, <b class="c-fantasy">막 고른 AI 코스</b>랑
+            <b class="c-reality">집 근처 알찬 코스</b>를 거리·시간으로 바로 비교해 드려요.
           </p>
         </section>
 
@@ -52,13 +51,18 @@
             <h2><span class="step">2</span>누구와</h2>
             <div class="chips" id="chips-companion" role="group" aria-label="동행"></div>
             <p class="pick-hint" id="companion-hint"></p>
+            <div class="age-picker" id="age-picker" hidden>
+              <h3 class="age-label">아이 연령대</h3>
+              <div class="chips chips--age" id="chips-age" role="group" aria-label="아이 연령대"></div>
+              <p class="pick-hint" id="age-hint"></p>
+            </div>
           </div>
           <div class="pick-group">
             <h2><span class="step">3</span>추천 모드</h2>
             <div class="chips" id="chips-mode" role="group" aria-label="추천 모드"></div>
             <p class="pick-hint" id="mode-hint"></p>
           </div>
-          <button type="button" class="btn-primary" id="btn-generate">이 조건으로 코스 뽑기</button>
+          <button type="button" class="btn-primary" id="btn-generate">이 조건으로 코스 비교하기</button>
         </section>
 
         <section id="result" class="result" aria-live="polite"></section>
@@ -67,19 +71,19 @@
           <div class="section-head">
             <h2>한 장에 비교하기</h2>
             <div class="legend" aria-hidden="true">
-              <span class="legend-item"><i class="swatch swatch--fantasy"></i>AI 환상 코스</span>
-              <span class="legend-item"><i class="swatch swatch--reality"></i>현실 동선 코스</span>
+              <span class="legend-item"><i class="swatch swatch--fantasy"></i>AI가 막 고른 코스</span>
+              <span class="legend-item"><i class="swatch swatch--reality"></i>집 근처 현실 코스</span>
               <span class="legend-item"><i class="swatch swatch--departure"></i>출발지</span>
             </div>
           </div>
           <div class="map-tools" id="map-tools" role="group" aria-label="지도에 보여 줄 코스" hidden>
             <button type="button" class="map-tool" data-focus="all" aria-pressed="true">전체 보기</button>
-            <button type="button" class="map-tool" data-focus="fantasy" aria-pressed="false">환상 코스만</button>
+            <button type="button" class="map-tool" data-focus="fantasy" aria-pressed="false">AI 코스만</button>
             <button type="button" class="map-tool" data-focus="reality" aria-pressed="false">현실 코스만</button>
           </div>
           <div id="map" class="map" role="region" aria-label="출발지와 코스 장소를 표시한 지도"></div>
           <p class="map-note" id="map-note">
-            지도 © OpenStreetMap contributors · 장소 좌표 일부는 예시·추정 · 핀을 누르면 지도 앱 링크가 열려요
+            지도 © OpenStreetMap contributors · 일부 장소 위치는 예시 · 핀을 누르면 지도 앱 링크가 열려요
           </p>
         </section>
 

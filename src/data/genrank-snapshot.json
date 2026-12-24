@@ -8,7 +8,7 @@
     "collectionMethod": "contest-page",
     "apiConnected": false,
     "dataNote": "공개 API 키 없이 GenRank.com 공모전 페이지에 공개된 2026-52주 카테고리별 순위를 옮긴 스냅샷입니다. 순위와 장소 이름은 실제 공개 값입니다.",
-    "estimateNote": "AI별 응답 분할, 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 이동시간, 동선 현실성 점수, 동행별 가중치는 예시·추정 데이터입니다."
+    "estimateNote": "AI별 응답 분할, 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 이동시간, 갈 만한 점수, 동행·아이 연령대별 가중치는 예시·추정 데이터입니다."
   },
   "categories": [
     {

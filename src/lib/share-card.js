@@ -1,11 +1,22 @@
 // 1장 요약 카드 (Canvas → PNG 1080×1350) — 링크 없이도 카톡·릴스에 바로 붙일 수 있는 공유용 이미지.
+// 팔레트: 순백 바탕 · 집 근처 현실 코스 토스 블루(#3182F6) · AI가 막 고른 코스 클린 레드(#F04452) · 포인트 버터 옐로우(#FFD447).
 
 import { formatKm, formatMinutes } from './format.js';
 
 const W = 1080;
 const H = 1350;
-const FONT = "'Pretendard', 'Pretendard Variable', system-ui, sans-serif";
-const INK = '#241F1A';
+const FONT =
+  "'Pretendard Variable', Pretendard, 'Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji', system-ui, sans-serif";
+const BG = '#FFFFFF';
+const INK = '#191F28';
+const INK_2 = '#4E5968';
+const MUTED = '#8B95A1';
+const BLUE = '#3182F6';
+const BLUE_DEEP = '#1B64DA';
+const RED = '#F04452';
+const RED_DEEP = '#D82C3A';
+const YELLOW = '#FFD447';
+const SURFACE = '#F4F6F9';
 
 function roundRect(ctx, x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -40,42 +51,45 @@ function wrapLines(ctx, text, maxWidth, maxLines) {
   return lines;
 }
 
-function drawCourseBlock(ctx, { x, y, w, h, course, tag, tint, accent }) {
-  roundRect(ctx, x, y, w, h, 32);
+function drawCourseBlock(ctx, { x, y, w, h, course, tag, tint, accent, deep }) {
+  roundRect(ctx, x, y, w, h, 28);
   ctx.fillStyle = tint;
   ctx.fill();
 
+  // 라벨 + 이동 시간 배지
   ctx.textBaseline = 'middle';
-  ctx.font = `800 25px ${FONT}`;
-  const tagW = ctx.measureText(tag).width + 44;
-  roundRect(ctx, x + 40, y + 28, tagW, 46, 23);
-  ctx.fillStyle = '#FFFDF9';
+  ctx.font = `800 24px ${FONT}`;
+  const tagW = Math.min(w - 80, ctx.measureText(tag).width + 44);
+  roundRect(ctx, x + 40, y + 26, tagW, 46, 23);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.fillStyle = accent;
-  ctx.fillText(tag, x + 62, y + 52);
+  ctx.fillStyle = deep;
+  ctx.fillText(tag, x + 62, y + 50, tagW - 44);
 
+  // 큰 숫자: 총 거리 · 이동 시간
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `800 52px ${FONT}`;
+  ctx.font = `800 50px ${FONT}`;
   ctx.fillStyle = INK;
   ctx.fillText(`${course.totalKmLabel} · ${formatMinutes(course.totalMinutes)}`, x + 40, y + 138);
 
-  ctx.font = `700 30px ${FONT}`;
-  ctx.fillStyle = '#5B5348';
+  // 코스 경로
+  ctx.font = `700 28px ${FONT}`;
+  ctx.fillStyle = INK_2;
   const routeText = course.stops.map((s) => s.name).join('  →  ');
   const lines = wrapLines(ctx, routeText, w - 80, 2);
-  lines.forEach((line, i) => ctx.fillText(line, x + 40, y + 190 + i * 40));
+  lines.forEach((line, i) => ctx.fillText(line, x + 40, y + 186 + i * 38));
 
-  // 현실성 점수 + 막대
+  // 갈 만한 점수 + 막대
   const score = course.realismScore;
-  ctx.font = `700 25px ${FONT}`;
-  ctx.fillStyle = accent;
-  ctx.fillText(`동선 현실성 ${score}/100`, x + 40, y + h - 58);
+  ctx.font = `700 24px ${FONT}`;
+  ctx.fillStyle = deep;
+  ctx.fillText(`갈 만한 점수 ${score}/100`, x + 40, y + h - 58);
 
   const barX = x + 40;
   const barY = y + h - 42;
   const barW = w - 80;
   roundRect(ctx, barX, barY, barW, 10, 5);
-  ctx.fillStyle = 'rgba(36,31,26,0.12)';
+  ctx.fillStyle = 'rgba(25,31,40,0.10)';
   ctx.fill();
   if (score > 0) {
     roundRect(ctx, barX, barY, Math.max(12, (barW * score) / 100), 10, 5);
@@ -88,8 +102,8 @@ export async function buildShareCardCanvas(res) {
   try {
     if (document.fonts?.load) {
       await Promise.all([
-        document.fonts.load(`800 52px ${FONT}`, '갈만한데?'),
-        document.fonts.load(`700 30px ${FONT}`, '측정 주 출처'),
+        document.fonts.load(`800 50px ${FONT}`, '갈만한데?'),
+        document.fonts.load(`700 28px ${FONT}`, '측정 주 출처'),
       ]);
     }
     await document.fonts?.ready;
@@ -102,8 +116,8 @@ export async function buildShareCardCanvas(res) {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // 배경
-  ctx.fillStyle = '#FAF7F2';
+  // 배경 — 순백
+  ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
 
   const pad = 64;
@@ -115,7 +129,7 @@ export async function buildShareCardCanvas(res) {
   const brand = '갈만한데';
   ctx.fillText(brand, pad, 118);
   const brandW = ctx.measureText(brand).width;
-  ctx.fillStyle = '#D9613C';
+  ctx.fillStyle = BLUE;
   ctx.fillText('?', pad + brandW + 4, 118);
 
   // 측정 주 알약
@@ -123,116 +137,147 @@ export async function buildShareCardCanvas(res) {
   ctx.font = `700 26px ${FONT}`;
   const pillW = ctx.measureText(weekText).width + 44;
   roundRect(ctx, W - pad - pillW, 72, pillW, 52, 26);
-  ctx.fillStyle = '#F0E8DB';
+  ctx.fillStyle = SURFACE;
   ctx.fill();
-  ctx.fillStyle = '#5B5348';
+  ctx.fillStyle = INK_2;
   ctx.textBaseline = 'middle';
   ctx.fillText(weekText, W - pad - pillW + 22, 99);
   ctx.textBaseline = 'alphabetic';
 
   // 조건
-  ctx.font = `700 34px ${FONT}`;
-  ctx.fillStyle = '#5B5348';
-  ctx.fillText(`${res.departure.name} 출발 · ${res.companion.name}`, pad, 190);
+  ctx.font = `700 32px ${FONT}`;
+  ctx.fillStyle = INK_2;
+  const condLine = `${res.departure.name} 출발 · ${res.companion.name}${
+    res.ageBand ? ` · ${res.ageBand.name}` : ''
+  }`;
+  ctx.fillText(condLine, pad, 190, W - pad * 2);
 
   const isCompare = res.mode === 'compare' && res.fantasy;
-  ctx.font = `800 46px ${FONT}`;
+  ctx.font = `800 42px ${FONT}`;
   ctx.fillStyle = INK;
-  ctx.fillText(isCompare ? 'AI 환상 코스 vs 현실 동선 코스' : '오늘의 만장일치 안전픽', pad, 258);
+  ctx.fillText(
+    isCompare ? 'AI가 막 고른 코스 vs 집 근처 현실 코스' : '오늘의 안전픽 한 코스',
+    pad,
+    252,
+    W - pad * 2,
+  );
+
+  let blockTop = 288;
+  if (res.ageBand) {
+    ctx.font = `700 26px ${FONT}`;
+    ctx.fillStyle = BLUE_DEEP;
+    ctx.fillText(
+      `${res.ageBand.short} 맞춤 · ${res.ageBand.fitLine}`,
+      pad,
+      304,
+      W - pad * 2,
+    );
+    blockTop = 334;
+  }
 
   const blockX = pad;
   const blockW = W - pad * 2;
-  const blockH = 336;
+  const blockH = 320;
 
   if (isCompare) {
     drawCourseBlock(ctx, {
       x: blockX,
-      y: 300,
+      y: blockTop,
       w: blockW,
       h: blockH,
       course: res.fantasy,
-      tag: 'AI 환상 코스 · 순위만 보고 이어 붙임',
-      tint: '#FBEAE2',
-      accent: '#B7472A',
+      tag: `AI가 막 고른 코스 · 이동만 ${formatMinutes(res.fantasy.totalMinutes)} 😱`,
+      tint: '#FFECEE',
+      accent: RED,
+      deep: RED_DEEP,
     });
     drawCourseBlock(ctx, {
       x: blockX,
-      y: 660,
+      y: blockTop + 340,
       w: blockW,
       h: blockH,
       course: res.reality,
-      tag: '현실 동선 코스 · 출발지 기준',
-      tint: '#E6F0EA',
-      accent: '#234F3B',
+      tag: `집 근처 현실 코스 · 총 ${formatMinutes(res.reality.totalMinutes)} ✅`,
+      tint: '#E8F3FF',
+      accent: BLUE,
+      deep: BLUE_DEEP,
     });
 
     // 비교 배너
     const bx = blockX;
     const by = 1020;
-    const bh = 148;
-    roundRect(ctx, bx, by, blockW, bh, 28);
+    const bh = 156;
+    roundRect(ctx, bx, by, blockW, bh, 26);
     ctx.fillStyle = INK;
     ctx.fill();
-    ctx.font = `800 38px ${FONT}`;
-    ctx.fillStyle = '#F6C453';
+    ctx.font = `800 36px ${FONT}`;
+    ctx.fillStyle = YELLOW;
     ctx.fillText(
-      `현실 코스가 ${formatKm(res.compare.kmSaved)} · ${formatMinutes(res.compare.minutesSaved)} 아껴요`,
+      `집 근처 현실 코스가 ${formatKm(res.compare.kmSaved)} · ${formatMinutes(res.compare.minutesSaved)} 아껴요`,
       bx + 36,
       by + 62,
+      blockW - 72,
     );
-    ctx.font = `600 25px ${FONT}`;
-    ctx.fillStyle = '#FAF7F2';
-    const ratio = res.compare.kmRatio >= 10 ? `약 ${Math.round(res.compare.kmRatio)}배` : `${res.compare.kmRatio.toFixed(1)}배`;
+    ctx.font = `600 24px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    const ratio =
+      res.compare.kmRatio >= 10
+        ? `약 ${Math.round(res.compare.kmRatio)}배 차이!`
+        : `약 ${res.compare.kmRatio.toFixed(1)}배 차이!`;
     ctx.fillText(
-      `이동 거리 ${ratio} 차이 · 현실성 ${res.reality.realismScore} vs ${res.fantasy.realismScore}`,
+      `총 거리 ${ratio} · 갈 만한 점수 ${res.reality.realismScore} vs ${res.fantasy.realismScore}`,
       bx + 36,
       by + 108,
+      blockW - 72,
     );
   } else {
     drawCourseBlock(ctx, {
       x: blockX,
-      y: 300,
+      y: blockTop,
       w: blockW,
-      h: blockH + 30,
+      h: blockH + 20,
       course: res.reality,
-      tag: '만장일치 안전픽 · 상위권 + 출발지 근처',
-      tint: '#E6F0EA',
-      accent: '#234F3B',
+      tag: `집 근처 현실 코스 · 총 ${formatMinutes(res.reality.totalMinutes)} ✅`,
+      tint: '#E8F3FF',
+      accent: BLUE,
+      deep: BLUE_DEEP,
     });
 
     const bx = blockX;
-    const by = 700;
-    const bh = 148;
-    roundRect(ctx, bx, by, blockW, bh, 28);
+    const by = blockTop + 380;
+    const bh = 160;
+    roundRect(ctx, bx, by, blockW, bh, 26);
     ctx.fillStyle = INK;
     ctx.fill();
     ctx.font = `800 34px ${FONT}`;
-    ctx.fillStyle = '#F6C453';
+    ctx.fillStyle = YELLOW;
     ctx.fillText(
       `출발지에서 가장 먼 곳까지 ${formatKm(res.reality.maxFromDepartureKm)}`,
       bx + 36,
       by + 62,
+      blockW - 72,
     );
-    ctx.font = `600 25px ${FONT}`;
-    ctx.fillStyle = '#FAF7F2';
+    ctx.font = `600 24px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
     const tipLines = wrapLines(ctx, res.companion.tip, blockW - 72, 2);
-    tipLines.forEach((line, i) => ctx.fillText(line, bx + 36, by + 104 + i * 30));
+    tipLines.forEach((line, i) => ctx.fillText(line, bx + 36, by + 106 + i * 30));
   }
 
   // 하단 고정 문구
-  ctx.font = `700 28px ${FONT}`;
-  ctx.fillStyle = '#5B5348';
-  ctx.fillText(`측정 주: ${res.week ?? '2026-52'} · 출처: GenRank.com`, pad, 1238);
-  ctx.font = `500 22px ${FONT}`;
-  ctx.fillStyle = '#8B8175';
-  ctx.fillText('AI 미연동 데모 · 순위는 공개 스냅샷, 좌표·이동시간은 예시·추정', pad, 1284);
-  ctx.fillText('갈만한데? · GenRank 개발·영상 공모전 2027', pad, 1320);
+  ctx.font = `700 26px ${FONT}`;
+  ctx.fillStyle = INK_2;
+  ctx.fillText(`측정 주: ${res.week ?? '2026-52'} · 출처: GenRank.com`, pad, 1246);
+  ctx.font = `500 21px ${FONT}`;
+  ctx.fillStyle = MUTED;
+  ctx.fillText('데모 버전 · 순위는 공개 스냅샷, 좌표·이동시간은 예시·추정', pad, 1288);
+  ctx.fillText('갈만한데? · GenRank 개발·영상 공모전 2027', pad, 1324);
 
   return canvas;
 }
 
 export function shareCardFilename(res) {
-  const stamp = `${res.departure.id}-${res.companion.id}-${res.mode}`;
+  const age = res.ageBand ? `-${res.ageBand.id}` : '';
+  const stamp = `${res.departure.id}-${res.companion.id}${age}-${res.mode}`;
   return `galmanhande-${stamp}.png`;
 }
 

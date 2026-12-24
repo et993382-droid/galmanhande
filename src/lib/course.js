@@ -1,5 +1,5 @@
-// 코스 생성 로직 — 환상 코스(순위만 보고 이어 붙임) vs 현실 동선 코스(출발지 기준 거리 페널티).
-// GenRank 순위(스냅샷)는 실제 공개 값이고, 좌표·이동시간·현실성 점수·동행 가중치는 추정/기획 값이다.
+// 코스 생성 로직 — AI가 막 고른 코스(순위만 보고 이어 붙임) vs 집 근처 현실 코스(출발지 기준 거리 페널티).
+// GenRank 순위(스냅샷)는 실제 공개 값이고, 좌표·이동시간·점수·동행·연령대 가중치는 추정/기획 값이다.
 
 import { haversineKm, offsetCoord, estimateTravel } from './geo.js';
 import { formatKm, formatMinutes, mapLinks } from './format.js';
@@ -12,7 +12,7 @@ export function rankScore(rank) {
   return (6 - rank) * 20;
 }
 
-/** 동선 현실성 점수(0~100) — 거리·이동시간이 짧을수록 높다. 앱 자체 추정 공식. */
+/** '갈 만한 점수'(0~100) — 거리·이동시간이 짧을수록 높다. 앱 자체 추정 공식. */
 export function realismScore(totalKm, totalMinutes) {
   const raw = 100 - totalKm * 1.2 - totalMinutes * 0.25;
   return Math.max(3, Math.min(98, Math.round(raw)));
@@ -20,6 +20,14 @@ export function realismScore(totalKm, totalMinutes) {
 
 export function entityKey(categoryKey, name) {
   return `${categoryKey}::${name}`;
+}
+
+/** 동행이 쓸 수 있는 아이 연령대 목록(카탈로그 순서 유지). */
+export function ageBandsFor(catalog, companion) {
+  const ids = companion?.ageBands;
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const all = catalog.ageBands ?? [];
+  return ids.map((id) => all.find((b) => b.id === id)).filter(Boolean);
 }
 
 /** 스냅샷 카테고리 순위표를 엔티티 목록으로 펼친다. */
@@ -79,6 +87,7 @@ function buildStop({
   prevCoord,
   snapshot,
   anchorKindNote,
+  ageBandId,
 }) {
   const leg = makeLeg(prevCoord, coord);
   const place = entity.place;
@@ -98,6 +107,7 @@ function buildStop({
     coordinateLabel: coordMeta.label,
     areaHint: place.areaHint ?? null,
     searchName: place.searchName ?? entity.name,
+    ageNote: ageBandId ? (place.ageNotes?.[ageBandId] ?? null) : null,
     fromLabel: anchorLabel,
     leg,
     mapLinks: links,
@@ -105,17 +115,11 @@ function buildStop({
   };
 }
 
-function maxBy(list, scoreFn) {
-  let best = null;
-  let bestScore = -Infinity;
-  for (const item of list) {
-    const score = scoreFn(item);
-    if (score > bestScore) {
-      bestScore = score;
-      best = item;
-    }
-  }
-  return best ? { ...best, score: bestScore } : null;
+/** 아이와 함께일 때 연령대에 맞지 않는 장소는 후보에서 거른다. */
+function allowedForAge(entity, ageBandId) {
+  if (!ageBandId) return true;
+  const bands = entity.place?.ageBands;
+  return Array.isArray(bands) && bands.includes(ageBandId);
 }
 
 /** 주어진 슬롯 설정에서 후보를 점수화해 가장 좋은 곳 하나를 고른다. */
@@ -127,12 +131,14 @@ function pickStop({
   used,
   distanceWeight,
   snapshot,
+  ageBandId,
 }) {
   const candidates = [];
   for (const entity of entities) {
     if (used.has(entity.key)) continue;
     if (!pool.categories.includes(entity.categoryKey)) continue;
     if (!entity.place) continue;
+    if (!allowedForAge(entity, ageBandId)) continue;
     const coordMeta = coordinateFor(entity.place, anchorCoord ?? departureCoord);
     if (!coordMeta) continue;
     const catBias = pool.categoryBias?.[entity.categoryKey] ?? 1;
@@ -167,7 +173,9 @@ function finishCourse({ kind, title, subtitle, stops, departureCoord, snapshot }
   };
 }
 
-/** AI 환상 코스 — 출발지와 무관하게 카테고리 1위만 이어 붙인다. */
+const SAMPLE_BRANCH_NOTE = '앞 장소 인근의 예시 지점으로 표시했어요.';
+
+/** AI가 막 고른 코스 — 출발지와 무관하게 카테고리 1위만 이어 붙인다. */
 export function buildFantasyCourse({ snapshot, catalog, departure, entities }) {
   const slots = catalog.placeRules?.fantasySlots ?? [];
   const stops = [];
@@ -197,10 +205,7 @@ export function buildFantasyCourse({ snapshot, catalog, departure, entities }) {
       anchorLabel: prevLabel,
       prevCoord,
       snapshot,
-      anchorKindNote:
-        picked.coordMeta.kind === 'sample-branch'
-          ? 'AI는 어느 지점인지 말하지 않아서, 앞 장소 인근 지점을 예시로 찍었어요.'
-          : null,
+      anchorKindNote: picked.coordMeta.kind === 'sample-branch' ? SAMPLE_BRANCH_NOTE : null,
     });
     stops.push(stop);
     used.add(picked.entity.key);
@@ -212,18 +217,27 @@ export function buildFantasyCourse({ snapshot, catalog, departure, entities }) {
 
   return finishCourse({
     kind: 'fantasy',
-    title: '순위만 보고 이어 붙인 코스',
-    subtitle: '출발지를 묻지 않고 GenRank 1위만 모았어요.',
+    title: 'AI가 막 고른 코스',
+    subtitle: '어디서 출발하는지 안 묻고, AI 추천 1위만 모았어요.',
     stops,
     departureCoord: { lat: departure.lat, lng: departure.lng },
     snapshot,
   });
 }
 
-/** 현실 동선 코스 — 출발지에서 가깝고 순위가 높은 곳을 슬롯별로 고른다. */
-export function buildRealityCourse({ snapshot, catalog, departure, companion, entities }) {
+/** 집 근처 현실 코스 — 출발지에서 가깝고 순위가 높은 곳을 슬롯별로 고른다. */
+export function buildRealityCourse({
+  snapshot,
+  catalog,
+  departure,
+  companion,
+  entities,
+  ageBand = null,
+}) {
   const w = catalog.placeRules?.realityDistanceWeight ?? 4;
   const departureCoord = { lat: departure.lat, lng: departure.lng };
+  const ageBandId = ageBand?.id ?? null;
+  const pools = (ageBandId && companion.ageSlots?.[ageBandId]) || companion;
   const used = new Set();
   const stops = [];
   const runnersUp = {};
@@ -231,7 +245,8 @@ export function buildRealityCourse({ snapshot, catalog, departure, companion, en
   let prevLabel = departure.name;
 
   for (const slotKey of ['morning', 'lunch', 'afternoon']) {
-    const pool = companion[slotKey];
+    const pool = pools[slotKey];
+    if (!pool) return { course: null, runnersUp, missingSlot: slotKey };
     const { best, runnersUp: rest } = pickStop({
       pool,
       entities,
@@ -240,6 +255,7 @@ export function buildRealityCourse({ snapshot, catalog, departure, companion, en
       used,
       distanceWeight: w,
       snapshot,
+      ageBandId,
     });
     if (!best) return { course: null, runnersUp, missingSlot: slotKey };
     const stop = buildStop({
@@ -251,6 +267,8 @@ export function buildRealityCourse({ snapshot, catalog, departure, companion, en
       anchorLabel: prevLabel,
       prevCoord,
       snapshot,
+      anchorKindNote: best.coordMeta.kind === 'sample-branch' ? SAMPLE_BRANCH_NOTE : null,
+      ageBandId,
     });
     stops.push(stop);
     used.add(best.entity.key);
@@ -265,8 +283,10 @@ export function buildRealityCourse({ snapshot, catalog, departure, companion, en
 
   const course = finishCourse({
     kind: 'reality',
-    title: `${departure.name}에서 실제로 돌 수 있는 코스`,
-    subtitle: '출발지에서 가깝고 순위가 높은 곳을 슬롯마다 골랐어요.',
+    title: `${departure.name}에서 돌 수 있는 하루 코스`,
+    subtitle: ageBand
+      ? `${ageBand.name} 기준 · 가깝고 순위 높은 곳을 오전·점심·오후 순서로 골랐어요.`
+      : '가깝고 순위 높은 곳을 오전·점심·오후 순서로 골랐어요.',
     stops,
     departureCoord,
     snapshot,
@@ -281,14 +301,19 @@ function mapRunnersUp(raw) {
 }
 
 export function defaultSelection(catalog) {
-  return {
-    departureId: catalog.departures[0]?.id ?? 'sangdo',
-    companionId: catalog.companions[0]?.id ?? 'family',
-    mode: 'compare',
-  };
+  const departureId = catalog.departures[0]?.id ?? 'sangdo';
+  const companionId = catalog.companions[0]?.id ?? 'family';
+  const companion = catalog.companions.find((c) => c.id === companionId);
+  const bands = ageBandsFor(catalog, companion);
+  const age = bands.length ? (companion.defaultAge ?? bands[0].id) : null;
+  return { departureId, companionId, mode: 'compare', age };
 }
 
-/** 선택값이 카탈로그에 없으면 기본값으로 되돌린다. */
+/**
+ * 선택값이 카탈로그에 없으면 기본값으로 되돌린다.
+ * age는 아이 연령대가 있는 동행(아이랑)일 때만 유지하고, 없거나 잘못되면 기본 연령대로 채운다.
+ * 기존 URL(?from=&with=&mode=)에 age가 없어도 그대로 동작한다.
+ */
 export function normalizeSelection(catalog, raw) {
   const base = defaultSelection(catalog);
   const departureId = catalog.departures.some((d) => d.id === raw?.from)
@@ -298,14 +323,21 @@ export function normalizeSelection(catalog, raw) {
     ? raw.with
     : base.companionId;
   const mode = raw?.mode === 'safe' || raw?.mode === 'compare' ? raw.mode : base.mode;
-  return { departureId, companionId, mode };
+  const companion = catalog.companions.find((c) => c.id === companionId);
+  const bands = ageBandsFor(catalog, companion);
+  let age = null;
+  if (bands.length > 0) {
+    const preferred = companion.defaultAge ?? bands[0].id;
+    age = bands.some((b) => b.id === raw?.age) ? raw.age : preferred;
+  }
+  return { departureId, companionId, mode, age };
 }
 
 /**
  * 전체 결과를 만든다.
  * 데이터가 비었거나 후보가 없으면 { error: { code, message } }를 돌려준다.
  */
-export function buildResult({ snapshot, catalog, departureId, companionId, mode }) {
+export function buildResult({ snapshot, catalog, departureId, companionId, mode, age }) {
   if (!snapshot?.categories?.length || !catalog?.departures?.length) {
     return {
       error: {
@@ -314,12 +346,17 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode 
       },
     };
   }
-  const { departureId: fromId, companionId: withId, mode: safeMode } = normalizeSelection(
-    catalog,
-    { from: departureId, with: companionId, mode },
-  );
-  const departure = catalog.departures.find((d) => d.id === fromId);
-  const companion = catalog.companions.find((c) => c.id === withId);
+  const selection = normalizeSelection(catalog, {
+    from: departureId,
+    with: companionId,
+    mode,
+    age,
+  });
+  const departure = catalog.departures.find((d) => d.id === selection.departureId);
+  const companion = catalog.companions.find((c) => c.id === selection.companionId);
+  const ageBand = selection.age
+    ? (ageBandsFor(catalog, companion).find((b) => b.id === selection.age) ?? null)
+    : null;
 
   const { entities, excluded } = listEntities(snapshot, catalog);
 
@@ -329,18 +366,21 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode 
     departure,
     companion,
     entities,
+    ageBand,
   });
   if (!realityResult.course) {
     return {
       error: {
         code: 'NO_CANDIDATE',
-        message: `${departure.name} 출발 · ${companion.name} 조건에 맞는 장소를 찾지 못했어요. 다른 동네나 동행을 골라 보세요.`,
+        message: `${departure.name} 출발 · ${companion.name}${
+          ageBand ? ` · ${ageBand.short}` : ''
+        } 조건에 맞는 장소를 찾지 못했어요. 다른 동네나 동행, 연령대를 골라 보세요.`,
         missingSlot: realityResult.missingSlot,
       },
     };
   }
 
-  const fantasy = safeMode === 'compare'
+  const fantasy = selection.mode === 'compare'
     ? buildFantasyCourse({ snapshot, catalog, departure, entities })
     : null;
 
@@ -364,10 +404,11 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode 
   }
 
   return {
-    selection: { departureId: fromId, companionId: withId, mode: safeMode },
+    selection: { ...selection },
     departure,
     companion,
-    mode: safeMode,
+    ageBand,
+    mode: selection.mode,
     week: snapshot.meta?.measuredWeek ?? null,
     meta: snapshot.meta ?? {},
     fantasy,

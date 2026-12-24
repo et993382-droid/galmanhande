@@ -1,8 +1,8 @@
-// 갈만한데? — 메인 스크립트. 조건 칩 → 코스 비교 카드 → 지도 → 공유.
+// 갈만한데? — 메인 스크립트. 조건 칩 → 한눈에 비교 → 코스 카드 → 지도 → 공유.
 
 import snapshot from './data/genrank-snapshot.json';
 import catalog from './data/catalog.json';
-import { buildResult, normalizeSelection } from './lib/course.js';
+import { buildResult, normalizeSelection, ageBandsFor } from './lib/course.js';
 import { formatKm, formatMinutes, formatTimeRange, escapeHtml } from './lib/format.js';
 import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl } from './lib/share-card.js';
@@ -11,20 +11,20 @@ import './styles.css';
 const MODES = [
   {
     id: 'compare',
-    name: 'AI 환상 vs 현실 비교',
-    hint: '순위만 보고 이은 환상 코스와 출발 동네 기준 현실 동선 코스를 나란히 비교해요.',
+    name: '나란히 비교',
+    hint: 'AI가 막 고른 코스와 집 근처 현실 코스를 거리·시간으로 바로 비교해요.',
   },
   {
     id: 'safe',
-    name: '만장일치 안전픽',
-    hint: '출발지에서 가깝고 GenRank 상위권인 곳만 골라 무난한 한 코스로 추천해요.',
+    name: '안전픽 한 코스',
+    hint: '출발지에서 가깝고 순위도 높은 곳만 모아 무난한 한 코스로 보여드려요.',
   },
 ];
 
 const WEEK = snapshot.meta?.measuredWeek ?? '2026-52';
 
 const state = {
-  selection: { departureId: 'sangdo', companionId: 'family', mode: 'compare' },
+  selection: { departureId: 'sangdo', companionId: 'family', mode: 'compare', age: 'young' },
   result: null,
 };
 
@@ -54,42 +54,60 @@ function renderChips() {
     )
     .join('');
 
+  const companion = catalog.companions.find((c) => c.id === state.selection.companionId);
+  $('companion-hint').textContent = companion?.tagline ?? '';
+
+  // 아이랑일 때만 아이 연령대 3단계를 보여 준다.
+  const bands = ageBandsFor(catalog, companion);
+  const agePicker = $('age-picker');
+  agePicker.hidden = bands.length === 0;
+  if (bands.length > 0) {
+    $('chips-age').innerHTML = bands
+      .map(
+        (b) => `<button type="button" class="chip chip--age" data-value="${escapeHtml(
+          b.id,
+        )}" aria-pressed="${state.selection.age === b.id}" title="${escapeHtml(b.desc ?? '')}">${escapeHtml(
+          b.name,
+        )}</button>`,
+      )
+      .join('');
+    const selectedBand = bands.find((b) => b.id === state.selection.age);
+    $('age-hint').textContent = selectedBand?.desc ?? '';
+    $('chips-age')
+      .querySelectorAll('button')
+      .forEach((btn) =>
+        btn.addEventListener('click', () => setSelection({ age: btn.dataset.value })),
+      );
+  }
+
   const modeEl = $('chips-mode');
   modeEl.innerHTML = MODES.map(
     (m) =>
-      `<button type="button" class="chip ${
-        m.id === 'compare' ? 'chip--fantasy' : 'chip--reality'
-      }" data-value="${m.id}" aria-pressed="${state.selection.mode === m.id}">${escapeHtml(
-        m.name,
-      )}</button>`,
+      `<button type="button" class="chip" data-value="${m.id}" aria-pressed="${
+        state.selection.mode === m.id
+      }">${escapeHtml(m.name)}</button>`,
   ).join('');
-
-  const companion = catalog.companions.find((c) => c.id === state.selection.companionId);
-  $('companion-hint').textContent = companion?.tagline ?? '';
   const mode = MODES.find((m) => m.id === state.selection.mode);
   $('mode-hint').textContent = mode?.hint ?? '';
 
   depEl.querySelectorAll('button').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      state.selection.departureId = btn.dataset.value;
-      afterSelectionChange();
-    }),
+    btn.addEventListener('click', () => setSelection({ from: btn.dataset.value })),
   );
   compEl.querySelectorAll('button').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      state.selection.companionId = btn.dataset.value;
-      afterSelectionChange();
-    }),
+    btn.addEventListener('click', () => setSelection({ with: btn.dataset.value })),
   );
   modeEl.querySelectorAll('button').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      state.selection.mode = btn.dataset.value;
-      afterSelectionChange();
-    }),
+    btn.addEventListener('click', () => setSelection({ mode: btn.dataset.value })),
   );
 }
 
-function afterSelectionChange() {
+function setSelection(patch) {
+  state.selection = normalizeSelection(catalog, {
+    from: patch.from ?? state.selection.departureId,
+    with: patch.with ?? state.selection.companionId,
+    mode: patch.mode ?? state.selection.mode,
+    age: patch.age ?? state.selection.age,
+  });
   renderChips();
   generate();
 }
@@ -100,12 +118,15 @@ function stopHtml(stop, courseKind) {
   const leaders = stop.leaders
     .map((l) => `<li><span>${l.rank}위</span> ${escapeHtml(l.name)}</li>`)
     .join('');
-  const sampleNote =
-    stop.coordinateKind === 'sample-branch'
-      ? `<p class="stop-note">${escapeHtml(
-          stop.note ?? '고정된 매장이 아니라 앞 장소 인근에 있다고 가정한 예시 좌표예요.',
-        )}</p>`
-      : '';
+  const metaParts = [];
+  if (stop.areaHint) metaParts.push(escapeHtml(stop.areaHint));
+  if (stop.ageNote) metaParts.push(`<b class="age-note">${escapeHtml(stop.ageNote)}</b>`);
+  const metaHtml = metaParts.length
+    ? `<p class="stop-meta">${metaParts.join(' · ')}</p>`
+    : '';
+  const detailNote = `${escapeHtml(stop.coordinateLabel)}${
+    stop.note ? ` — ${escapeHtml(stop.note)}` : ''
+  }`;
   return `
     <li class="stop">
       <div class="slot slot--${courseKind}">${escapeHtml(stop.slot)}</div>
@@ -114,9 +135,7 @@ function stopHtml(stop, courseKind) {
           <h4>${escapeHtml(stop.name)}</h4>
           <span class="badge-rank">${escapeHtml(stop.categoryName)} ${stop.rank}위</span>
         </div>
-        <p class="stop-meta">${escapeHtml(stop.coordinateLabel)}${
-          stop.areaHint ? ` · ${escapeHtml(stop.areaHint)}` : ''
-        } · 측정 주 ${escapeHtml(WEEK)}</p>
+        ${metaHtml}
         <p class="stop-leg">${escapeHtml(stop.fromLabel)}에서 <b>${formatKm(
           stop.leg.km,
         )}</b> · ${escapeHtml(stop.leg.mode)} ${formatTimeRange(stop.leg.minutes)} <span class="est">추정</span></p>
@@ -125,29 +144,36 @@ function stopHtml(stop, courseKind) {
           <a href="${links.kakao}" target="_blank" rel="noopener">카카오맵</a>
           <a href="${links.google}" target="_blank" rel="noopener">구글맵</a>
         </div>
-        ${sampleNote}
         <details class="leaders">
-          <summary>${escapeHtml(stop.categoryName)} 순위 자세히</summary>
+          <summary>순위·좌표 자세히</summary>
+          <p class="stop-note">${detailNote}</p>
           <ol>${leaders}</ol>
         </details>
       </div>
     </li>`;
 }
 
-function courseCardHtml(course, { tag, theme }) {
-  const themeClass = `course--${theme}`;
+function courseCardHtml(course, { label, badge, theme, ageBand = null }) {
   return `
-    <article class="course ${themeClass}">
+    <article class="course course--${theme}">
       <header class="course-head">
-        <span class="course-tag">${escapeHtml(tag)}</span>
+        <div class="course-tags">
+          <span class="course-label">${escapeHtml(label)}</span>
+          <span class="course-badge">${escapeHtml(badge)}</span>
+        </div>
         <h3>${escapeHtml(course.title)}</h3>
         <p class="course-sub">${escapeHtml(course.subtitle)}</p>
+        ${
+          ageBand
+            ? `<p class="age-fit"><b>${escapeHtml(ageBand.short)} 맞춤</b> · ${escapeHtml(ageBand.fitLine)}</p>`
+            : ''
+        }
       </header>
       <dl class="metrics">
-        <div><dt>총 직선거리</dt><dd>${course.totalKmLabel}</dd></div>
-        <div><dt>예상 이동시간</dt><dd>${escapeHtml(course.totalTimeLabel)}</dd></div>
+        <div><dt>총 거리</dt><dd>${escapeHtml(course.totalKmLabel)}</dd></div>
+        <div><dt>이동 시간</dt><dd>${escapeHtml(formatMinutes(course.totalMinutes))}</dd></div>
         <div class="metric-score">
-          <dt>동선 현실성 (앱 추정)</dt>
+          <dt>갈 만한 점수 (앱 추정)</dt>
           <dd><b>${course.realismScore}</b><span>/100</span></dd>
           <div class="bar"><i style="width:${course.realismScore}%"></i></div>
         </div>
@@ -158,19 +184,37 @@ function courseCardHtml(course, { tag, theme }) {
     </article>`;
 }
 
-function compareBannerHtml(res) {
+function compareHeroHtml(res) {
   const c = res.compare;
   const ratio =
-    c.kmRatio >= 10 ? `약 ${Math.round(c.kmRatio)}배` : `${c.kmRatio.toFixed(1)}배`;
+    c.kmRatio >= 10 ? `약 ${Math.round(c.kmRatio)}배 차이!` : `약 ${c.kmRatio.toFixed(1)}배 차이!`;
   return `
-    <div class="compare-banner">
-      <p class="banner-big">현실 코스는 환상 코스보다 <em>${formatKm(
-        c.kmSaved,
-      )}</em> 가깝고, <em>${formatMinutes(c.minutesSaved)}</em> 덜 걸려요.</p>
-      <p class="banner-sub">이동 거리 ${ratio} 차이 · 현실성 점수 ${res.reality.realismScore} vs ${
-        res.fantasy.realismScore
-      }</p>
-    </div>`;
+    <section class="compare-hero" aria-label="한눈에 비교">
+      <div class="compare-top">
+        <span class="compare-eyebrow">한눈에 비교</span>
+        <span class="ratio-badge">${escapeHtml(ratio)}</span>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-col compare-col--fantasy">
+          <span class="cc-label">AI가 막 고른 코스</span>
+          <strong class="cc-time"><small>이동</small> ${escapeHtml(
+            formatMinutes(res.fantasy.totalMinutes),
+          )}</strong>
+          <span class="cc-km">총 ${escapeHtml(res.fantasy.totalKmLabel)}</span>
+        </div>
+        <span class="compare-vs" aria-hidden="true">vs</span>
+        <div class="compare-col compare-col--reality">
+          <span class="cc-label">집 근처 현실 코스</span>
+          <strong class="cc-time"><small>이동</small> ${escapeHtml(
+            formatMinutes(res.reality.totalMinutes),
+          )}</strong>
+          <span class="cc-km">총 ${escapeHtml(res.reality.totalKmLabel)}</span>
+        </div>
+      </div>
+      <p class="compare-save">집 근처 현실 코스가 <b>${escapeHtml(
+        formatKm(c.kmSaved),
+      )}</b> 더 가깝고 <b>${escapeHtml(formatMinutes(c.minutesSaved))}</b> 덜 걸려요.</p>
+    </section>`;
 }
 
 function runnersUpHtml(res) {
@@ -196,24 +240,43 @@ function runnersUpHtml(res) {
     </div>`;
 }
 
-function renderResult(res) {
-  const el = $('result');
-  const tip = `<p class="companion-tip"><b>${escapeHtml(res.companion.name)} 팁</b>${escapeHtml(
+function tipHtml(res) {
+  const who = res.ageBand ? `${res.companion.name} · ${res.ageBand.short}` : res.companion.name;
+  return `<p class="companion-tip"><b>${escapeHtml(who)} 팁</b>${escapeHtml(
     res.companion.tip,
   )}</p>`;
+}
+
+function renderResult(res) {
+  const el = $('result');
+  const realityBadge = `총 ${formatMinutes(res.reality.totalMinutes)} ✅`;
 
   if (res.mode === 'compare' && res.fantasy) {
     el.innerHTML = `
+      ${compareHeroHtml(res)}
       <div class="course-grid">
-        ${courseCardHtml(res.fantasy, { tag: 'AI 환상 코스 · 순위만 보고 이어 붙임', theme: 'fantasy' })}
-        ${courseCardHtml(res.reality, { tag: '현실 동선 코스 · 출발지 기준', theme: 'reality' })}
+        ${courseCardHtml(res.fantasy, {
+          label: 'AI가 막 고른 코스',
+          badge: `이동만 ${formatMinutes(res.fantasy.totalMinutes)} 😱`,
+          theme: 'fantasy',
+        })}
+        ${courseCardHtml(res.reality, {
+          label: '집 근처 현실 코스',
+          badge: realityBadge,
+          theme: 'reality',
+          ageBand: res.ageBand,
+        })}
       </div>
-      ${compareBannerHtml(res)}
-      ${tip}`;
+      ${tipHtml(res)}`;
   } else {
     el.innerHTML = `
-      ${courseCardHtml(res.reality, { tag: '만장일치 안전픽 · 상위권 + 출발지 근처', theme: 'reality' })}
-      ${tip}
+      ${courseCardHtml(res.reality, {
+        label: '안전픽 · 가깝고 순위 높은 곳',
+        badge: realityBadge,
+        theme: 'reality',
+        ageBand: res.ageBand,
+      })}
+      ${tipHtml(res)}
       ${runnersUpHtml(res)}`;
   }
 }
@@ -236,18 +299,22 @@ function renderError(err) {
 /* ── 데이터 안내 ─────────────────────────── */
 function renderDataNote() {
   const m = snapshot.meta ?? {};
+  const bandLines = (catalog.ageBands ?? [])
+    .map((b) => `${escapeHtml(b.name)} — ${escapeHtml(b.desc)}`)
+    .join(' / ');
   $('data-note-body').innerHTML = `
     <ul>
       <li><b>실제 공개 값</b>: 카테고리별 순위와 장소 이름 — GenRank.com <a href="${escapeHtml(
         m.sourceUrl ?? 'https://www.genrank.com/ko-kr/contest',
       )}" target="_blank" rel="noopener">공모전 페이지</a>에 공개된 <b>${escapeHtml(
         m.measuredWeek ?? WEEK,
-      )}</b> 리더 순위(수집일 ${escapeHtml(m.collectedAt ?? '-')}).</li>
-      <li><b>예시·추정 값</b>: 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 직선거리 기준 이동시간, 동선 현실성 점수, 동행별 가중치(앱 기획 규칙).</li>
+      )}</b> 주간 순위(수집일 ${escapeHtml(m.collectedAt ?? '-')}).</li>
+      <li><b>예시·추정 값</b>: 장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 예시 좌표, 직선거리 기준 이동시간, 갈 만한 점수(앱 추정), 동행별 가중치(앱 기획 규칙).</li>
+      <li><b>아이 연령대 기준</b>: ${bandLines}. 연령대에 맞지 않거나 해외·너무 먼 곳은 집 근처 현실 코스 후보에서 빠져요.</li>
       <li><b>미연동</b>: GenRank 공개 API는 아직 연결하지 않았어요. 지금은 키 없이 공개 페이지 스냅샷으로 동작하고, AI별 응답 분할은 API 연동 후 표시됩니다.</li>
       <li>측정 주 ${escapeHtml(m.measuredWeek ?? WEEK)} (주 시작 ${escapeHtml(
         m.weekStart ?? '-',
-      )}) · 출처: GenRank.com · <a href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">공모전 원문</a></li>
+      )}) · 출처: GenRank.com · GenRank 개발·영상 공모전 2027 출품작</li>
     </ul>`;
 }
 
@@ -260,6 +327,7 @@ function generate({ scroll = false } = {}) {
       departureId: state.selection.departureId,
       companionId: state.selection.companionId,
       mode: state.selection.mode,
+      age: state.selection.age,
     });
     state.result = res;
     if (res.error) {
@@ -309,6 +377,7 @@ function updateUrl() {
   p.set('from', state.selection.departureId);
   p.set('with', state.selection.companionId);
   p.set('mode', state.selection.mode);
+  if (state.selection.age) p.set('age', state.selection.age);
   window.history.replaceState(null, '', `${window.location.pathname}?${p.toString()}`);
 }
 
@@ -318,6 +387,7 @@ function readSelectionFromUrl() {
     from: sp.get('from'),
     with: sp.get('with'),
     mode: sp.get('mode'),
+    age: sp.get('age'),
   });
 }
 
@@ -356,18 +426,19 @@ async function copyText(text) {
 }
 
 function shareText(res) {
-  const lines = [`[갈만한데?] ${res.departure.name} 출발 · ${res.companion.name}`];
+  const cond = `${res.companion.name}${res.ageBand ? ` · ${res.ageBand.name}` : ''}`;
+  const lines = [`[갈만한데?] ${res.departure.name} 출발 · ${cond}`];
   if (res.fantasy) {
     lines.push(
-      `AI 환상 코스: ${res.fantasy.stops.map((s) => s.name).join(' → ')} (${res.fantasy.totalKmLabel} · ${res.fantasy.totalTimeLabel})`,
+      `AI가 막 고른 코스: ${res.fantasy.stops.map((s) => s.name).join(' → ')} (${res.fantasy.totalKmLabel} · ${res.fantasy.totalTimeLabel})`,
     );
   }
   lines.push(
-    `현실 동선 코스: ${res.reality.stops.map((s) => s.name).join(' → ')} (${res.reality.totalKmLabel} · ${res.reality.totalTimeLabel})`,
+    `집 근처 현실 코스: ${res.reality.stops.map((s) => s.name).join(' → ')} (${res.reality.totalKmLabel} · ${res.reality.totalTimeLabel})`,
   );
   if (res.compare) {
     lines.push(
-      `현실 코스가 ${formatKm(res.compare.kmSaved)} · ${formatMinutes(res.compare.minutesSaved)} 아껴요.`,
+      `집 근처 현실 코스가 ${formatKm(res.compare.kmSaved)} · ${formatMinutes(res.compare.minutesSaved)} 아껴요.`,
     );
   }
   lines.push(`측정 주: ${res.week} · 출처: GenRank.com`);
@@ -430,7 +501,7 @@ function init() {
   $('api-badge').textContent =
     snapshot.meta?.apiConnected === true
       ? `GenRank API 연동 · 측정 주 ${WEEK}`
-      : 'AI 미연동 데모 · 일부 좌표 예시';
+      : '데모 버전 · 일부 정보는 예시';
   $('foot-week').textContent = `측정 주: ${WEEK}`;
 
   const mapNote = $('map-note');
@@ -448,7 +519,6 @@ function init() {
   bindShareButtons();
   bindMapTools();
 
-  window.addEventListener('hashchange', () => {}); // 해시 라우팅 없음
   window.addEventListener('resize', () => mapController?.invalidate());
 
   generate();
@@ -462,6 +532,7 @@ function init() {
         from: patch?.from ?? state.selection.departureId,
         with: patch?.with ?? state.selection.companionId,
         mode: patch?.mode ?? state.selection.mode,
+        age: patch?.age ?? state.selection.age,
       });
       renderChips();
       generate();

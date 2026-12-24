@@ -1,5 +1,5 @@
 // Leaflet + OpenStreetMap 지도 — 무료·API 키 없음.
-// 환상 코스: 코랄 점선 / 현실 코스: 포레스트 그린 실선 / 출발지: 다크 핀.
+// AI가 막 고른 코스: 클린 레드 점선 / 집 근처 현실 코스: 토스 블루 실선 / 출발지: 딥차콘 핀.
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -20,7 +20,7 @@ function pinIcon(html, className) {
 }
 
 function popupHtml(stop, courseKind, week) {
-  const kindLabel = courseKind === 'fantasy' ? 'AI 환상 코스' : '현실 동선 코스';
+  const kindLabel = courseKind === 'fantasy' ? 'AI가 막 고른 코스' : '집 근처 현실 코스';
   return `
     <div class="g-pop">
       <div class="g-pop-kind g-pop-kind--${courseKind}">${kindLabel} · ${escapeHtml(stop.slot)}</div>
@@ -113,7 +113,7 @@ export function createMapController(el, { onTileError } = {}) {
 
     for (const course of courses) {
       const isFantasy = course.kind === 'fantasy';
-      const lineColor = isFantasy ? '#D9613C' : '#2F6B4F';
+      const lineColor = isFantasy ? '#F04452' : '#3182F6';
       const points = [depCoord, ...course.stops.map((s) => [s.coord.lat, s.coord.lng])];
 
       L.polyline(points, {
