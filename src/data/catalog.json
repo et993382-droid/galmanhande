@@ -1,199 +1,2128 @@
 {
-  "note": "출발지 좌표는 역·동네 중심 근사치입니다. landmark 장소는 실제 좌표 근사치이고, sample-branch(프랜차이즈·활동)는 고정된 매장이 아니라 앞 장소 인근에 있다고 가정한 예시 좌표입니다. offsetKm은 앞 장소 기준 동/서·남/북 오프셋(km)입니다.",
+  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 일반 AI 추천 코스는 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합을 예시로 정리한 것입니다. genrank는 GenRank 2026-52 주간 순위(genrank-snapshot.json)의 실제 순위입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
+  "routeMaxKm": 3,
+  "routeBudget": {
+    "minKm": 1.5,
+    "maxKm": 5.5,
+    "minMinutes": 15,
+    "maxMinutes": 28
+  },
   "departures": [
-    { "id": "sangdo", "name": "상도동", "detail": "상도역 일대", "lat": 37.5012, "lng": 126.9495 },
-    { "id": "seoul", "name": "서울역", "detail": "서울역 광장", "lat": 37.5539, "lng": 126.9699 },
-    { "id": "gangnam", "name": "강남역", "detail": "강남대로", "lat": 37.4943, "lng": 127.0296 },
-    { "id": "hongdae", "name": "홍대입구", "detail": "홍대입구역", "lat": 37.5567, "lng": 126.9236 },
-    { "id": "pangyo", "name": "판교역", "detail": "판교테크노밸리", "lat": 37.3944, "lng": 127.1112 },
-    { "id": "suwon", "name": "수원역", "detail": "수원역 광장", "lat": 37.2655, "lng": 127.0002 }
+    {
+      "id": "sangdo",
+      "name": "상도동",
+      "detail": "상도역 일대",
+      "lat": 37.5028,
+      "lng": 126.948,
+      "zone": "sangdo"
+    },
+    {
+      "id": "seoul",
+      "name": "서울역",
+      "detail": "서울역 광장",
+      "lat": 37.5539,
+      "lng": 126.9699,
+      "zone": "seoul"
+    },
+    {
+      "id": "gangnam",
+      "name": "강남역",
+      "detail": "강남대로",
+      "lat": 37.4943,
+      "lng": 127.0296,
+      "zone": "gangnam"
+    },
+    {
+      "id": "hongdae",
+      "name": "홍대입구",
+      "detail": "홍대입구역",
+      "lat": 37.5567,
+      "lng": 126.9236,
+      "zone": "hongdae"
+    },
+    {
+      "id": "pangyo",
+      "name": "판교역",
+      "detail": "판교테크노밸리",
+      "lat": 37.3944,
+      "lng": 127.1112,
+      "zone": "pangyo"
+    },
+    {
+      "id": "suwon",
+      "name": "수원역",
+      "detail": "수원역 광장",
+      "lat": 37.2655,
+      "lng": 127.0002,
+      "zone": "suwon"
+    }
+  ],
+  "ageBands": [
+    {
+      "id": "toddler",
+      "name": "유아 (0~4세)",
+      "short": "유아",
+      "desc": "유모차·수유실·짧은 동선 위주",
+      "fitLine": "유모차·수유실 위주 · 실내/평지 공원"
+    },
+    {
+      "id": "young",
+      "name": "유치·초등저 (5~9세)",
+      "short": "유치·초등저",
+      "desc": "체험·놀이터·실내/야외 균형",
+      "fitLine": "체험·놀이터 중심 · 실내/야외 균형"
+    },
+    {
+      "id": "older",
+      "name": "초등고+ (10세+)",
+      "short": "초등고+",
+      "desc": "전시·체험·활동형",
+      "fitLine": "전시·체험·활동형 중심"
+    }
   ],
   "companions": [
     {
       "id": "family",
-      "name": "아이·가족",
-      "tagline": "넓고 편한 명소 + 앉아서 노는 곳",
-      "tip": "아이와 함께라면 오전은 넓고 편한 명소, 오후는 앉아서 즐기는 보드게임 카페가 무난해요.",
-      "morning": {
-        "categories": ["places-travel-attractions", "places-travel-parks", "events-cultural"],
-        "categoryBias": { "places-travel-attractions": 1.3, "places-travel-parks": 1.1, "events-cultural": 1.0 },
-        "entityBias": {}
-      },
-      "lunch": {
-        "categories": ["services-restaurant-brands"],
-        "categoryBias": { "services-restaurant-brands": 1.0 },
-        "entityBias": {}
-      },
-      "afternoon": {
-        "categories": ["activities-social", "places-travel-attractions"],
-        "categoryBias": { "activities-social": 1.1, "places-travel-attractions": 1.0 },
-        "entityBias": { "보드게임 카페": 1.4 }
-      }
+      "name": "아이랑",
+      "desc": "아이 연령대에 맞는 권역 안 장소만",
+      "ageBands": [
+        "toddler",
+        "young",
+        "older"
+      ],
+      "defaultAge": "young"
     },
     {
       "id": "couple",
       "name": "커플",
-      "tagline": "전망·분위기 + 체험 한 판",
-      "tip": "둘이서라면 오전은 전망 좋은 명소, 오후는 방탈출처럼 같이 머리 쓰는 체험이 잘 맞아요.",
-      "morning": {
-        "categories": ["places-travel-attractions", "events-cultural", "places-travel-parks"],
-        "categoryBias": { "places-travel-attractions": 1.1, "events-cultural": 1.3, "places-travel-parks": 0.8 },
-        "entityBias": {}
-      },
-      "lunch": {
-        "categories": ["services-restaurant-brands"],
-        "categoryBias": { "services-restaurant-brands": 1.0 },
-        "entityBias": { "샐러디": 1.15 }
-      },
-      "afternoon": {
-        "categories": ["activities-social", "places-travel-attractions"],
-        "categoryBias": { "activities-social": 1.2, "places-travel-attractions": 1.0 },
-        "entityBias": { "방탈출": 2.0 }
-      }
+      "desc": "전망·산책·카페 위주 한 권역",
+      "ageBands": []
     },
     {
       "id": "friends",
       "name": "친구",
-      "tagline": "가볍게 산 → 먹고 → 놀기",
-      "tip": "친구들과라면 오전에 가까운 산을 가볍게 오르고, 점심 먹고 볼링 한 판이 깔끔해요.",
-      "morning": {
-        "categories": ["places-travel-mountains"],
-        "categoryBias": { "places-travel-mountains": 1.0 },
-        "entityBias": {}
-      },
-      "lunch": {
-        "categories": ["services-restaurant-brands"],
-        "categoryBias": { "services-restaurant-brands": 1.0 },
-        "entityBias": { "BBQ": 1.1 }
-      },
-      "afternoon": {
-        "categories": ["activities-social", "places-travel-attractions"],
-        "categoryBias": { "activities-social": 1.3, "places-travel-attractions": 1.0 },
-        "entityBias": { "볼링": 2.4 }
-      }
+      "desc": "먹거리·시장·산책 위주 한 권역",
+      "ageBands": []
     }
   ],
-  "placeRules": {
-    "realityDistanceWeight": 4.0,
-    "fantasySlots": [
-      { "slot": "오전", "categoryKey": "places-travel-mountains" },
-      { "slot": "점심", "categoryKey": "services-restaurant-brands" },
-      { "slot": "오후", "categoryKey": "events-cultural" }
-    ]
+  "aiCourses": {
+    "family:toddler": {
+      "title": "잠실 → 용산 → 여의도",
+      "stops": [
+        {
+          "placeId": "lotte-world-adventure",
+          "slot": "오전",
+          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+        },
+        {
+          "placeId": "childrens-museum",
+          "slot": "점심 이후",
+          "transitHint": "2호선 잠실 → 사당 → 4호선 이촌, 환승 1회"
+        },
+        {
+          "placeId": "yeouido-hangang",
+          "slot": "오후",
+          "transitHint": "4호선 이촌 → 신용산 → 5호선 여의나루, 환승 1회"
+        }
+      ]
+    },
+    "family:young": {
+      "title": "잠실 → 종로 → 남산",
+      "stops": [
+        {
+          "placeId": "lotte-world-adventure",
+          "slot": "오전",
+          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+        },
+        {
+          "placeId": "gwangjang-market",
+          "slot": "점심",
+          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+        },
+        {
+          "placeId": "nseoultower",
+          "slot": "오후",
+          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+        }
+      ]
+    },
+    "family:older": {
+      "title": "잠실 → 종로 → 남산",
+      "stops": [
+        {
+          "placeId": "lotte-world-adventure",
+          "slot": "오전",
+          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+        },
+        {
+          "placeId": "gwangjang-market",
+          "slot": "점심",
+          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+        },
+        {
+          "placeId": "nseoultower",
+          "slot": "오후",
+          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+        }
+      ]
+    },
+    "couple": {
+      "title": "잠실 → 종로 → 남산",
+      "stops": [
+        {
+          "placeId": "lotte-world-mall",
+          "slot": "오전",
+          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+        },
+        {
+          "placeId": "gwangjang-market",
+          "slot": "점심",
+          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+        },
+        {
+          "placeId": "nseoultower",
+          "slot": "오후",
+          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+        }
+      ]
+    },
+    "friends": {
+      "title": "잠실 → 종로 → 홍대",
+      "stops": [
+        {
+          "placeId": "lotte-world-mall",
+          "slot": "오전",
+          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+        },
+        {
+          "placeId": "gwangjang-market",
+          "slot": "점심",
+          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+        },
+        {
+          "placeId": "hongdae",
+          "slot": "오후",
+          "transitHint": "2호선 을지로입구 → 홍대입구, 환승 없음"
+        }
+      ]
+    }
   },
   "places": {
-    "places-travel-attractions::N서울타워": {
-      "coordinate": { "lat": 37.5513, "lng": 126.9883 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "N서울타워",
-      "areaHint": "서울 남산"
+    "boramae-park": {
+      "name": "보라매공원",
+      "category": "공원",
+      "area": "서울 동작 · 보라매",
+      "region": "서울",
+      "lat": 37.4949,
+      "lng": 126.9217,
+      "searchName": "보라매공원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지 산책로·놀이터, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "놀이터·잔디밭"
+        },
+        "older": {
+          "fit": 1,
+          "note": "넓은 산책로"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "아침 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "가벼운 산책"
+        }
+      },
+      "caution": "주차장 유료 · 주말 오전 여유",
+      "zones": [
+        "sangdo"
+      ]
     },
-    "places-travel-attractions::국립중앙박물관": {
-      "coordinate": { "lat": 37.524, "lng": 126.9803 },
-      "coordinateKind": "landmark-approx",
+    "hyeonchungwon": {
+      "name": "국립서울현충원",
+      "category": "공원·산책",
+      "area": "서울 동작 · 동작역",
+      "region": "서울",
+      "lat": 37.4991,
+      "lng": 126.9725,
+      "searchName": "국립서울현충원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "완만한 평지 산책로, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "넓은 잔디밭·산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "조용한 산책"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "조용한 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "조용한 산책"
+        }
+      },
+      "caution": "보훈 행사 시 일부 구간 통제",
+      "zones": [
+        "sangdo"
+      ]
+    },
+    "sayuksin-park": {
+      "name": "사육신역사공원",
+      "category": "역사공원",
+      "area": "서울 동작 · 사육신묘",
+      "region": "서울",
+      "lat": 37.5113,
+      "lng": 126.9508,
+      "searchName": "사육신역사공원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "friends": {
+          "fit": 1,
+          "note": "한강대교 남단 작은 역사공원 산책"
+        }
+      },
+      "caution": "작은 공원 · 벤치 위주 · 한강대교 남단",
+      "genrank": [
+        {
+          "categoryKey": "events-cultural",
+          "rank": 39
+        }
+      ],
+      "zones": [
+        "sangdo"
+      ]
+    },
+    "the-hyundai-seoul": {
+      "name": "여의도 더현대 서울",
+      "category": "복합몰",
+      "area": "서울 영등포 · 여의도",
+      "region": "서울",
+      "lat": 37.5259,
+      "lng": 126.9283,
+      "searchName": "여의도 더현대 서울",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "수유실·유모차 대여, 실내 식당가"
+        },
+        "young": {
+          "fit": 1,
+          "note": "실내 식당가·키즈 매장"
+        },
+        "older": {
+          "fit": 1,
+          "note": "식당가·카페"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "식당가·카페"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "식당가·카페"
+        }
+      },
+      "caution": "주말 점심 식당 웨이팅 20~30분",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 7
+        },
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 25
+        }
+      ],
+      "zones": [
+        "sangdo",
+        "hongdae"
+      ]
+    },
+    "times-square-yeongdeungpo": {
+      "name": "타임스퀘어 영등포",
+      "category": "복합몰",
+      "area": "서울 영등포 · 영등포역",
+      "region": "서울",
+      "lat": 37.5175,
+      "lng": 126.9032,
+      "searchName": "타임스퀘어 영등포",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "older": {
+          "fit": 1,
+          "note": "식당가·영화관"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "식당가·영화관"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "식당가·영화관"
+        }
+      },
+      "caution": "주말 오후 주차 대기",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 38
+        }
+      ],
+      "zones": [
+        "sangdo"
+      ]
+    },
+    "jureong-jureong": {
+      "name": "주렁주렁 동물원 영등포점",
+      "category": "실내 동물원",
+      "area": "서울 영등포 · 타임스퀘어",
+      "region": "서울",
+      "lat": 37.5176,
+      "lng": 126.9034,
+      "searchName": "주렁주렁 동물원 영등포점",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "실내 동물원·유모차 OK"
+        },
+        "young": {
+          "fit": 3,
+          "note": "실내 동물원·먹이 체험"
+        }
+      },
+      "caution": "입장권 온라인 예약 권장 · 주말 오후 붐빔",
+      "genrank": [
+        {
+          "categoryKey": "places-entertainment",
+          "rank": 26
+        }
+      ],
+      "zones": [
+        "sangdo"
+      ]
+    },
+    "noryangjin-fish-market": {
+      "name": "노량진 수산시장",
+      "category": "수산시장",
+      "area": "서울 동작 · 노량진역",
+      "region": "서울",
+      "lat": 37.5133,
+      "lng": 126.9425,
+      "searchName": "노량진 수산시장",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "older": {
+          "fit": 3,
+          "note": "활어·해산물 식당가"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "회·해산물"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "수산시장 먹거리"
+        }
+      },
+      "caution": "주차장 협소 · 바닥 미끄럼 주의",
+      "zones": [
+        "sangdo"
+      ]
+    },
+    "yeouido-hangang": {
+      "name": "여의도 한강공원",
+      "category": "한강공원",
+      "area": "서울 영등포 · 여의도",
+      "region": "서울",
+      "lat": 37.5286,
+      "lng": 126.9329,
+      "searchName": "여의도 한강공원",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지·유모차 OK, 돗자리"
+        },
+        "older": {
+          "fit": 2,
+          "note": "자전거 대여"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "노을·한강 산책"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "치맥·자전거"
+        }
+      },
+      "caution": "주말 주차장 만차 잦음 · 강바람 막을 겉옷",
+      "genrank": [
+        {
+          "categoryKey": "events-cultural",
+          "rank": 18
+        }
+      ],
+      "zones": [
+        "sangdo",
+        "hongdae"
+      ]
+    },
+    "deoksugung-wall": {
+      "name": "덕수궁 돌담길",
+      "category": "산책길",
+      "area": "서울 중구 · 시청역",
+      "region": "서울",
+      "lat": 37.5662,
+      "lng": 126.9752,
+      "searchName": "덕수궁 돌담길",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지 돌담길, 유모차 OK"
+        },
+        "young": {
+          "fit": 1,
+          "note": "돌담길 산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "돌담길 산책"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "돌담길 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "돌담길 산책"
+        }
+      },
+      "caution": "한복 착용 시 무료 입장 · 주말 붐빔",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 46
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "seoullo-7017": {
+      "name": "서울로7017",
+      "category": "보행 공원",
+      "area": "서울 중구 · 서울역",
+      "region": "서울",
+      "lat": 37.5546,
+      "lng": 126.9702,
+      "searchName": "서울로7017",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "엘리베이터 있음, 유모차 OK"
+        },
+        "young": {
+          "fit": 1,
+          "note": "고가 산책로"
+        },
+        "older": {
+          "fit": 1,
+          "note": "고가 산책로"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "고가 산책로"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "고가 산책로"
+        }
+      },
+      "caution": "엘리베이터 위치 확인 · 낮 햇빛 강함",
+      "zones": [
+        "seoul"
+      ]
+    },
+    "cheonggyecheon": {
+      "name": "청계천",
+      "category": "도심 하천",
+      "area": "서울 종로·중구 · 청계광장",
+      "region": "서울",
+      "lat": 37.5696,
+      "lng": 126.9784,
+      "searchName": "청계천",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "계단 있음, 유모차는 경사로 이용"
+        },
+        "young": {
+          "fit": 2,
+          "note": "물길 산책"
+        },
+        "older": {
+          "fit": 2,
+          "note": "물길 산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "도심 산책"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "도심 산책"
+        }
+      },
+      "caution": "주말 오후 산책 인파",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 24
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "namsangol": {
+      "name": "남산골 한옥마을",
+      "category": "한옥마을",
+      "area": "서울 중구 · 충무로역",
+      "region": "서울",
+      "lat": 37.5585,
+      "lng": 126.9944,
+      "searchName": "남산골 한옥마을",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지 한옥마을, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "전통놀이·한옥"
+        },
+        "older": {
+          "fit": 2,
+          "note": "한옥·전통정원"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "한옥·전통정원"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "한옥·전통정원"
+        }
+      },
+      "caution": "화요일 휴무 확인",
+      "zones": [
+        "seoul"
+      ]
+    },
+    "myeongdong": {
+      "name": "명동",
+      "category": "쇼핑 거리",
+      "area": "서울 중구 · 명동역",
+      "region": "서울",
+      "lat": 37.5636,
+      "lng": 126.9834,
+      "searchName": "명동",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "백화점·식당가 이용, 유모차 OK"
+        },
+        "young": {
+          "fit": 1,
+          "note": "쇼핑·식당가"
+        },
+        "older": {
+          "fit": 1,
+          "note": "쇼핑·식당가"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "쇼핑·식당가"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "쇼핑·먹거리"
+        }
+      },
+      "caution": "주말 유동인구 많음 · 주차 어려움",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 1
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "namdaemun-market": {
+      "name": "남대문시장",
+      "category": "전통시장",
+      "area": "서울 중구 · 회현역",
+      "region": "서울",
+      "lat": 37.559,
+      "lng": 126.9776,
+      "searchName": "남대문시장",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 1,
+          "note": "시장 구경·먹거리"
+        },
+        "older": {
+          "fit": 2,
+          "note": "전통시장 먹거리"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "전통시장 먹거리"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "전통시장 먹거리"
+        }
+      },
+      "caution": "주말 오후 매우 붐빔 · 유모차 불편",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 12
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "gwangjang-market": {
+      "name": "광장시장",
+      "category": "전통시장",
+      "area": "서울 종로 · 종로5가역",
+      "region": "서울",
+      "lat": 37.5701,
+      "lng": 126.9997,
+      "searchName": "광장시장",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 2,
+          "note": "빈대떡·육회 등 먹거리"
+        },
+        "older": {
+          "fit": 3,
+          "note": "시장 먹거리"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "시장 먹거리"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "시장 먹거리"
+        }
+      },
+      "caution": "주말 점심 웨이팅 20~30분 · 유모차 진입 불편",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 4
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "childrens-museum": {
+      "name": "국립중앙박물관 어린이박물관",
+      "category": "어린이박물관",
+      "area": "서울 용산 · 이촌역",
+      "region": "서울",
+      "lat": 37.5237,
+      "lng": 126.9807,
+      "searchName": "국립중앙박물관 어린이박물관",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "실내·유모차 OK, 사전 예약"
+        },
+        "young": {
+          "fit": 3,
+          "note": "어린이 체험 전시"
+        },
+        "older": {
+          "fit": 1,
+          "note": "어린이 체험 전시"
+        }
+      },
+      "caution": "사전 예약제(무료) · 회차별 입장",
+      "genrank": [
+        {
+          "categoryKey": "places-cultural",
+          "rank": 12
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "national-museum": {
+      "name": "국립중앙박물관",
+      "category": "박물관",
+      "area": "서울 용산 · 이촌역",
+      "region": "서울",
+      "lat": 37.524,
+      "lng": 126.9803,
       "searchName": "국립중앙박물관",
-      "areaHint": "서울 용산"
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "실내·유모차 OK, 수유실"
+        },
+        "young": {
+          "fit": 2,
+          "note": "상설전시·어린이박물관 연계"
+        },
+        "older": {
+          "fit": 3,
+          "note": "전시·역사"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "전시·카페"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "전시·카페"
+        }
+      },
+      "caution": "주차장 주말 만차 잦음 · 상설전시 무료",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 2
+        },
+        {
+          "categoryKey": "places-cultural",
+          "rank": 1
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
     },
-    "places-travel-attractions::서울숲": {
-      "coordinate": { "lat": 37.5436, "lng": 127.0447 },
-      "coordinateKind": "landmark-approx",
+    "nseoultower": {
+      "name": "N서울타워",
+      "category": "전망대",
+      "area": "서울 용산 · 남산",
+      "region": "서울",
+      "lat": 37.5512,
+      "lng": 126.9882,
+      "searchName": "N서울타워",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "케이블카 이동, 유모차 접기"
+        },
+        "young": {
+          "fit": 2,
+          "note": "케이블카·전망대"
+        },
+        "older": {
+          "fit": 3,
+          "note": "전망대·야경"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "전망대·야경"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "전망대·야경"
+        }
+      },
+      "caution": "주말 케이블카·전망대 대기 30분 이상 · 유모차는 접어야 함",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 1
+        }
+      ],
+      "zones": [
+        "seoul"
+      ]
+    },
+    "ichon-hangang": {
+      "name": "이촌한강공원",
+      "category": "한강공원",
+      "area": "서울 용산 · 이촌역",
+      "region": "서울",
+      "lat": 37.5182,
+      "lng": 126.9732,
+      "searchName": "이촌한강공원",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지·유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "놀이터·산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "자전거·산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "한강 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "한강 산책"
+        }
+      },
+      "caution": "주말 주차장 만차 잦음",
+      "genrank": [
+        {
+          "categoryKey": "events-cultural",
+          "rank": 20
+        }
+      ],
+      "zones": [
+        "seoul",
+        "sangdo"
+      ]
+    },
+    "banpo-hangang": {
+      "name": "반포한강공원",
+      "category": "한강공원",
+      "area": "서울 서초 · 반포",
+      "region": "서울",
+      "lat": 37.5105,
+      "lng": 126.9945,
+      "searchName": "반포한강공원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "평지·유모차 OK, 산책"
+        },
+        "young": {
+          "fit": 2,
+          "note": "놀이터·분수"
+        },
+        "older": {
+          "fit": 1,
+          "note": "산책·자전거"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "한강 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "한강 산책"
+        }
+      },
+      "caution": "주말 주차장 만차 · 달빛무지개분수 운행 시간 확인",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 38
+        }
+      ],
+      "zones": [
+        "gangnam"
+      ]
+    },
+    "shinsegae-gangnam": {
+      "name": "신세계백화점 강남점",
+      "category": "백화점",
+      "area": "서울 서초 · 강남역",
+      "region": "서울",
+      "lat": 37.508,
+      "lng": 127.0035,
+      "searchName": "신세계백화점 강남점",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "수유실·실내 식당가"
+        },
+        "young": {
+          "fit": 1,
+          "note": "식당가·문화센터"
+        },
+        "older": {
+          "fit": 1,
+          "note": "식당가·서점"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "식당가·카페"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "식당가·식품관"
+        }
+      },
+      "caution": "주말 오후 주차 대기 · 지하 식품관 붐빔",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 2
+        }
+      ],
+      "zones": [
+        "gangnam"
+      ]
+    },
+    "seoul-arts-center": {
+      "name": "예술의전당",
+      "category": "공연·전시",
+      "area": "서울 서초 · 남부터미널역",
+      "region": "서울",
+      "lat": 37.4785,
+      "lng": 127.0118,
+      "searchName": "예술의전당",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "야외 정원 산책"
+        },
+        "young": {
+          "fit": 2,
+          "note": "어린이 공연·전시"
+        },
+        "older": {
+          "fit": 2,
+          "note": "공연·전시"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "공연·전시"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "공연·전시"
+        }
+      },
+      "caution": "공연 일정 확인 · 주차 대기",
+      "zones": [
+        "gangnam"
+      ]
+    },
+    "sinsa-garosugil": {
+      "name": "신사동 가로수길",
+      "category": "쇼핑 거리",
+      "area": "서울 강남 · 신사역",
+      "region": "서울",
+      "lat": 37.5204,
+      "lng": 127.0233,
+      "searchName": "신사동 가로수길",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "couple": {
+          "fit": 2,
+          "note": "카페·상점"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·상점"
+        }
+      },
+      "caution": "주말 카페 웨이팅 · 주차 불가",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 22
+        }
+      ],
+      "zones": [
+        "gangnam"
+      ]
+    },
+    "apgujeong-rodeo": {
+      "name": "압구정 로데오 거리",
+      "category": "쇼핑 거리",
+      "area": "서울 강남 · 압구정로데오역",
+      "region": "서울",
+      "lat": 37.5274,
+      "lng": 127.0409,
+      "searchName": "압구정 로데오 거리",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "older": {
+          "fit": 1,
+          "note": "거리 구경·카페"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "카페·상점"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·상점"
+        }
+      },
+      "caution": "주말 저녁 붐빔 · 주차 어려움",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 48
+        }
+      ],
+      "zones": [
+        "gangnam"
+      ]
+    },
+    "gyeongui-seonkgil": {
+      "name": "경의선 숲길",
+      "category": "공원",
+      "area": "서울 마포 · 홍대입구역",
+      "region": "서울",
+      "lat": 37.5556,
+      "lng": 126.9245,
+      "searchName": "경의선 숲길",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "평지 산책로, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "기찻길 공원 산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "산책"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "산책"
+        }
+      },
+      "caution": "주말 산책 인파 · 자전거 주의",
+      "zones": [
+        "hongdae"
+      ]
+    },
+    "hongdae": {
+      "name": "홍대",
+      "category": "쇼핑·문화 거리",
+      "area": "서울 마포 · 홍대입구역",
+      "region": "서울",
+      "lat": 37.5556,
+      "lng": 126.9225,
+      "searchName": "홍대",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 2,
+          "note": "버스킹·상점"
+        },
+        "older": {
+          "fit": 1,
+          "note": "버스킹·상점"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "카페·상점"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "버스킹·상점"
+        }
+      },
+      "caution": "주말 저녁 유동인구 많음 · 주차 불가",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 27
+        }
+      ],
+      "zones": [
+        "hongdae"
+      ]
+    },
+    "mangwon-market": {
+      "name": "망원시장",
+      "category": "전통시장",
+      "area": "서울 마포 · 망원역",
+      "region": "서울",
+      "lat": 37.556,
+      "lng": 126.9045,
+      "searchName": "망원시장",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 2,
+          "note": "시장 먹거리"
+        },
+        "older": {
+          "fit": 2,
+          "note": "시장 먹거리"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "시장 먹거리"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "시장 먹거리"
+        }
+      },
+      "caution": "주말 점심 웨이팅 · 좁은 골목 유모차 불편",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 43
+        }
+      ],
+      "zones": [
+        "hongdae"
+      ]
+    },
+    "yeonnam-dong": {
+      "name": "연남동",
+      "category": "카페 거리",
+      "area": "서울 마포 · 홍대입구역",
+      "region": "서울",
+      "lat": 37.5622,
+      "lng": 126.9255,
+      "searchName": "연남동",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 1,
+          "note": "카페·베이커리"
+        },
+        "older": {
+          "fit": 1,
+          "note": "카페·베이커리"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "카페·베이커리"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·베이커리"
+        },
+        "toddler": {
+          "fit": 1,
+          "note": "유모차 OK 카페·브런치 거리"
+        }
+      },
+      "caution": "주말 브런치 웨이팅 · 골목 주차 불가",
+      "zones": [
+        "hongdae"
+      ]
+    },
+    "pangyo-hyundai": {
+      "name": "현대백화점 판교점",
+      "category": "백화점",
+      "area": "경기 성남 · 판교역",
+      "region": "경기",
+      "lat": 37.3925,
+      "lng": 127.1123,
+      "searchName": "현대백화점 판교점",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "수유실·실내 식당가"
+        },
+        "young": {
+          "fit": 1,
+          "note": "식당가·문화센터"
+        },
+        "older": {
+          "fit": 1,
+          "note": "식당가·서점"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "식당가·카페"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "식당가·식품관"
+        }
+      },
+      "caution": "주말 점심 웨이팅 · 판교역 지하 연결",
+      "zones": [
+        "pangyo"
+      ]
+    },
+    "yuldong-park": {
+      "name": "율동공원",
+      "category": "공원",
+      "area": "경기 성남 · 분당",
+      "region": "경기",
+      "lat": 37.3715,
+      "lng": 127.1045,
+      "searchName": "율동공원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "호수 평지 산책로, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "놀이터·산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "호수 산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "호수 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "호수 산책"
+        }
+      },
+      "caution": "주차장 협소 · 대중교통 권장",
+      "zones": [
+        "pangyo"
+      ]
+    },
+    "korea-jobworld": {
+      "name": "한국잡월드",
+      "category": "직업체험관",
+      "area": "경기 성남 · 수정구",
+      "region": "경기",
+      "lat": 37.4198,
+      "lng": 127.1175,
+      "searchName": "한국잡월드",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 3,
+          "note": "어린이 직업체험관"
+        },
+        "older": {
+          "fit": 3,
+          "note": "청소년 직업체험관"
+        }
+      },
+      "caution": "체험관 사전 예약 · 주말 대기",
+      "zones": [
+        "pangyo"
+      ]
+    },
+    "jeongja-cafe-street": {
+      "name": "정자동 카페거리",
+      "category": "카페 거리",
+      "area": "경기 성남 · 정자역",
+      "region": "경기",
+      "lat": 37.3662,
+      "lng": 127.1082,
+      "searchName": "정자동 카페거리",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "couple": {
+          "fit": 2,
+          "note": "카페·디저트"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·디저트"
+        }
+      },
+      "caution": "주차 불편 · 주말 카페 웨이팅",
+      "zones": [
+        "pangyo"
+      ]
+    },
+    "baekhyeon-cafe-street": {
+      "name": "백현동 카페거리",
+      "category": "카페 거리",
+      "area": "경기 성남 · 백현동",
+      "region": "경기",
+      "lat": 37.3885,
+      "lng": 127.1115,
+      "searchName": "백현동 카페거리",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "유모차 OK, 베이커리 위주",
+          "slots": [
+            "lunch",
+            "afternoon"
+          ]
+        },
+        "young": {
+          "fit": 1,
+          "note": "베이커리·카페"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "베이커리·카페"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "베이커리·카페"
+        },
+        "older": {
+          "fit": 1,
+          "note": "카페거리 산책·디저트"
+        }
+      },
+      "caution": "주차 불편 · 점심 시간 웨이팅",
+      "zones": [
+        "pangyo"
+      ]
+    },
+    "suwon-hwaseong": {
+      "name": "수원화성",
+      "category": "성곽·유적",
+      "area": "경기 수원 · 수원역",
+      "region": "경기",
+      "lat": 37.2878,
+      "lng": 127.0115,
+      "searchName": "수원화성",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "평지 위주 코스 선택, 유모차 가능"
+        },
+        "young": {
+          "fit": 3,
+          "note": "성곽 산책·체험"
+        },
+        "older": {
+          "fit": 3,
+          "note": "성곽·역사"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "성곽 산책"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "성곽 산책"
+        }
+      },
+      "caution": "성곽 오르막·계단 구간 있음 · 화성행궁 광장 주차",
+      "genrank": [
+        {
+          "categoryKey": "places-cultural",
+          "rank": 45
+        }
+      ],
+      "zones": [
+        "suwon"
+      ]
+    },
+    "haengridan-gil": {
+      "name": "행리단길",
+      "category": "카페·상점 거리",
+      "area": "경기 수원 · 화성행궁",
+      "region": "경기",
+      "lat": 37.2855,
+      "lng": 127.016,
+      "searchName": "행리단길",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 3,
+          "note": "카페·상점"
+        },
+        "older": {
+          "fit": 2,
+          "note": "카페·상점"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "카페·상점"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·상점"
+        },
+        "toddler": {
+          "fit": 2,
+          "note": "유모차 OK 카페·베이커리 거리"
+        }
+      },
+      "caution": "주말 카페 웨이팅 · 골목 주차 불가",
+      "zones": [
+        "suwon"
+      ]
+    },
+    "suwon-chicken-street": {
+      "name": "수원 통닭거리",
+      "category": "음식 거리",
+      "area": "경기 수원 · 팔달문",
+      "region": "경기",
+      "lat": 37.2725,
+      "lng": 127.0095,
+      "searchName": "수원 통닭거리",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 1,
+          "note": "통닭·먹거리"
+        },
+        "older": {
+          "fit": 2,
+          "note": "통닭·먹거리"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "통닭·먹거리"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "통닭·먹거리"
+        }
+      },
+      "caution": "저녁 시간 웨이팅 · 주차 불편",
+      "zones": [
+        "suwon"
+      ]
+    },
+    "starfield-suwon": {
+      "name": "스타필드 수원",
+      "category": "복합몰",
+      "area": "경기 수원 · 광교",
+      "region": "경기",
+      "lat": 37.286,
+      "lng": 127.052,
+      "searchName": "스타필드 수원",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "수유실·실내 식당가"
+        },
+        "young": {
+          "fit": 1,
+          "note": "실내 식당가·키즈 매장"
+        },
+        "older": {
+          "fit": 1,
+          "note": "식당가·서점"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "식당가·카페"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "식당가·식품관"
+        }
+      },
+      "caution": "주말 주차 대기 · 실내 수유실",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 41
+        }
+      ],
+      "zones": [
+        "suwon"
+      ]
+    },
+    "gwanggyo-lake-park": {
+      "name": "광교호수공원",
+      "category": "호수공원",
+      "area": "경기 수원 · 광교",
+      "region": "경기",
+      "lat": 37.2855,
+      "lng": 127.056,
+      "searchName": "광교호수공원",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 3,
+          "note": "평지 호수 산책, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "놀이터·산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "호수 산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "호수 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "호수 산책"
+        }
+      },
+      "caution": "주말 주차장 혼잡 · 호수 한 바퀴 도보 1시간 이상",
+      "zones": [
+        "suwon"
+      ]
+    },
+    "lotte-world-adventure": {
+      "name": "롯데월드 어드벤처",
+      "category": "테마파크",
+      "area": "서울 송파 · 잠실",
+      "region": "서울",
+      "lat": 37.5111,
+      "lng": 127.098,
+      "searchName": "롯데월드 어드벤처",
+      "slots": [],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "실내 위주·유모차 OK, 낮잠 시간 고려"
+        },
+        "young": {
+          "fit": 3,
+          "note": "어린이 놀이기구 다수"
+        },
+        "older": {
+          "fit": 3,
+          "note": "놀이기구·퍼레이드"
+        }
+      },
+      "caution": "주말 인기 놀이기구 대기 40분 이상 · 유모차 대여 가능",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 31
+        },
+        {
+          "categoryKey": "places-entertainment",
+          "rank": 6
+        }
+      ],
+      "zones": []
+    },
+    "lotte-world-mall": {
+      "name": "롯데월드몰",
+      "category": "복합몰",
+      "area": "서울 송파 · 잠실",
+      "region": "서울",
+      "lat": 37.5125,
+      "lng": 127.1025,
+      "searchName": "롯데월드몰",
+      "slots": [],
+      "profiles": {
+        "couple": {
+          "fit": 2,
+          "note": "쇼핑·식당가·서울스카이"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "쇼핑·식당가·서울스카이"
+        }
+      },
+      "caution": "주말 주차 대기 · 서울스카이 전망대 같은 건물",
+      "genrank": [
+        {
+          "categoryKey": "places-shopping",
+          "rank": 9
+        }
+      ],
+      "zones": []
+    },
+    "seoul-forest": {
+      "name": "서울숲",
+      "category": "공원",
+      "area": "서울 성동 · 서울숲역",
+      "region": "서울",
+      "lat": 37.5436,
+      "lng": 127.0447,
       "searchName": "서울숲",
-      "areaHint": "서울 성동"
+      "slots": [],
+      "profiles": {
+        "friends": {
+          "fit": 2,
+          "note": "산책·자전거"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "산책·카페"
+        }
+      },
+      "caution": "주말 주차 어려움 · 서울숲역 도보 5분",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "rank": 3
+        }
+      ],
+      "zones": []
     },
-    "places-travel-mountains::설악산": {
-      "coordinate": { "lat": 38.1191, "lng": 128.4654 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "설악산",
-      "areaHint": "강원"
+    "boramae-cafe-street": {
+      "name": "보라매공원 카페거리",
+      "category": "카페·식당가",
+      "area": "서울 동작 · 보라매공원 앞(보라매로5길)",
+      "region": "서울",
+      "lat": 37.4918,
+      "lng": 126.9235,
+      "searchName": "스타벅스 보라매공원R점",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "유모차 OK 카페·식당가, 공원 산책 후 쉬어 가기"
+        },
+        "young": {
+          "fit": 2,
+          "note": "공원 놀이 후 점심 먹기 좋은 식당·카페"
+        },
+        "older": {
+          "fit": 1,
+          "note": "식당가·카페"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "공원 앞 데크 카페·브런치"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "카페·식당가"
+        }
+      },
+      "caution": "주말 점심 12시 전후 붐빔 · 공원 주차장 유료",
+      "zones": [
+        "sangdo"
+      ]
     },
-    "places-travel-mountains::아차산": {
-      "coordinate": { "lat": 37.5591, "lng": 127.1023 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "아차산",
-      "areaHint": "서울 광진"
+    "boramae-safety-center": {
+      "name": "보라매안전체험관",
+      "category": "안전체험관",
+      "area": "서울 동작 · 보라매공원 서쪽",
+      "region": "서울",
+      "lat": 37.49277,
+      "lng": 126.91703,
+      "searchName": "보라매안전체험관",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 3,
+          "note": "실내 안전 체험(화재·지진·교통), 무료·예약제"
+        },
+        "older": {
+          "fit": 1,
+          "note": "실내 안전 체험"
+        }
+      },
+      "caution": "화~일 10:00~17:00 · 월 휴무 · 온라인 사전 예약",
+      "zones": [
+        "sangdo"
+      ]
     },
-    "places-travel-mountains::덕유산": {
-      "coordinate": { "lat": 35.8717, "lng": 127.7701 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "덕유산 국립공원",
-      "areaHint": "전북 무주"
+    "boramae-kids-cafe": {
+      "name": "서울형 키즈카페 시립 보라매공원점",
+      "category": "실내 키즈카페",
+      "area": "서울 동작 · 보라매공원 서쪽",
+      "region": "서울",
+      "lat": 37.4927,
+      "lng": 126.9167,
+      "searchName": "서울형 키즈카페 시립 보라매공원점",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "young": {
+          "fit": 2,
+          "note": "3~9세 실내 놀이터 · 120분 회차"
+        }
+      },
+      "caution": "3~9세(2017~2023년생) · 우리동네키움포털 예약 · 5,000원 · 월 휴관",
+      "zones": [
+        "sangdo"
+      ]
     },
-    "places-travel-parks::옐로스톤 국립공원": {
-      "coordinate": { "lat": 44.428, "lng": -110.5885 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "Yellowstone National Park",
-      "areaHint": "미국 와이오밍",
-      "overseas": true
+    "nodeul-island": {
+      "name": "노들섬",
+      "category": "한강 섬·문화공간",
+      "area": "서울 용산 · 한강대교",
+      "region": "서울",
+      "lat": 37.51797,
+      "lng": 126.95773,
+      "searchName": "노들섬",
+      "slots": [
+        "morning",
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지 수변 산책로, 유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "넓은 잔디밭·수변 산책"
+        },
+        "older": {
+          "fit": 2,
+          "note": "한강 산책·수변 카페·공연장"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "노을·한강 산책, 수변 카페"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "한강 산책·공연·카페"
+        }
+      },
+      "caution": "노들역 2번 출구에서 700m · 주말 공연·행사 시 붐빔",
+      "zones": [
+        "sangdo"
+      ]
     },
-    "places-travel-parks::설악산 국립공원": {
-      "coordinate": { "lat": 38.1341, "lng": 128.4172 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "설악산국립공원",
-      "areaHint": "강원 인제"
+    "mongmartre-park": {
+      "name": "몽마르뜨공원",
+      "category": "공원",
+      "area": "서울 서초 · 서래마을",
+      "region": "서울",
+      "lat": 37.4977,
+      "lng": 127.0045,
+      "searchName": "몽마르뜨공원",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "완만한 산책로·유모차 OK, 누에다리"
+        },
+        "young": {
+          "fit": 2,
+          "note": "잔디밭·누에다리 산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "조용한 산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "서래마을 언덕 산책"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "가벼운 산책"
+        }
+      },
+      "caution": "가파른 구간 있음 · 유모차는 누에다리 경사로 이용",
+      "zones": [
+        "gangnam"
+      ]
     },
-    "places-travel-parks::지리산": {
-      "coordinate": { "lat": 35.3312, "lng": 127.653 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "지리산국립공원",
-      "areaHint": "전남·전북·경남"
+    "seoripul-park": {
+      "name": "서리풀공원",
+      "category": "공원",
+      "area": "서울 서초 · 서초동",
+      "region": "서울",
+      "lat": 37.4916,
+      "lng": 127.0027,
+      "searchName": "서리풀공원",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "숲길 산책·유모차 OK(완만한 코스)"
+        },
+        "young": {
+          "fit": 2,
+          "note": "숲길·누에다리 산책"
+        },
+        "older": {
+          "fit": 1,
+          "note": "숲길 산책"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "숲길 산책·전망"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "가벼운 산책"
+        }
+      },
+      "caution": "언덕길 있음 · 유모차는 완만한 코스로",
+      "zones": [
+        "gangnam"
+      ]
     },
-    "events-cultural::화천 산천어축제": {
-      "coordinate": { "lat": 38.1059, "lng": 127.7106 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "화천 산천어축제",
-      "areaHint": "강원 화천"
+    "seorae-maeul": {
+      "name": "서래마을",
+      "category": "카페·식당가",
+      "area": "서울 서초 · 서래마을",
+      "region": "서울",
+      "lat": 37.499,
+      "lng": 127.005,
+      "searchName": "서래마을 카페거리",
+      "slots": [
+        "lunch"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "유모차 OK 브런치·카페"
+        },
+        "young": {
+          "fit": 2,
+          "note": "브런치·베이커리"
+        },
+        "older": {
+          "fit": 2,
+          "note": "식당가·카페"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "브런치·카페 데이트"
+        },
+        "friends": {
+          "fit": 3,
+          "note": "이국적인 카페·식당가"
+        }
+      },
+      "caution": "주말 브런치 웨이팅 있음 · 골목 주차 협소",
+      "zones": [
+        "gangnam"
+      ]
     },
-    "events-cultural::진해군항제": {
-      "coordinate": { "lat": 35.1639, "lng": 128.6606 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "진해 군항제",
-      "areaHint": "경남 창원 진해"
+    "mangwon-hangang": {
+      "name": "망원한강공원",
+      "category": "한강공원",
+      "area": "서울 마포 · 망원동",
+      "region": "서울",
+      "lat": 37.5524,
+      "lng": 126.8999,
+      "searchName": "망원한강공원",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "평지·유모차 OK, 돗자리"
+        },
+        "young": {
+          "fit": 2,
+          "note": "자전거·돗자리"
+        },
+        "older": {
+          "fit": 1,
+          "note": "한강 산책"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "노을·한강 산책"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "치맥·자전거"
+        }
+      },
+      "caution": "주말 주차장 만차 잦음 · 강바람 막을 겉옷",
+      "zones": [
+        "hongdae"
+      ]
     },
-    "events-cultural::부산국제영화제": {
-      "coordinate": { "lat": 35.1712, "lng": 129.1267 },
-      "coordinateKind": "landmark-approx",
-      "searchName": "부산 영화의전당",
-      "areaHint": "부산 해운대"
+    "pangyo-museum": {
+      "name": "판교박물관",
+      "category": "박물관",
+      "area": "경기 성남 · 판교동",
+      "region": "경기",
+      "lat": 37.401,
+      "lng": 127.0956,
+      "searchName": "판교박물관",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "무료 실내 전시·유모차 OK"
+        },
+        "young": {
+          "fit": 3,
+          "note": "무료 실내 전시·체험 프로그램"
+        },
+        "older": {
+          "fit": 2,
+          "note": "판교 역사·고고학 전시"
+        },
+        "couple": {
+          "fit": 1,
+          "note": "조용한 실내 전시"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "실내 전시"
+        }
+      },
+      "caution": "화~일 09:00~18:00 · 월 휴무 · 관람료 무료",
+      "zones": [
+        "pangyo"
+      ]
     },
-    "services-restaurant-brands::맘스터치": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": 0.2, "east": 0.25 },
-      "searchName": "맘스터치"
-    },
-    "services-restaurant-brands::샐러디": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": -0.18, "east": 0.22 },
-      "searchName": "샐러디"
-    },
-    "services-restaurant-brands::버거킹": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": 0.3, "east": -0.16 },
-      "searchName": "버거킹"
-    },
-    "services-restaurant-brands::동대문 엽기떡볶이": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": -0.22, "east": -0.2 },
-      "searchName": "동대문엽기떡볶이"
-    },
-    "services-restaurant-brands::BBQ": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": 0.16, "east": -0.32 },
-      "searchName": "BBQ 치킨"
-    },
-    "activities-social::보드게임 카페": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": 0.26, "east": 0.18 },
-      "searchName": "보드게임 카페"
-    },
-    "activities-social::방탈출": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": -0.12, "east": 0.3 },
-      "searchName": "방탈출 카페"
-    },
-    "activities-social::볼링": {
-      "coordinateKind": "sample-branch",
-      "offsetKm": { "north": 0.4, "east": -0.24 },
-      "searchName": "볼링장"
+    "hwaseong-haenggung": {
+      "name": "화성행궁",
+      "category": "궁궐·유적",
+      "area": "경기 수원 · 행궁동",
+      "region": "경기",
+      "lat": 37.28196,
+      "lng": 127.01155,
+      "searchName": "수원 화성행궁",
+      "slots": [
+        "afternoon"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 1,
+          "note": "넓은 마당·유모차 OK"
+        },
+        "young": {
+          "fit": 2,
+          "note": "궁궐 마당·야외 체험"
+        },
+        "older": {
+          "fit": 2,
+          "note": "조선 궁궐·역사 해설"
+        },
+        "couple": {
+          "fit": 2,
+          "note": "궁궐 산책·야간 개장"
+        },
+        "friends": {
+          "fit": 1,
+          "note": "궁궐 산책"
+        }
+      },
+      "caution": "관람 09:00~18:00 · 야간 관람 별도 요금",
+      "zones": [
+        "suwon"
+      ]
     }
   }
 }

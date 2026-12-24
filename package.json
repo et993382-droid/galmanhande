@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "갈만한데? — AI 환상 코스 vs 현실 동선 코스 (GenRank 개발·영상 공모전 2027)",
+  "description": "갈만한데 — 일반 AI 추천 코스 vs 출발지 권역 동선 정리 코스, 지도·경로 타임라인 비교 (GenRank 개발·영상 공모전 2027)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -23,10 +23,9 @@ const envPath = join(root, '.env');
 // 관광·나들이 코스에 쓰는 6개 카테고리 (GenRank 카테고리 key)
 const CATEGORIES = [
   { key: 'places-travel-attractions', name: '관광 명소', group: '장소 및 위치' },
-  { key: 'places-travel-mountains', name: '산 및 등산로', group: '장소 및 위치' },
-  { key: 'places-travel-parks', name: '국립공원', group: '장소 및 위치' },
-  { key: 'services-restaurant-brands', name: '외식 프랜차이즈', group: '서비스' },
-  { key: 'activities-social', name: '사교 활동', group: '활동 및 실천' },
+  { key: 'places-shopping', name: '쇼핑 거리 및 쇼핑 명소', group: '장소 및 위치' },
+  { key: 'places-cultural', name: '박물관 및 문화 명소', group: '장소 및 위치' },
+  { key: 'places-entertainment', name: '엔터테인먼트 시설', group: '장소 및 위치' },
   { key: 'events-cultural', name: '문화 이벤트', group: '이벤트 및 경험' },
 ];
 
@@ -44,7 +43,7 @@ function loadEnvFile() {
 }
 
 function parseArgs(argv) {
-  const args = { week: null, limit: 5, delayMs: 6500 };
+  const args = { week: null, limit: 50, delayMs: 6500 };
   for (const arg of argv) {
     if (arg.startsWith('--week=')) args.week = arg.slice(7);
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.slice(8));
@@ -104,14 +103,14 @@ async function main() {
   const base = (process.env.GENRANK_API_BASE?.trim() || 'https://www.genrank.com').replace(/\/$/, '');
 
   if (!key) {
-    console.error('✗ GENRANK_API_KEY 가 없습니다.');
+    console.error('[X] GENRANK_API_KEY 가 없습니다.');
     console.error('  1) https://www.genrank.com/api-key 에서 무료 키를 발급받으세요 (grk_...).');
     console.error('  2) 프로젝트 루트 .env 파일에 GENRANK_API_KEY=grk_... 를 넣거나 셸 환경변수로 지정하세요.');
     console.error('  지금 저장된 스냅샷(src/data/genrank-snapshot.json)은 그대로 유지됩니다.');
     process.exit(1);
   }
   if (!key.startsWith('grk_')) {
-    console.error('✗ GENRANK_API_KEY 형식이 올바르지 않습니다. (grk_ 로 시작해야 합니다)');
+    console.error('[X] GENRANK_API_KEY 형식이 올바르지 않습니다. (grk_ 로 시작해야 합니다)');
     process.exit(1);
   }
 
@@ -174,17 +173,17 @@ async function main() {
       dataNote:
         'GenRank.com 공개 API v2(/categories/{key}/rankings?language=ko)로 받은 주간 순위입니다. 순위·점수·이전 순위는 API 응답 값입니다.',
       estimateNote:
-        '장소 좌표(근사치), 프랜차이즈·활동의 인근 지점 위치, 이동시간, 동선 현실성 점수, 동행별 가중치는 앱의 예시·추정 데이터입니다. AI별 응답 분할은 이 스냅샷에 포함되지 않습니다.',
+        '장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 일반 AI 추천 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다.',
     },
     categories: results,
   };
 
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
-  console.log(`\n✓ src/data/genrank-snapshot.json 갱신 완료 — 측정 주 ${measuredWeek} (주 시작 ${weekStart ?? '-'})`);
+  console.log(`\n[OK] src/data/genrank-snapshot.json 갱신 완료 — 측정 주 ${measuredWeek} (주 시작 ${weekStart ?? '-'})`);
 }
 
 main().catch((err) => {
-  console.error(`\n✗ 순위를 받아오지 못했습니다: ${err.message}`);
+  console.error(`\n[X] 순위를 받아오지 못했습니다: ${err.message}`);
   console.error('  스냅샷은 변경하지 않았습니다.');
   process.exit(1);
 });

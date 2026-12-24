@@ -1,32 +1,39 @@
 // Leaflet + OpenStreetMap 지도 — 무료·API 키 없음.
-// 환상 코스: 코랄 점선 / 현실 코스: 포레스트 그린 실선 / 출발지: 다크 핀.
+// 동선 정리 코스: 파랑 실선(#2563EB) / 일반 AI 추천 코스: 오렌지브라운 점선(#C2410C) / 출발지: 딥차콘.
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { escapeHtml } from './format.js';
+import { escapeHtml, formatLegSummary } from './format.js';
 
 const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTR =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+const COLORS = { route: '#2563EB', ai: '#C2410C', origin: '#111827' };
 
-function pinIcon(html, className) {
+function markerIcon(html, className) {
   return L.divIcon({
     className: `g-pin-wrap ${className}`,
     html: `<span class="g-pin ${className}">${html}</span>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
     popupAnchor: [0, -14],
   });
 }
 
-function popupHtml(stop, courseKind, week) {
-  const kindLabel = courseKind === 'fantasy' ? 'AI 환상 코스' : '현실 동선 코스';
+function popupHtml(stop, kind, fromLabel) {
+  const kindLabel = kind === 'ai' ? '일반 AI 추천' : '동선 정리';
+  const badges = (stop.genrank ?? [])
+    .slice(0, 2)
+    .map((g) => `${escapeHtml(g.categoryName)} ${g.rank}위`)
+    .join(' · ');
   return `
     <div class="g-pop">
-      <div class="g-pop-kind g-pop-kind--${courseKind}">${kindLabel} · ${escapeHtml(stop.slot)}</div>
+      <div class="g-pop-kind g-pop-kind--${kind}">${kindLabel} · ${escapeHtml(stop.slot)}</div>
       <strong class="g-pop-name">${escapeHtml(stop.name)}</strong>
-      <div class="g-pop-meta">${escapeHtml(stop.categoryName)} ${stop.rank}위 · 측정 주 ${escapeHtml(week ?? '')}</div>
-      <div class="g-pop-meta">${escapeHtml(stop.coordinateLabel)}</div>
+      <div class="g-pop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)}</div>
+      ${badges ? `<div class="g-pop-meta">GenRank ${badges}</div>` : ''}
+      <div class="g-pop-meta">${escapeHtml(fromLabel)}에서 ${escapeHtml(formatLegSummary(stop.leg))}</div>
+      ${stop.caution ? `<div class="g-pop-caution">주의 · ${escapeHtml(stop.caution)}</div>` : ''}
       <div class="g-pop-links">
         <a href="${stop.mapLinks.naver}" target="_blank" rel="noopener">네이버지도</a>
         <a href="${stop.mapLinks.kakao}" target="_blank" rel="noopener">카카오맵</a>
@@ -41,65 +48,73 @@ export function createMapController(el, { onTileError } = {}) {
   let tileErrorCount = 0;
   let failed = false;
   let lastRes = null;
-  let lastFocus = 'all';
 
   try {
     map = L.map(el, {
-      zoomControl: true,
+      zoomControl: false,
       scrollWheelZoom: false,
       attributionControl: true,
     });
+    L.control.zoom({ position: 'topright' }).addTo(map);
     const tiles = L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTR });
     tiles.on('tileerror', () => {
       tileErrorCount += 1;
       if (tileErrorCount === 3) onTileError?.();
     });
     tiles.addTo(map);
-    map.setView([37.55, 127.0], 11);
+    map.setView([37.53, 127.0], 11);
     layers = L.layerGroup().addTo(map);
   } catch (err) {
     failed = true;
     console.warn('지도 초기화 실패', err);
   }
 
-  function coordsForFocus(res, focus) {
-    const dep = res.departure;
-    const depCoord = [dep.lat, dep.lng];
-    const points = [depCoord];
-    if ((focus === 'all' || focus === 'fantasy') && res.fantasy) {
-      for (const s of res.fantasy.stops) points.push([s.coord.lat, s.coord.lng]);
-    }
-    if ((focus === 'all' || focus === 'reality') && res.reality) {
-      for (const s of res.reality.stops) points.push([s.coord.lat, s.coord.lng]);
-    }
-    return points;
-  }
+  function drawCourse(course, departureCoord, res, visible) {
+    if (!visible || !course) return;
+    const kind = course.kind;
+    const isAi = kind === 'ai';
+    const color = COLORS[kind];
+    const points = [departureCoord, ...course.stops.map((s) => [s.coord.lat, s.coord.lng])];
 
-  function fit(res, focus) {
-    if (failed || !map) return;
-    const points = coordsForFocus(res, focus);
-    if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points), {
-        padding: [40, 40],
-        maxZoom: focus === 'all' ? 13 : 15,
-      });
-    } else {
-      map.setView(points[0], 12);
-    }
-    window.setTimeout(() => map.invalidateSize(), 60);
+    // 흰 테두리(케이싱) + 본선 — 지도 앱 경로 느낌
+    L.polyline(points, {
+      color: '#FFFFFF',
+      weight: isAi ? 7 : 9,
+      opacity: 0.9,
+      lineJoin: 'round',
+      lineCap: 'round',
+    }).addTo(layers);
+
+    L.polyline(points, {
+      color,
+      weight: isAi ? 3.5 : 4.5,
+      opacity: isAi ? 0.95 : 1,
+      dashArray: isAi ? '2 9' : null,
+      lineCap: isAi ? 'round' : 'round',
+      lineJoin: 'round',
+    }).addTo(layers);
+
+    course.stops.forEach((stop, index) => {
+      L.marker([stop.coord.lat, stop.coord.lng], {
+        icon: markerIcon(String(index + 1), isAi ? 'pin--ai' : 'pin--route'),
+        zIndexOffset: 200,
+      })
+        .bindPopup(popupHtml(stop, kind, stop.fromLabel))
+        .addTo(layers);
+    });
   }
 
   function render(res) {
     if (failed || !map || !layers) return;
     lastRes = res;
-    lastFocus = 'all';
     layers.clearLayers();
     if (!res || res.error) return;
 
+    const mode = res.mode ?? 'both';
     const dep = res.departure;
     const depCoord = [dep.lat, dep.lng];
 
-    L.marker(depCoord, { icon: pinIcon('출', 'pin--departure'), zIndexOffset: 500 })
+    L.marker(depCoord, { icon: markerIcon('출', 'pin--origin'), zIndexOffset: 500 })
       .bindPopup(
         `<div class="g-pop"><div class="g-pop-kind">출발지</div><strong class="g-pop-name">${escapeHtml(
           dep.name,
@@ -107,46 +122,32 @@ export function createMapController(el, { onTileError } = {}) {
       )
       .addTo(layers);
 
-    const courses = [];
-    if (res.fantasy) courses.push(res.fantasy);
-    if (res.reality) courses.push(res.reality);
+    drawCourse(res.route, depCoord, res, mode === 'route' || mode === 'both');
+    drawCourse(res.ai, depCoord, res, mode === 'ai' || mode === 'both');
 
-    for (const course of courses) {
-      const isFantasy = course.kind === 'fantasy';
-      const lineColor = isFantasy ? '#D9613C' : '#2F6B4F';
-      const points = [depCoord, ...course.stops.map((s) => [s.coord.lat, s.coord.lng])];
-
-      L.polyline(points, {
-        color: lineColor,
-        weight: isFantasy ? 3.5 : 4.5,
-        opacity: isFantasy ? 0.9 : 0.95,
-        dashArray: isFantasy ? '8 10' : null,
-        lineJoin: 'round',
-      }).addTo(layers);
-
-      course.stops.forEach((stop, index) => {
-        L.marker([stop.coord.lat, stop.coord.lng], {
-          icon: pinIcon(String(index + 1), isFantasy ? 'pin--fantasy' : 'pin--reality'),
-        })
-          .bindPopup(popupHtml(stop, course.kind, res.week))
-          .addTo(layers);
-      });
+    const points = [depCoord];
+    if ((mode === 'route' || mode === 'both') && res.route) {
+      for (const s of res.route.stops) points.push([s.coord.lat, s.coord.lng]);
     }
-
-    fit(res, 'all');
-  }
-
-  function focus(kind) {
-    if (!lastRes || lastRes.error) return;
-    lastFocus = kind;
-    fit(lastRes, kind);
+    if ((mode === 'ai' || mode === 'both') && res.ai) {
+      for (const s of res.ai.stops) points.push([s.coord.lat, s.coord.lng]);
+    }
+    if (points.length > 1) {
+      map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: [48, 56],
+        paddingBottomRight: [48, 48],
+        maxZoom: mode === 'route' ? 15 : 13,
+      });
+    } else {
+      map.setView(points[0], 12);
+    }
+    window.setTimeout(() => map.invalidateSize(), 60);
   }
 
   return {
     ok: !failed,
     render,
-    focus,
-    getFocus: () => lastFocus,
     invalidate: () => map?.invalidateSize(),
+    getLast: () => lastRes,
   };
 }
