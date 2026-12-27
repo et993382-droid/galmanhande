@@ -18,6 +18,7 @@ import {
 } from './lib/format.js';
 import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl } from './lib/share-card.js';
+import { loadGenrankSnapshot, sourceInfo, formatKstDateTime, SOURCE_LABEL } from './lib/genrank.js';
 import './styles.css';
 
 const RANK_SHORT = {
@@ -28,12 +29,16 @@ const RANK_SHORT = {
   'events-cultural': '문화 이벤트',
 };
 
-const WEEK = snapshot.meta?.measuredWeek ?? '2026-52';
 const ROUTE_BUDGET = { ...ROUTE_BUDGET_DEFAULT, ...(catalog.routeBudget ?? {}) };
 
 const state = {
   selection: { departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' },
   result: null,
+  // 지금 화면에 쓰는 순위 스냅샷: 번들된 정적 스냅샷 → (라이브 프록시가 있으면) API 응답 스냅샷
+  snapshot,
+  source: sourceInfo(snapshot),
+  live: null,
+  refreshing: false,
 };
 
 let mapController = null;
@@ -100,12 +105,24 @@ function setSelection(patch) {
 }
 
 /* ── 결과 렌더 ───────────────────────────── */
+function badgeTitle(g) {
+  const parts = [`GenRank.com ${g.name}`];
+  if (g.score !== null && g.score !== undefined) parts.push(`점수 ${g.score}`);
+  if (Number.isFinite(g.previousRank)) {
+    const diff = g.previousRank - g.rank;
+    parts.push(`지난주 ${g.previousRank}위${diff > 0 ? ` (▲${diff})` : diff < 0 ? ` (▼${Math.abs(diff)})` : ' (변동 없음)'}`);
+  } else if (g.previousRank === null) {
+    parts.push('지난주 순위 없음');
+  }
+  return parts.join(' · ');
+}
+
 function badgesHtml(stop) {
   return (stop.genrank ?? [])
     .slice(0, 2)
     .map(
       (g) =>
-        `<span class="badge-rank">GenRank ${escapeHtml(
+        `<span class="badge-rank" title="${escapeHtml(badgeTitle(g))}">GenRank ${escapeHtml(
           RANK_SHORT[g.categoryKey] ?? g.categoryName,
         )} ${g.rank}위</span>`,
     )
@@ -263,14 +280,40 @@ function renderError(err) {
 }
 
 /* ── 데이터 안내 ─────────────────────────── */
+function liveStatusLine() {
+  const live = state.live;
+  if (!live) return '';
+  if (live.live) {
+    return `<p class="data-source-note" data-live="ok"><b>${escapeHtml(SOURCE_LABEL.live)}</b> — 방금 GenRank.com API에서 ${escapeHtml(
+      live.snapshot.meta?.measuredWeek ?? '-',
+    )}주 순위를 불러와 배지를 다시 연결했습니다.</p>`;
+  }
+  if (live.attempted) {
+    return `<p class="data-source-note data-source-note--warn" data-live="failed"><b>${escapeHtml(SOURCE_LABEL.snapshot)}</b> — 실시간 API를 불러오지 못해 저장된 스냅샷으로 보여드립니다 (${escapeHtml(
+      live.reason ?? 'error',
+    )}).</p>`;
+  }
+  if (live.reason === 'no-key' || live.reason === 'invalid-key-format') {
+    return `<p class="data-source-note" data-live="no-key"><b>${escapeHtml(SOURCE_LABEL.snapshot)}</b> — 로컬 .env에 <code>GENRANK_API_KEY</code>를 넣고 <code>npm run dev</code>로 열면 지금 GenRank API 순위를 바로 불러옵니다.</p>`;
+  }
+  return `<p class="data-source-note" data-live="static"><b>${escapeHtml(SOURCE_LABEL.snapshot)}</b> — 정적 배포에는 API 프록시가 없어 저장된 스냅샷을 사용합니다. (<code>npm run fetch:genrank</code>로 API에서 갱신)</p>`;
+}
+
 function renderDataNote() {
-  const m = snapshot.meta ?? {};
-  const cats = (snapshot.categories ?? []).map((c) => c.name).join(' · ');
+  const snap = state.snapshot;
+  const m = snap.meta ?? {};
+  const src = state.source;
+  const cats = (snap.categories ?? []).map((c) => c.name).join(' · ');
+  const week = m.measuredWeek ?? '-';
   $('data-note-body').innerHTML = `
+    <p class="data-source-note" data-source="${escapeHtml(src.kind)}"><b>출처 배지: ${escapeHtml(src.label)}</b> — ${escapeHtml(src.detail)}</p>
     <ul>
-      <li><b>실제 공개 값</b>: GenRank.com에 공개된 <b>${escapeHtml(
-        m.measuredWeek ?? WEEK,
-      )}</b> 주간 순위(수집일 ${escapeHtml(m.collectedAt ?? '-')}). 카테고리: ${escapeHtml(cats)}. 장소 카드의 <b>GenRank 순위 배지</b>는 이 순위표의 실제 값입니다.</li>
+      <li><b>실제 공개 값</b>: GenRank.com ${escapeHtml(week)}주 주간 순위(수집 ${
+        src.kind === 'live' && src.collectedAtTime
+          ? escapeHtml(formatKstDateTime(src.collectedAtTime))
+          : escapeHtml(m.collectedAt ?? '-')
+      }). 카테고리: ${escapeHtml(cats)}. 장소 카드·지도 핀·공유 카드의 <b>GenRank 순위 배지</b>는 이 순위표의 실제 값입니다.</li>
+      <li><b>장소 연결</b>: 배지는 순위 번호가 아니라 GenRank 장소 ID(slug)로 찾습니다. 순위가 뒤바뀌거나 새 장소가 들어오거나 순위권 밖으로 빠져도 각 장소에 현재 순위만 붙고, 빠진 장소는 배지가 사라집니다.</li>
       <li><b>예시·추정 값</b>: 장소 좌표(근사치), 직선거리를 도로 거리로 환산한 값(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도.</li>
       <li><b>일반 AI 추천 코스</b>: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 3곳 조합을 프로필별 예시로 정리한 것입니다.</li>
       <li><b>동선 정리 코스</b>: 출발지 반경 ${escapeHtml(
@@ -278,17 +321,95 @@ function renderDataNote() {
       )}km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 ${escapeHtml(
         `${ROUTE_BUDGET.minKm}~${ROUTE_BUDGET.maxKm}km · ${ROUTE_BUDGET.minMinutes}~${ROUTE_BUDGET.maxMinutes}분`,
       )} 안에 드는 2~3곳 조합을 고릅니다. 3곳이 예산 안에 들면 3곳 알찬 코스, 아니면 가까운 2곳 반나절 코스가 됩니다.</li>
-      <li>측정 주 ${escapeHtml(m.measuredWeek ?? WEEK)} (주 시작 ${escapeHtml(
+      <li>측정 주 ${escapeHtml(week)} (주 시작 ${escapeHtml(
         m.weekStart ?? '-',
       )}) · 출처: GenRank.com · GenRank 개발·영상 공모전 2027 출품작</li>
-    </ul>`;
+    </ul>
+    ${liveStatusLine()}
+    <p class="data-refresh-row"><button type="button" class="btn-line" id="btn-refresh-rank">GenRank API로 지금 다시 불러오기</button></p>`;
+  $('btn-refresh-rank')?.addEventListener('click', () => refreshLiveRanks({ silent: false, fresh: true }));
+}
+
+function syncSourceChrome() {
+  const badge = $('api-badge');
+  if (!badge) return;
+  const src = state.source;
+  badge.textContent = src.label;
+  badge.dataset.source = src.kind;
+  badge.title = `${src.detail} — 눌러서 데이터 안내 보기`;
+  const week = state.snapshot.meta?.measuredWeek ?? '-';
+  $('foot-week').textContent = `측정 주: ${week}`;
+}
+
+/* ── 라이브 API(로컬 프록시) — 없으면 조용히 스냅샷 유지 ── */
+async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
+  if (state.refreshing) return state.live;
+  // Vite 개발/preview 서버의 프록시 플러그인이 심어 둔 힌트. 정적 배포에는 없으므로 404 요청도 생기지 않는다.
+  const hint = typeof window !== 'undefined' ? window.__GENRANK_LIVE_PROXY__ : null;
+  if (!hint) {
+    state.live = { snapshot, source: sourceInfo(snapshot), live: false, attempted: false, reason: 'no-proxy' };
+    renderDataNote();
+    if (!silent) toast('정적 페이지에서는 저장된 스냅샷을 사용합니다. 로컬 npm run dev(키 설정)에서는 API 순위를 바로 불러옵니다.');
+    return state.live;
+  }
+  if (!hint.available) {
+    state.live = { snapshot, source: sourceInfo(snapshot), live: false, attempted: false, reason: hint.reason || 'no-key' };
+    state.snapshot = snapshot;
+    state.source = sourceInfo(snapshot);
+    syncSourceChrome();
+    renderDataNote();
+    if (!silent) toast('로컬 .env에 GENRANK_API_KEY를 넣고 다시 열면 GenRank API 순위를 바로 불러옵니다.');
+    return state.live;
+  }
+  state.refreshing = true;
+  const badge = $('api-badge');
+  if (!silent && badge) {
+    badge.textContent = '불러오는 중';
+    badge.dataset.source = 'loading';
+  }
+  try {
+    const out = await loadGenrankSnapshot({
+      staticSnapshot: snapshot,
+      fetchImpl: typeof window.fetch === 'function' ? window.fetch.bind(window) : null,
+      baseUrl: document.baseURI,
+      fresh,
+    });
+    state.live = out;
+    if (out.live) {
+      state.snapshot = out.snapshot;
+      state.source = out.source;
+      syncSourceChrome();
+      renderDataNote();
+      generate();
+      if (!silent) toast(`GenRank API에서 ${out.snapshot.meta?.measuredWeek ?? ''}주 순위를 불러왔습니다.`);
+    } else {
+      state.snapshot = snapshot;
+      state.source = sourceInfo(snapshot);
+      syncSourceChrome();
+      if (!silent) {
+        if (out.attempted) {
+          renderDataNote();
+          toast('실시간 API를 불러오지 못해 저장된 스냅샷으로 보여드립니다.');
+        } else if (out.reason === 'no-key' || out.reason === 'invalid-key-format') {
+          renderDataNote();
+          toast('로컬 .env에 GENRANK_API_KEY를 넣고 npm run dev로 열면 API 순위를 바로 불러옵니다.');
+        } else {
+          renderDataNote();
+          toast('정적 페이지에서는 저장된 스냅샷을 사용합니다. npm run dev에서는 API 순위를 바로 불러옵니다.');
+        }
+      }
+    }
+    return out;
+  } finally {
+    state.refreshing = false;
+  }
 }
 
 /* ── 생성 ────────────────────────────────── */
 function generate({ scroll = false } = {}) {
   try {
     const res = buildResult({
-      snapshot,
+      snapshot: state.snapshot,
       catalog,
       departureId: state.selection.departureId,
       companionId: state.selection.companionId,
@@ -416,9 +537,15 @@ function init() {
   renderConditionBar();
   bindConditionBar();
   renderDataNote();
+  syncSourceChrome();
 
-  $('api-badge').textContent = snapshot.meta?.apiConnected === true ? 'API 연동' : '데모';
-  $('foot-week').textContent = `측정 주: ${WEEK}`;
+  // 출처 배지를 누르면 데이터 안내를 펼쳐 보여준다.
+  $('api-badge').addEventListener('click', () => {
+    const details = document.querySelector('details.data-note');
+    if (!details) return;
+    details.open = true;
+    details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 
   const mapNote = $('map-note');
   mapController = createMapController($('map'), {
@@ -438,6 +565,9 @@ function init() {
   // 테스트·검증용 훅 (화면에는 노출되지 않음)
   window.__galmanhande = {
     getState: () => state,
+    getSource: () => state.source,
+    getSnapshotMeta: () => state.snapshot.meta ?? {},
+    refreshLive: (opts) => refreshLiveRanks({ silent: false, fresh: true, ...(opts ?? {}) }),
     shareCardDataUrl: async () => shareCardDataUrl(state.result),
     select: (patch) => {
       setSelection(patch);
@@ -445,6 +575,10 @@ function init() {
     },
     modes: MODES,
   };
+
+  // 로컬 API 프록시가 있으면(키 설정 + npm run dev/preview) 지금 GenRank API 순위를 받아 다시 그린다.
+  // 없거나 실패하면 번들된 스냅샷을 그대로 쓴다.
+  refreshLiveRanks({ silent: true });
 }
 
 if (document.readyState === 'loading') {

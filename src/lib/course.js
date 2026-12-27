@@ -2,10 +2,14 @@
 // - 일반 AI 추천 코스: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합(예시, 프로필별).
 // - 동선 정리 코스: 출발지 반경 routeMaxKm 안의 실제 장소 중 프로필에 맞는 곳을
 //   오전 → 점심 → 오후 순서로, 총 도로 이동거리가 가장 짧은 조합으로 고른다.
-// GenRank 2026-52 주간 순위(스냅샷)는 실제 공개 값이고, 좌표·이동시간은 추정치다.
+// GenRank 순위(스냅샷/API 응답)는 장소 ID(placeId, GenRank slug)로 장소와 연결한다.
+// 좌표·이동시간은 추정치다.
 
 import { haversineKm, estimateLeg, round1 } from './geo.js';
 import { formatKm, formatMinutes, mapLinks } from './format.js';
+import { genrankBadges } from './genrank.js';
+
+export { genrankBadges };
 
 export const SLOTS = ['morning', 'lunch', 'afternoon'];
 export const SLOT_LABEL = { morning: '오전', lunch: '점심', afternoon: '오후' };
@@ -37,19 +41,6 @@ export function profileLabelFor(catalog, companionId, age) {
   if (bands.length === 0) return companion.name;
   const band = bands.find((b) => b.id === age) ?? bands[0];
   return `${companion.name} · ${band.name}`;
-}
-
-/** 장소에 붙은 GenRank 순위를 스냅샷에서 확인해 배지로 돌려준다. */
-export function genrankBadges(snapshot, place) {
-  const out = [];
-  for (const g of place?.genrank ?? []) {
-    const category = snapshot?.categories?.find((c) => c.key === g.categoryKey);
-    if (!category) continue;
-    const item = (category.rankings ?? []).find((r) => r.rank === g.rank);
-    if (!item) continue;
-    out.push({ categoryKey: g.categoryKey, categoryName: category.name, rank: g.rank, name: item.name });
-  }
-  return out;
 }
 
 /** 장소 프로필 키: `family:toddler` → `toddler`, `couple` → `couple`. */

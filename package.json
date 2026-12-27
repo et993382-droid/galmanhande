@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "test": "node scripts/selftest.mjs",
+    "test": "node scripts/selftest.mjs && node --test",
+    "test:unit": "node --test",
     "fetch:genrank": "node scripts/fetch-genrank.mjs"
   },
   "devDependencies": {
