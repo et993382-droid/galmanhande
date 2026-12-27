@@ -198,23 +198,27 @@ function courseHtml(course, res) {
 
 function compareHtml(res) {
   const c = res.compare;
+  const same = c.kmDiff === 0 && c.minutesDiff === 0;
+  const note = same
+    ? '지금 출발지가 바로 서울 인기 코스 권역이라 두 코스의 이동 거리·시간이 같습니다.'
+    : `같은 출발지 기준으로 내 동네 동선 코스가 이동 <b>${escapeHtml(formatMinutes(c.minutesDiff))}</b> ·
+        <b>${escapeHtml(formatKm(c.kmDiff))}</b> 짧습니다. 왕복 기준 약
+        ${escapeHtml(formatMinutes(c.roundTripMinutesDiff))} 차이 (추정).${
+          c.minutesDiff < 10 ? ' 출발지가 인기 코스 권역과 가까우면 차이가 작아집니다.' : ''
+        }`;
   return `
     <section class="compare" aria-label="이동 비교">
       <div class="compare-row">
         <span class="course-key course-key--route" aria-hidden="true"></span>
-        <span class="cmp-name">동선 정리</span>
+        <span class="cmp-name">내 동네 동선</span>
         <span class="cmp-val">${escapeHtml(res.route.totalKmLabel)} · ${escapeHtml(res.route.totalTimeLabel)}</span>
       </div>
       <div class="compare-row">
         <span class="course-key course-key--ai" aria-hidden="true"></span>
-        <span class="cmp-name">일반 AI 추천</span>
+        <span class="cmp-name">서울 인기 코스</span>
         <span class="cmp-val">${escapeHtml(res.ai.totalKmLabel)} · ${escapeHtml(res.ai.totalTimeLabel)}</span>
       </div>
-      <p class="compare-note">
-        동선 정리 코스가 이동 <b>${escapeHtml(formatMinutes(c.minutesDiff))}</b> ·
-        <b>${escapeHtml(formatKm(c.kmDiff))}</b> 짧습니다. 왕복 기준 약
-        ${escapeHtml(formatMinutes(c.roundTripMinutesDiff))} 차이 (추정).
-      </p>
+      <p class="compare-note">${note}</p>
     </section>`;
 }
 
@@ -240,14 +244,14 @@ function renderMapOverlay(res) {
   const rows = [];
   if (mode === 'route' || mode === 'both') {
     rows.push(
-      `<div class="ms-row"><i class="course-key course-key--route"></i><span>동선 정리</span><b>${escapeHtml(
+      `<div class="ms-row"><i class="course-key course-key--route"></i><span>내 동네 동선</span><b>${escapeHtml(
         res.route.totalKmLabel,
       )} · ${escapeHtml(res.route.totalTimeLabel)}</b></div>`,
     );
   }
   if ((mode === 'ai' || mode === 'both') && res.ai) {
     rows.push(
-      `<div class="ms-row"><i class="course-key course-key--ai"></i><span>일반 AI 추천</span><b>${escapeHtml(
+      `<div class="ms-row"><i class="course-key course-key--ai"></i><span>서울 인기 코스</span><b>${escapeHtml(
         res.ai.totalKmLabel,
       )} · ${escapeHtml(res.ai.totalTimeLabel)}</b></div>`,
     );
@@ -257,12 +261,12 @@ function renderMapOverlay(res) {
   const legend = [];
   if (mode === 'route' || mode === 'both') {
     legend.push(
-      '<span class="lg-item"><i class="lg-line lg-line--route"></i>동선 정리</span>',
+      '<span class="lg-item"><i class="lg-line lg-line--route"></i>내 동네 동선</span>',
     );
   }
   if ((mode === 'ai' || mode === 'both') && res.ai) {
     legend.push(
-      '<span class="lg-item"><i class="lg-line lg-line--ai"></i>일반 AI 추천</span>',
+      '<span class="lg-item"><i class="lg-line lg-line--ai"></i>서울 인기 코스</span>',
     );
   }
   legend.push('<span class="lg-item"><i class="lg-dot"></i>출발</span>');
@@ -315,8 +319,8 @@ function renderDataNote() {
       }). 카테고리: ${escapeHtml(cats)}. 장소 카드·지도 핀·공유 카드의 <b>GenRank 순위 배지</b>는 이 순위표의 실제 값입니다.</li>
       <li><b>장소 연결</b>: 배지는 순위 번호가 아니라 GenRank 장소 ID(slug)로 찾습니다. 순위가 뒤바뀌거나 새 장소가 들어오거나 순위권 밖으로 빠져도 각 장소에 현재 순위만 붙고, 빠진 장소는 배지가 사라집니다.</li>
       <li><b>예시·추정 값</b>: 장소 좌표(근사치), 직선거리를 도로 거리로 환산한 값(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도.</li>
-      <li><b>일반 AI 추천 코스</b>: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 3곳 조합을 프로필별 예시로 정리한 것입니다.</li>
-      <li><b>동선 정리 코스</b>: 출발지 반경 ${escapeHtml(
+      <li><b>서울 인기 명소 코스</b>: 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). 출발지를 고려하지 않아 모든 출발지에서 같은 코스를 보여 주며, 출발지와 멀면 이동이 길어집니다.</li>
+      <li><b>내 동네 권역 동선 코스</b>: 선택한 출발지 반경 ${escapeHtml(
         String(catalog.routeMaxKm ?? 3),
       )}km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 ${escapeHtml(
         `${ROUTE_BUDGET.minKm}~${ROUTE_BUDGET.maxKm}km · ${ROUTE_BUDGET.minMinutes}~${ROUTE_BUDGET.maxMinutes}분`,
@@ -490,16 +494,19 @@ async function copyText(text) {
 function shareText(res) {
   const lines = [`[갈만한데] ${res.departure.name} 출발 · ${res.profileLabel}`];
   lines.push(
-    `동선 정리 코스: ${res.route.stops.map((s) => s.name).join(' → ')} (${res.route.totalKmLabel} · ${res.route.totalTimeLabel})`,
+    `내 동네 동선 코스: ${res.route.stops.map((s) => s.name).join(' → ')} (${res.route.totalKmLabel} · ${res.route.totalTimeLabel})`,
   );
   if (res.ai) {
     lines.push(
-      `일반 AI 추천: ${res.ai.stops.map((s) => s.name).join(' → ')} (${res.ai.totalKmLabel} · ${res.ai.totalTimeLabel})`,
+      `서울 인기 코스: ${res.ai.stops.map((s) => s.name).join(' → ')} (${res.ai.totalKmLabel} · ${res.ai.totalTimeLabel})`,
     );
   }
   if (res.compare) {
+    const same = res.compare.kmDiff === 0 && res.compare.minutesDiff === 0;
     lines.push(
-      `이동 ${formatMinutes(res.compare.minutesDiff)} · ${formatKm(res.compare.kmDiff)} 차이 (편도 추정)`,
+      same
+        ? '이동 차이 없음 (지금 출발지가 서울 인기 코스 권역)'
+        : `이동 ${formatMinutes(res.compare.minutesDiff)} · ${formatKm(res.compare.kmDiff)} 차이 (편도 추정)`,
     );
   }
   lines.push(`측정 주: ${res.week} · 출처: GenRank.com`);

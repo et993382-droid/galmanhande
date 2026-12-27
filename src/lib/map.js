@@ -1,5 +1,5 @@
 // Leaflet + OpenStreetMap 지도 — 무료·API 키 없음.
-// 동선 정리 코스: 파랑 실선(#2563EB) / 일반 AI 추천 코스: 오렌지브라운 점선(#C2410C) / 출발지: 딥차콘.
+// 내 동네 권역 동선 코스: 파랑 실선(#2563EB) / 서울 인기 명소 코스: 오렌지브라운 점선(#C2410C) / 출발지: 딥차콘.
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -21,7 +21,7 @@ function markerIcon(html, className) {
 }
 
 function popupHtml(stop, kind, fromLabel) {
-  const kindLabel = kind === 'ai' ? '일반 AI 추천' : '동선 정리';
+  const kindLabel = kind === 'ai' ? '서울 인기 코스' : '내 동네 동선';
   const badges = (stop.genrank ?? [])
     .slice(0, 2)
     .map((g) => `${escapeHtml(g.categoryName)} ${g.rank}위`)
