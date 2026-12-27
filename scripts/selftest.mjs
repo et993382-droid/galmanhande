@@ -486,5 +486,87 @@ check('아이랑 외 동행이면 age 무시', coupleAge.age === null && coupleA
 const broken = buildResult({ snapshot: { categories: [] }, catalog, departureId: 'sangdo', companionId: 'family', mode: 'both' });
 check('빈 스냅샷 -> NO_DATA 오류', broken.error?.code === 'NO_DATA');
 
+/* ── 출발지 검색·커스텀 출발지(검색·GPS) ──────── */
+const departureIndex = JSON.parse(readFileSync(join(root, 'src/data/departure-index.json'), 'utf8'));
+check(
+  '내장 출발지 검색 인덱스 200곳 이상 · 이모지 없음',
+  departureIndex.entries.length >= 200 && !EMOJI_RE.test(JSON.stringify(departureIndex)),
+  `${departureIndex.entries.length}곳`,
+);
+const customNear = buildResult({
+  snapshot,
+  catalog,
+  departureId: 'custom',
+  custom: { lat: 37.50281, lng: 126.94801, label: '내 위치 (상도동 근처)' },
+  companionId: 'family',
+  mode: 'both',
+  age: 'young',
+});
+check(
+  '커스텀 출발지(상도동 권역 안) 결과 생성 · 권역 유지 · 표시명은 선택한 곳',
+  !customNear.error &&
+    customNear.departure.zone === 'sangdo' &&
+    customNear.departure.name === '내 위치 (상도동 근처)' &&
+    customNear.route.stops.every((s) => catalog.places[s.placeId].zones.includes('sangdo')),
+  customNear.error?.message ?? '',
+);
+check(
+  '커스텀 출발지 결과에 기준 안내(선택한 출발지 기준) 표시',
+  Boolean(customNear.departureNote?.text?.includes('선택한 출발지')),
+);
+const customFar = buildResult({
+  snapshot,
+  catalog,
+  departureId: 'custom',
+  custom: { lat: 37.5127, lng: 127.0973, label: '잠실역' },
+  companionId: 'family',
+  mode: 'both',
+  age: 'young',
+});
+check(
+  '권역 밖(잠실역) 커스텀 출발지도 오류 없이 가까운 권역 장소 기준으로 계산',
+  !customFar.error &&
+    customFar.departure.zoneBasis === 'nearest-zone' &&
+    /가까운 .* 권역/.test(customFar.route.subtitle) &&
+    customFar.departureNote.text.includes('선택한 출발지 기준'),
+  customFar.error?.message ?? customFar.route?.subtitle,
+);
+check(
+  '커스텀 출발지에서도 코스 제목·GenRank 배지 라벨 유지',
+  customFar.route.title === '내 동네 권역 동선 코스' &&
+    customFar.ai.title === '서울 인기 명소 코스' &&
+    customFar.ai.stops.some((s) => s.genrank.length > 0),
+);
+const customOut = buildResult({
+  snapshot,
+  catalog,
+  departureId: 'custom',
+  custom: { lat: 35.1587, lng: 129.1604, label: '부산 해운대' },
+  companionId: 'family',
+  mode: 'both',
+  age: 'young',
+});
+check(
+  '수도권 밖(부산) 커스텀 출발지는 지원 범위 안내 + 가까운 출발지 제안',
+  customOut.error?.code === 'OUT_OF_RANGE' &&
+    customOut.error.message.includes('현재 서울·수도권 장소 데이터만 지원합니다') &&
+    customOut.error.suggestions?.length === 2,
+);
+const customBadUrl = normalizeSelection(catalog, { from: 'custom', lat: '999', lng: 'x', label: 'X' });
+check(
+  '잘못된 커스텀 URL 좌표는 기본 출발지로 안전하게 되돌림',
+  customBadUrl.departureId === 'sangdo' && customBadUrl.custom === null,
+);
+const customXss = normalizeSelection(catalog, {
+  from: 'custom',
+  lat: 37.5127,
+  lng: 127.0973,
+  label: '<img src=x onerror=1>',
+});
+check(
+  '커스텀 URL 라벨 XSS 문자 제거·길이 제한',
+  !/[<>"']/.test(customXss.custom.label) && Array.from(customXss.custom.label).length <= 24,
+);
+
 console.log(`\n조합 ${combos}개 점검 완료 · 실패 ${failures}건`);
 process.exit(failures === 0 ? 0 : 1);

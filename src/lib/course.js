@@ -9,8 +9,20 @@
 import { haversineKm, estimateLeg, round1 } from './geo.js';
 import { formatKm, formatMinutes, mapLinks } from './format.js';
 import { genrankBadges } from './genrank.js';
+import {
+  CUSTOM_DEPARTURE_ID,
+  normalizeCustom,
+  resolveCustomDeparture,
+  zoneLabelFor,
+} from './departure.js';
 
-export { genrankBadges };
+export { genrankBadges, CUSTOM_DEPARTURE_ID };
+export const DEPARTURE_BASIS_LABEL = {
+  'custom-near-direct': '권역 안 · 선택한 출발지 기준',
+  'custom-near-anchor': '권역 기준 조합 · 선택한 출발지 기준 재계산',
+  'custom-zone-direct': '가까운 권역 장소 · 선택한 출발지 기준',
+  'custom-zone-anchor': '가까운 권역 장소 기준 · 선택한 출발지 기준 재계산',
+};
 
 export const SLOTS = ['morning', 'lunch', 'afternoon'];
 export const SLOT_LABEL = { morning: '오전', lunch: '점심', afternoon: '오후' };
@@ -211,13 +223,11 @@ function routeCombos(pools) {
 }
 
 /**
- * 내 동네 권역 동선 코스 — 출발지 반경 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어,
- * 총 이동이 예산(1.5~5.5km · 15~28분) 안에 드는 2~3곳 조합 중
- * `총 이동거리 − 0.55 × 적합도 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고른다.
+ * 출발지 권역(zone) + 반경 안의 장소로 오전·점심·오후 2~3곳 조합을 고른다(점수 계산만).
+ * 후보가 없거나 이동 예산(1.5~5.5km · 15~28분)을 만족하는 조합이 없으면 null.
  */
-export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
+function selectRouteCombo({ catalog, departure, profileKey }) {
   const departureCoord = { lat: departure.lat, lng: departure.lng };
-  const maxKm = catalog.routeMaxKm ?? 3;
   const budget = { ...ROUTE_BUDGET_DEFAULT, ...(catalog.routeBudget ?? {}) };
   const pools = Object.fromEntries(
     SLOTS.map((slot) => [slot, routeCandidates(catalog, departure, profileKey, slot)]),
@@ -253,35 +263,161 @@ export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
       best = { combo, legs, totalKm, totalMinutes, fitSum, score, tieKey };
     }
   }
-  if (!best) return null;
+  return best;
+}
 
+/** 고른 조합을 실제 출발지(departure) 기준으로 구간·합계를 다시 계산해 코스 객체로 만든다. */
+function materializeRoute({ best, departure, profileKey, snapshot, title, subtitle }) {
+  const departureCoord = { lat: departure.lat, lng: departure.lng };
+  let prevCoord = departureCoord;
   let prevLabel = departure.name;
   const stops = [];
-  best.combo.forEach(({ item, slot }, index) => {
+  best.combo.forEach(({ item, slot }) => {
+    const leg = estimateLeg(prevCoord, item.coord);
     stops.push(
       makeStop({
         placeId: item.id,
         place: item.place,
         slot: SLOT_LABEL[slot],
-        leg: best.legs[index],
+        leg,
         fromLabel: prevLabel,
         profileKey,
         snapshot,
       }),
     );
+    prevCoord = item.coord;
     prevLabel = item.place.name;
   });
+  return finishCourse({ kind: 'route', title, subtitle, stops, departureCoord });
+}
 
-  const stopCount = stops.length;
-  return finishCourse({
-    kind: 'route',
-    title: '내 동네 권역 동선 코스',
-    subtitle: `${departure.name} 출발 · 반경 ${maxKm}km 안 · ${stopCount}곳 ${
-      stopCount === 3 ? '알찬 코스' : '반나절 코스'
-    }`,
-    stops,
-    departureCoord,
-  });
+function stopKindLabel(stopCount) {
+  return `${stopCount}곳 ${stopCount === 3 ? '알찬 코스' : '반나절 코스'}`;
+}
+
+function kmPhrase(km) {
+  if (!Number.isFinite(km)) return '';
+  return km < 0.05 ? '바로 근처' : `직선 ${round1(km)}km`;
+}
+
+/** 커스텀 출발지 결과에 붙는 솔직한 기준 안내(프리셋 출발지면 null). */
+export function departureNoteFor(catalog, departure, route) {
+  if (!departure?.custom) return null;
+  const basis = route?.departureBasis;
+  if (!basis) return null;
+  const maxKm = catalog.routeMaxKm ?? 3;
+  const presetName = departure.nearPreset?.name ?? '';
+  const presetKm = departure.nearPreset?.km;
+  const nearestPlace = departure.nearestZonePlace ?? null;
+  const zoneName = basis.zoneName;
+  if (basis.kind === 'custom-direct') {
+    if (departure.zoneBasis === 'near-preset') {
+      return {
+        basis: 'custom-near-direct',
+        text: `선택한 출발지가 ${presetName} 권역 안(${presetName} 기준 ${kmPhrase(presetKm)})이라 ${zoneName} 권역 장소로 동선을 짰고, 이동 거리·시간은 선택한 출발지 기준으로 계산했습니다.`,
+      };
+    }
+    const near = nearestPlace ?? (departure.anchorPlace ? { name: departure.anchorPlace.name, km: departure.anchorPlace.km } : null);
+    return {
+      basis: 'custom-zone-direct',
+      text: `선택한 출발지는 6개 대표 출발지 권역 밖이지만 가장 가까운 ${zoneName} 권역 장소${near ? `(${near.name} ${kmPhrase(near.km)})` : ''}가 반경 ${maxKm}km 안에 있어, ${zoneName} 권역 장소로 동선을 짰습니다. 이동 거리·시간은 선택한 출발지 기준입니다.`,
+    };
+  }
+  if (departure.zoneBasis === 'near-preset') {
+    return {
+      basis: 'custom-near-anchor',
+      text: `선택한 출발지가 ${presetName} 권역 안(${presetName} 기준 ${kmPhrase(presetKm)})이지만 그 주변 반경 ${maxKm}km 안에서 조건에 맞는 조합을 찾지 못해, ${zoneName} 권역 기준 조합(${basis.anchorName} 기준)에 선택한 출발지에서 첫 장소까지의 실제 이동거리·시간을 더해 다시 계산했습니다.`,
+    };
+  }
+  return {
+    basis: 'custom-zone-anchor',
+    text: `선택한 출발지는 6개 대표 출발지 권역 밖이라, 장소 데이터가 가장 가까운 ${zoneName} 권역${nearestPlace ? `(${nearestPlace.name} ${kmPhrase(nearestPlace.km)})` : ''} 장소로 동선을 짰습니다(${basis.anchorName} 기준 조합). 이동 거리·시간은 선택한 출발지 기준으로 다시 계산했습니다.`,
+  };
+}
+
+/**
+ * 내 동네 권역 동선 코스 — 출발지 반경 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어,
+ * 총 이동이 예산(1.5~5.5km · 15~28분) 안에 드는 2~3곳 조합 중
+ * `총 이동거리 − 0.55 × 적합도 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고른다.
+ * 커스텀 출발지: ① 선택한 좌표 기준으로 먼저 찾고, ② 없으면 권역 기준 조합을 골라 실제 출발지 기준으로 다시 계산한다.
+ */
+export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
+  const maxKm = catalog.routeMaxKm ?? 3;
+  const title = '내 동네 권역 동선 코스';
+
+  if (!departure.custom) {
+    const best = selectRouteCombo({ catalog, departure, profileKey });
+    if (!best) return null;
+    return materializeRoute({
+      best,
+      departure,
+      profileKey,
+      snapshot,
+      title,
+      subtitle: `${departure.name} 출발 · 반경 ${maxKm}km 안 · ${stopKindLabel(best.combo.length)}`,
+    });
+  }
+
+  const zone = departure.zone;
+  const zoneName = zoneLabelFor(catalog, zone);
+  const isNear = departure.zoneBasis === 'near-preset';
+
+  // ① 선택한 출발지 주변 반경 안에서 바로 조합을 찾는다.
+  const direct = selectRouteCombo({ catalog, departure, profileKey });
+  if (direct) {
+    const scope = isNear
+      ? `${zoneName} 권역 반경 ${maxKm}km 안`
+      : `가까운 ${zoneName} 권역 장소 중 반경 ${maxKm}km 안`;
+    const route = materializeRoute({
+      best: direct,
+      departure,
+      profileKey,
+      snapshot,
+      title,
+      subtitle: `${departure.name} 출발 · ${scope} · ${stopKindLabel(direct.combo.length)}`,
+    });
+    route.departureBasis = { kind: 'custom-direct', zone, zoneName, anchorKind: null, anchorId: null, anchorName: null, anchorKm: null };
+    return route;
+  }
+
+  // ② 권역 기준(가까운 권역 장소 → 그 권역 프리셋) 조합을 골라 실제 출발지 기준으로 다시 계산한다.
+  const anchors = [];
+  if (departure.anchorPlace) {
+    anchors.push({
+      id: `anchor-place:${departure.anchorPlace.placeId}`,
+      name: departure.anchorPlace.name,
+      lat: departure.anchorPlace.lat,
+      lng: departure.anchorPlace.lng,
+      zone,
+      anchorKind: 'place',
+    });
+  }
+  const preset = catalog.departures.find((d) => d.id === departure.anchorPresetId) ?? null;
+  if (preset) anchors.push({ ...preset, anchorKind: 'preset' });
+
+  for (const anchor of anchors) {
+    const best = selectRouteCombo({ catalog, departure: anchor, profileKey });
+    if (!best) continue;
+    const route = materializeRoute({
+      best,
+      departure,
+      profileKey,
+      snapshot,
+      title,
+      subtitle: `${departure.name} 출발 · 가까운 ${zoneName} 권역 장소 기준 · ${stopKindLabel(best.combo.length)}`,
+    });
+    route.departureBasis = {
+      kind: 'custom-anchor',
+      zone,
+      zoneName,
+      anchorKind: anchor.anchorKind,
+      anchorId: anchor.id,
+      anchorName: anchor.name,
+      anchorKm: round1(haversineKm({ lat: departure.lat, lng: departure.lng }, { lat: anchor.lat, lng: anchor.lng })),
+    };
+    return route;
+  }
+  return null;
 }
 
 export function defaultSelection(catalog) {
@@ -300,9 +436,14 @@ export function defaultSelection(catalog) {
  */
 export function normalizeSelection(catalog, raw) {
   const base = defaultSelection(catalog);
-  const departureId = catalog.departures.some((d) => d.id === raw?.from)
-    ? raw.from
-    : base.departureId;
+  let departureId = base.departureId;
+  let custom = null;
+  if (raw?.from === CUSTOM_DEPARTURE_ID) {
+    custom = normalizeCustom({ lat: raw?.lat, lng: raw?.lng, label: raw?.label });
+    if (custom) departureId = CUSTOM_DEPARTURE_ID;
+  } else if (catalog.departures.some((d) => d.id === raw?.from)) {
+    departureId = raw.from;
+  }
   const companionId = catalog.companions.some((c) => c.id === raw?.with)
     ? raw.with
     : base.companionId;
@@ -314,11 +455,11 @@ export function normalizeSelection(catalog, raw) {
     const preferred = companion.defaultAge ?? bands[0].id;
     age = bands.some((b) => b.id === raw?.age) ? raw.age : preferred;
   }
-  return { departureId, companionId, mode, age };
+  return { departureId, companionId, mode, age, custom };
 }
 
-/** 전체 결과를 만든다. 후보가 없으면 { error: { code, message } }. */
-export function buildResult({ snapshot, catalog, departureId, companionId, mode, age }) {
+/** 전체 결과를 만든다. 후보가 없거나 지원 범위 밖이면 { error: { code, message, ... } }. */
+export function buildResult({ snapshot, catalog, departureId, companionId, mode, age, custom }) {
   if (!snapshot?.categories?.length || !catalog?.departures?.length) {
     return {
       error: {
@@ -332,24 +473,56 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode,
     with: companionId,
     mode,
     age,
+    lat: custom?.lat,
+    lng: custom?.lng,
+    label: custom?.label,
   });
-  const departure = catalog.departures.find((d) => d.id === selection.departureId);
   const companion = catalog.companions.find((c) => c.id === selection.companionId);
   const ageBand = selection.age
     ? (ageBandsFor(catalog, companion).find((b) => b.id === selection.age) ?? null)
     : null;
   const profileKey = profileKeyFor(catalog, selection.companionId, selection.age);
+  const profileLabel = profileLabelFor(catalog, selection.companionId, selection.age);
+  const week = snapshot.meta?.measuredWeek ?? null;
+  const meta = snapshot.meta ?? {};
+
+  let departure;
+  if (selection.departureId === CUSTOM_DEPARTURE_ID && selection.custom) {
+    const resolved = resolveCustomDeparture(catalog, selection.custom);
+    departure = resolved.departure;
+    if (resolved.outOfRange) {
+      return {
+        selection: { ...selection },
+        departure,
+        companion,
+        ageBand,
+        profileKey,
+        profileLabel,
+        mode: selection.mode,
+        week,
+        meta,
+        ai: null,
+        route: null,
+        compare: null,
+        departureNote: null,
+        error: {
+          code: 'OUT_OF_RANGE',
+          message: `현재 서울·수도권 장소 데이터만 지원합니다. 서울·판교·수원 권역 장소만 담고 있어 선택한 위치(${departure.name}) 근처에는 코스 장소가 없습니다. 가까운 출발지를 골라 주세요.`,
+          suggestions: resolved.suggestions,
+          nearestPlace: resolved.nearestPlace,
+        },
+      };
+    }
+  } else {
+    departure = catalog.departures.find((d) => d.id === selection.departureId);
+  }
 
   const route = buildRouteCourse({ snapshot, catalog, departure, profileKey });
   if (!route) {
     return {
       error: {
         code: 'NO_CANDIDATE',
-        message: `${departure.name} 출발 · ${profileLabelFor(
-          catalog,
-          selection.companionId,
-          selection.age,
-        )} 조건에 맞는 권역 안 장소를 찾지 못했습니다. 다른 동네나 동행을 골라 주세요.`,
+        message: `${departure.name} 출발 · ${profileLabel} 조건에 맞는 권역 안 장소를 찾지 못했습니다. 다른 동네나 동행을 골라 주세요.`,
       },
     };
   }
@@ -371,13 +544,14 @@ export function buildResult({ snapshot, catalog, departureId, companionId, mode,
     companion,
     ageBand,
     profileKey,
-    profileLabel: profileLabelFor(catalog, selection.companionId, selection.age),
+    profileLabel,
     mode: selection.mode,
-    week: snapshot.meta?.measuredWeek ?? null,
-    meta: snapshot.meta ?? {},
+    week,
+    meta,
     ai,
     route,
     compare,
+    departureNote: departureNoteFor(catalog, departure, route),
     error: null,
   };
 }
