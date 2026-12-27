@@ -8,7 +8,7 @@
     "collectionMethod": "contest-page+category-page",
     "apiConnected": false,
     "dataNote": "GenRank.com에 공개된 2026-52주(에디션 2026-12-20) 카테고리별 주간 순위를 옮긴 스냅샷입니다. 순위·이름·점수는 공개 페이지에 표시된 값이고, 각 항목의 slug는 GenRank.com 장소 페이지(/ko-kr/e/<slug>)의 안정적인 장소 ID(API v2 rankings 응답의 slug와 같은 값)입니다. API 키로 갱신하면 collectionMethod가 api로 바뀝니다.",
-    "estimateNote": "장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 일반 AI 추천 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다.",
+    "estimateNote": "장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 서울 인기 명소 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다.",
     "placeIdField": "slug",
     "editionUrlPattern": "https://www.genrank.com/ko-kr/w/{weekStart}/c/{categoryKey}",
     "entityUrlPattern": "https://www.genrank.com/ko-kr/e/{slug}"

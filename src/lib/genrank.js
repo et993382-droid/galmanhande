@@ -193,7 +193,7 @@ export function measureWeekLabel(weekStartStr) {
 }
 
 export const ESTIMATE_NOTE =
-  '장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 일반 AI 추천 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다.';
+  '장소 좌표(근사치), 도로 거리 환산, 이동시간(대중교통·차량), 서울 인기 명소 코스 예시, 주의 메모는 앱의 예시·추정 데이터입니다.';
 
 /**
  * GenRank API v2 `/categories/{key}/rankings` 응답 배열 → 앱 스냅샷.

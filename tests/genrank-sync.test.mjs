@@ -198,7 +198,7 @@ test('① 순위 스왑: 명동(1위)과 광장시장(4위)이 바뀌어도 배�
   // 다른 카테고리 장소도 그대로
   assert.equal(genrankBadges(snap, place('nseoultower'))[0].rank, 1);
 
-  // 코스 타임라인(상도동 일반 AI 추천 = 롯데월드 어드벤처 → 광장시장 → N서울타워)에도 새 순위가 붙는다
+  // 코스 타임라인(상도동 서울 인기 코스 = 경복궁 → 광장시장 → N서울타워)에도 새 순위가 붙는다
   const res = buildResult({ snapshot: snap, catalog: CATALOG, departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' });
   assert.equal(res.error, null);
   const gwangjang = res.ai.stops.find((s) => s.placeId === 'gwangjang-market');
@@ -290,7 +290,7 @@ test('③ 순위권 이탈: 광장시장이 shopping top 50에서 빠지면 배�
   assert.equal(genrankBadges(snap, place('shinsegae-gangnam'))[0].rank, 2);
   assert.equal(genrankBadges(snap, place('myeongdong'))[0].rank, 1);
 
-  // 상도동 AI 코스(광장시장 포함)에서 광장시장만 배지가 없고 나머지는 정확
+  // 상도동 서울 인기 코스(광장시장 포함)에서 광장시장만 배지가 없고 나머지는 정확
   const res = buildResult({ snapshot: snap, catalog: CATALOG, departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' });
   const gwangjang = res.ai.stops.find((s) => s.placeId === 'gwangjang-market');
   assert.equal(gwangjang.name, '광장시장');

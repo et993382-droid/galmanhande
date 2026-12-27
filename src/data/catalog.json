@@ -1,5 +1,5 @@
 {
-  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 일반 AI 추천 코스는 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합을 예시로 정리한 것입니다. genrank는 GenRank 2026-52 주간 순위 스냅샷(genrank-snapshot.json)을 장소 ID(placeId = GenRank 장소 slug)로 연결한 참조로, 표시되는 순위는 스냅샷/API 응답의 현재 rank입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
+  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 서울 인기 명소 코스(aiCourses)는 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). genrank는 GenRank 2026-52 주간 순위 스냅샷(genrank-snapshot.json)을 장소 ID(placeId = GenRank 장소 slug)로 연결한 참조로, 표시되는 순위는 스냅샷/API 응답의 현재 rank입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
   "routeMaxKm": 3,
   "routeBudget": {
     "minKm": 1.5,
@@ -107,102 +107,107 @@
   ],
   "aiCourses": {
     "family:toddler": {
-      "title": "잠실 → 용산 → 여의도",
+      "title": "덕수궁 돌담길 → 명동 → 남산골 한옥마을",
+      "area": "도심권",
       "stops": [
         {
-          "placeId": "lotte-world-adventure",
+          "placeId": "deoksugung-wall",
           "slot": "오전",
-          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+          "transitHint": "출발지에서 1·2호선 시청역 하차, 2번 출구 도보 3분"
         },
         {
-          "placeId": "childrens-museum",
-          "slot": "점심 이후",
-          "transitHint": "2호선 잠실 → 사당 → 4호선 이촌, 환승 1회"
+          "placeId": "myeongdong",
+          "slot": "점심",
+          "transitHint": "시청역 → 을지로입구역 2호선 1정거장, 또는 도보 약 12분"
         },
         {
-          "placeId": "yeouido-hangang",
+          "placeId": "namsangol",
           "slot": "오후",
-          "transitHint": "4호선 이촌 → 신용산 → 5호선 여의나루, 환승 1회"
+          "transitHint": "을지로입구역 → 을지로3가역 → 3호선 충무로역, 도보 5분"
         }
       ]
     },
     "family:young": {
-      "title": "잠실 → 종로 → 남산",
+      "title": "경복궁 → 광장시장 → N서울타워",
+      "area": "도심·남산권",
       "stops": [
         {
-          "placeId": "lotte-world-adventure",
+          "placeId": "gyeongbokgung",
           "slot": "오전",
-          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+          "transitHint": "출발지에서 3호선 경복궁역 하차, 4·5번 출구 도보 5분"
         },
         {
           "placeId": "gwangjang-market",
           "slot": "점심",
-          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+          "transitHint": "3호선 경복궁역 → 종로3가역 → 5호선 종로5가역, 도보 4분"
         },
         {
           "placeId": "nseoultower",
           "slot": "오후",
-          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+          "transitHint": "종로5가역 → 남산케이블카 승강장 방면 버스, 도보 5분"
         }
       ]
     },
     "family:older": {
-      "title": "잠실 → 종로 → 남산",
+      "title": "국립중앙박물관 → 여의도 더현대 서울 → 여의도 한강공원",
+      "area": "용산·여의도권",
       "stops": [
         {
-          "placeId": "lotte-world-adventure",
+          "placeId": "national-museum",
           "slot": "오전",
-          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+          "transitHint": "출발지에서 4호선·경의중앙선 이촌역 하차, 2번 출구 도보 5분"
         },
         {
-          "placeId": "gwangjang-market",
+          "placeId": "the-hyundai-seoul",
           "slot": "점심",
-          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+          "transitHint": "4호선 이촌역 → 동작역 → 9호선 여의도역, 환승 1회 · 도보 6분"
         },
         {
-          "placeId": "nseoultower",
+          "placeId": "yeouido-hangang",
           "slot": "오후",
-          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+          "transitHint": "더현대 서울에서 여의대로 건너 도보 8분"
         }
       ]
     },
     "couple": {
-      "title": "잠실 → 종로 → 남산",
+      "title": "청계천 → 광장시장 → N서울타워",
+      "area": "도심·남산권",
       "stops": [
         {
-          "placeId": "lotte-world-mall",
+          "placeId": "cheonggyecheon",
           "slot": "오전",
-          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+          "transitHint": "출발지에서 1호선 시청역 하차, 5번 출구 도보 5분"
         },
         {
           "placeId": "gwangjang-market",
           "slot": "점심",
-          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+          "transitHint": "청계천 물길 따라 도보 20분, 또는 1호선 시청역 → 종로5가역 3정거장"
         },
         {
           "placeId": "nseoultower",
           "slot": "오후",
-          "transitHint": "종로5가 → 버스 420 남산케이블카, 도보 8분"
+          "transitHint": "종로5가역 → 남산케이블카 승강장 방면 버스, 도보 5분"
         }
       ]
     },
     "friends": {
-      "title": "잠실 → 종로 → 홍대",
+      "title": "경의선 숲길 → 연남동 → 홍대",
+      "area": "홍대권",
       "stops": [
         {
-          "placeId": "lotte-world-mall",
+          "placeId": "gyeongui-seonkgil",
           "slot": "오전",
-          "transitHint": "7호선 상도 → 건대입구 → 2호선 잠실, 환승 1회"
+          "transitHint": "출발지에서 2호선·경의중앙선·공항철도 홍대입구역 하차, 3번 출구 도보 3분"
         },
         {
-          "placeId": "gwangjang-market",
+          "placeId": "yeonnam-dong",
           "slot": "점심",
-          "transitHint": "2호선 잠실 → 을지로4가 → 5호선 종로5가, 환승 1회"
+          "transitHint": "경의선 숲길을 따라 북쪽 연남동까지 도보 10분"
         },
         {
           "placeId": "hongdae",
           "slot": "오후",
-          "transitHint": "2호선 을지로입구 → 홍대입구, 환승 없음"
+          "transitHint": "연남동 골목에서 홍대입구역 방향 도보 10분"
         }
       ]
     }
@@ -663,6 +668,52 @@
       "zones": [
         "seoul"
       ]
+    },
+    "gyeongbokgung": {
+      "name": "경복궁",
+      "category": "궁궐·유적",
+      "area": "서울 종로 · 경복궁역",
+      "region": "서울",
+      "lat": 37.5796,
+      "lng": 126.977,
+      "searchName": "경복궁",
+      "slots": [
+        "morning"
+      ],
+      "profiles": {
+        "toddler": {
+          "fit": 2,
+          "note": "넓은 마당·유모차 OK, 수문장 교대식"
+        },
+        "young": {
+          "fit": 3,
+          "note": "수문장 교대식·궁궐 마당 체험"
+        },
+        "older": {
+          "fit": 3,
+          "note": "궁궐 역사·한복 체험"
+        },
+        "couple": {
+          "fit": 3,
+          "note": "궁궐 산책·한복 데이트"
+        },
+        "friends": {
+          "fit": 2,
+          "note": "궁궐 산책·수문장 교대식"
+        }
+      },
+      "caution": "화요일 휴무 · 주말 오전 입장 대기 · 한복 착용 시 무료 입장",
+      "genrank": [
+        {
+          "categoryKey": "places-travel-attractions",
+          "placeId": "경복궁"
+        },
+        {
+          "categoryKey": "places-cultural",
+          "placeId": "경복궁"
+        }
+      ],
+      "zones": []
     },
     "myeongdong": {
       "name": "명동",

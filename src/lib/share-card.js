@@ -1,5 +1,5 @@
 // 1장 요약 카드 (Canvas → PNG 1080×1350) — 지도 앱 스타일.
-// 흰 바탕 · 1px 헤어라인 · 동선 정리 블루(#2563EB) · 일반 AI 추천 오렌지브라운(#C2410C).
+// 흰 바탕 · 1px 헤어라인 · 내 동네 동선 블루(#2563EB) · 서울 인기 코스 오렌지브라운(#C2410C).
 
 import { formatKm, formatMinutes, formatLegSummary } from './format.js';
 
@@ -173,7 +173,8 @@ export async function buildShareCardCanvas(res) {
     if (document.fonts?.load) {
       await Promise.all([
         document.fonts.load(`800 50px ${FONT}`, '갈만한데'),
-        document.fonts.load(`800 32px ${FONT}`, '동선 정리 코스'),
+        document.fonts.load(`800 32px ${FONT}`, '내 동네 권역 동선 코스'),
+        document.fonts.load(`800 32px ${FONT}`, '서울 인기 명소 코스'),
         document.fonts.load(`600 21px ${FONT}`, '측정 주 출처'),
       ]);
     }
@@ -243,7 +244,7 @@ export async function buildShareCardCanvas(res) {
     ctx.font = `700 25px ${FONT}`;
     drawKeyLine(ctx, PAD + 26, y + 46, 'route');
     ctx.fillStyle = INK_2;
-    ctx.fillText('동선 정리', PAD + 86, y + 54);
+    ctx.fillText('내 동네 동선', PAD + 86, y + 54);
     ctx.font = `800 36px ${FONT}`;
     ctx.fillStyle = INK;
     rightText(ctx, `${res.route.totalKmLabel} · ${res.route.totalTimeLabel}`, W - PAD - 26, y + 56);
@@ -251,15 +252,18 @@ export async function buildShareCardCanvas(res) {
     drawKeyLine(ctx, PAD + 26, y + 102, 'ai');
     ctx.font = `700 25px ${FONT}`;
     ctx.fillStyle = INK_2;
-    ctx.fillText('일반 AI 추천', PAD + 86, y + 110);
+    ctx.fillText('서울 인기 코스', PAD + 86, y + 110);
     ctx.font = `800 36px ${FONT}`;
     ctx.fillStyle = INK;
     rightText(ctx, `${res.ai.totalKmLabel} · ${res.ai.totalTimeLabel}`, W - PAD - 26, y + 112);
 
     ctx.font = `600 22px ${FONT}`;
     ctx.fillStyle = MUTED;
+    const same = res.compare.kmDiff === 0 && res.compare.minutesDiff === 0;
     ctx.fillText(
-      `이동 ${formatMinutes(res.compare.minutesDiff)} · ${formatKm(res.compare.kmDiff)} 차이 (편도 추정)`,
+      same
+        ? '이동 차이 없음 (지금 출발지가 서울 인기 코스 권역)'
+        : `이동 ${formatMinutes(res.compare.minutesDiff)} · ${formatKm(res.compare.kmDiff)} 차이 (편도 추정)`,
       PAD + 26,
       y + 154,
     );

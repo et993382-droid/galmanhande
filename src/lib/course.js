@@ -1,6 +1,7 @@
 // 코스 생성 로직
-// - 일반 AI 추천 코스: 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합(예시, 프로필별).
-// - 동선 정리 코스: 출발지 반경 routeMaxKm 안의 실제 장소 중 프로필에 맞는 곳을
+// - 서울 인기 명소 코스: 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를
+//   한 권역 안에서 실제로 하루에 갈 만한 오전 → 점심 → 오후 순서로 엮은 예시(프로필별, 출발지 미고려).
+// - 내 동네 권역 동선 코스: 출발지 반경 routeMaxKm 안의 실제 장소 중 프로필에 맞는 곳을
 //   오전 → 점심 → 오후 순서로, 총 도로 이동거리가 가장 짧은 조합으로 고른다.
 // GenRank 순위(스냅샷/API 응답)는 장소 ID(placeId, GenRank slug)로 장소와 연결한다.
 // 좌표·이동시간은 추정치다.
@@ -107,7 +108,7 @@ function finishCourse({ kind, title, subtitle, stops, departureCoord }) {
   };
 }
 
-/** 일반 AI 추천 코스 — 출발지와 무관하게, 프로필별 서울 인기 장소 3곳을 이어 붙인다. */
+/** 서울 인기 명소 코스 — 출발지와 무관하게, 프로필별 서울 인기 명소를 한 권역 안의 현실적인 동선으로 잇는다. */
 export function buildAiCourse({ snapshot, catalog, departure, profileKey }) {
   const cfg = catalog.aiCourses?.[profileKey];
   if (!cfg) return null;
@@ -136,10 +137,13 @@ export function buildAiCourse({ snapshot, catalog, departure, profileKey }) {
     prevLabel = place.name;
   }
   if (stops.length < 3) return null;
+  const subtitle = cfg.area
+    ? `출발지 미고려 · ${cfg.area} · ${cfg.title}`
+    : `출발지 미고려 · ${cfg.title}`;
   return finishCourse({
     kind: 'ai',
-    title: '일반 AI 추천 코스',
-    subtitle: cfg.title,
+    title: '서울 인기 명소 코스',
+    subtitle,
     stops,
     departureCoord,
   });
@@ -164,7 +168,7 @@ function routeCandidates(catalog, departure, profileKey, slot) {
   return out;
 }
 
-/** 동선 정리 코스의 이동 예산 기본값 — 반경(직선) 안에서 총 도로 이동거리·시간이 이 범위에 드는 조합만 고른다. */
+/** 내 동네 권역 동선 코스의 이동 예산 기본값 — 반경(직선) 안에서 총 도로 이동거리·시간이 이 범위에 드는 조합만 고른다. */
 export const ROUTE_BUDGET_DEFAULT = { minKm: 1.5, maxKm: 5.5, minMinutes: 15, maxMinutes: 28 };
 /** 적합도(fit) 1점을 이동거리 몇 km를 아끼는 것과 같이 볼지. */
 export const ROUTE_FIT_WEIGHT = 0.55;
@@ -207,7 +211,7 @@ function routeCombos(pools) {
 }
 
 /**
- * 동선 정리 코스 — 출발지 반경 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어,
+ * 내 동네 권역 동선 코스 — 출발지 반경 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어,
  * 총 이동이 예산(1.5~5.5km · 15~28분) 안에 드는 2~3곳 조합 중
  * `총 이동거리 − 0.55 × 적합도 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고른다.
  */
@@ -271,7 +275,7 @@ export function buildRouteCourse({ snapshot, catalog, departure, profileKey }) {
   const stopCount = stops.length;
   return finishCourse({
     kind: 'route',
-    title: '동선 정리 코스',
+    title: '내 동네 권역 동선 코스',
     subtitle: `${departure.name} 출발 · 반경 ${maxKm}km 안 · ${stopCount}곳 ${
       stopCount === 3 ? '알찬 코스' : '반나절 코스'
     }`,
@@ -292,7 +296,7 @@ export function defaultSelection(catalog) {
 /**
  * 선택값이 카탈로그에 없으면 기본값으로 되돌린다.
  * age는 아이 연령대가 있는 동행(아이랑)일 때만 유지하고, 없거나 잘못되면 기본 연령대로 채운다.
- * mode: both(둘 다 보기) | route(동선 정리) | ai(일반 AI 추천)
+ * mode: both(둘 다 보기) | route(내 동네 동선) | ai(서울 인기 코스)
  */
 export function normalizeSelection(catalog, raw) {
   const base = defaultSelection(catalog);
