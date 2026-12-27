@@ -1,0 +1,40 @@
+name: GenRank API 주간 순위 갱신
+
+# 매주 월요일 09:00 KST (00:00 UTC) — GenRank.com 한국어 지수는 일요일 00:00 KST부터 새 에디션을 측정합니다.
+# GitHub 저장소 Settings → Secrets and variables → Actions 에 GENRANK_API_KEY (grk_...) 를 넣고,
+# 이 파일을 .github/workflows/genrank-sync.yml 로 복사하면 매주 API에서 순위를 받아 스냅샷과 docs/를 갱신합니다.
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: GenRank API로 스냅샷 갱신
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: npm run fetch:genrank
+      - run: npm test
+      - run: npm run build
+      - name: 변경분 커밋·푸시
+        run: |
+          if git diff --quiet -- src/data/genrank-snapshot.json docs; then
+            echo "순위 변동 없음 — 커밋하지 않습니다."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/genrank-snapshot.json docs
+          git commit -m "chore: GenRank API 주간 순위 스냅샷 갱신"
+          git push

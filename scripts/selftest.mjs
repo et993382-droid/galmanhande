@@ -102,6 +102,18 @@ check(
   placeEntries.every(([, p]) => genrankBadges(snapshot, p).length === (p.genrank ?? []).length),
 );
 check(
+  '카탈로그 GenRank 참조는 순위 번호가 아니라 장소 ID(placeId)로만 연결',
+  placeEntries.every(([, p]) =>
+    (p.genrank ?? []).every(
+      (g) => typeof g.placeId === 'string' && g.placeId.length > 0 && !('rank' in g),
+    ),
+  ),
+);
+check(
+  '스냅샷 모든 순위 행에 장소 slug(placeId) 있음',
+  snapshot.categories.every((c) => c.rankings.every((r) => typeof r.slug === 'string' && r.slug.length > 0)),
+);
+check(
   'GenRank 배지 붙은 장소 20곳 이상',
   placeEntries.filter(([, p]) => genrankBadges(snapshot, p).length > 0).length >= 20,
   `${placeEntries.filter(([, p]) => genrankBadges(snapshot, p).length > 0).length}곳`,

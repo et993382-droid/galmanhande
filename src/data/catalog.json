@@ -1,5 +1,5 @@
 {
-  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 일반 AI 추천 코스는 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합을 예시로 정리한 것입니다. genrank는 GenRank 2026-52 주간 순위(genrank-snapshot.json)의 실제 순위입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
+  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 일반 AI 추천 코스는 출발지를 묻지 않았을 때 흔히 나오는 서울 인기 장소 조합을 예시로 정리한 것입니다. genrank는 GenRank 2026-52 주간 순위 스냅샷(genrank-snapshot.json)을 장소 ID(placeId = GenRank 장소 slug)로 연결한 참조로, 표시되는 순위는 스냅샷/API 응답의 현재 rank입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
   "routeMaxKm": 3,
   "routeBudget": {
     "minKm": 1.5,
@@ -305,7 +305,7 @@
       "genrank": [
         {
           "categoryKey": "events-cultural",
-          "rank": 39
+          "placeId": "사육신역사공원"
         }
       ],
       "zones": [
@@ -349,11 +349,11 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 7
+          "placeId": "여의도-더현대-서울"
         },
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 25
+          "placeId": "여의도-더현대-서울"
         }
       ],
       "zones": [
@@ -390,7 +390,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 38
+          "placeId": "타임스퀘어-영등포"
         }
       ],
       "zones": [
@@ -422,7 +422,7 @@
       "genrank": [
         {
           "categoryKey": "places-entertainment",
-          "rank": 26
+          "placeId": "주렁주렁-동물원-영등포점"
         }
       ],
       "zones": [
@@ -492,7 +492,7 @@
       "genrank": [
         {
           "categoryKey": "events-cultural",
-          "rank": 18
+          "placeId": "여의도-한강공원"
         }
       ],
       "zones": [
@@ -537,7 +537,7 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 46
+          "placeId": "덕수궁-돌담길"
         }
       ],
       "zones": [
@@ -619,7 +619,7 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 24
+          "placeId": "청계천"
         }
       ],
       "zones": [
@@ -701,7 +701,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 1
+          "placeId": "명동"
         }
       ],
       "zones": [
@@ -741,7 +741,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 12
+          "placeId": "남대문시장"
         }
       ],
       "zones": [
@@ -781,7 +781,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 4
+          "placeId": "광장시장"
         }
       ],
       "zones": [
@@ -817,7 +817,7 @@
       "genrank": [
         {
           "categoryKey": "places-cultural",
-          "rank": 12
+          "placeId": "국립중앙박물관-어린이박물관"
         }
       ],
       "zones": [
@@ -861,11 +861,11 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 2
+          "placeId": "국립중앙박물관"
         },
         {
           "categoryKey": "places-cultural",
-          "rank": 1
+          "placeId": "국립중앙박물관"
         }
       ],
       "zones": [
@@ -909,7 +909,7 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 1
+          "placeId": "n서울타워"
         }
       ],
       "zones": [
@@ -953,7 +953,7 @@
       "genrank": [
         {
           "categoryKey": "events-cultural",
-          "rank": 20
+          "placeId": "이촌한강공원"
         }
       ],
       "zones": [
@@ -998,7 +998,7 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 38
+          "placeId": "반포한강공원"
         }
       ],
       "zones": [
@@ -1042,7 +1042,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 2
+          "placeId": "신세계백화점-강남점"
         }
       ],
       "zones": [
@@ -1112,7 +1112,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 22
+          "placeId": "신사동-가로수길"
         }
       ],
       "zones": [
@@ -1148,7 +1148,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 48
+          "placeId": "압구정-로데오-거리"
         }
       ],
       "zones": [
@@ -1226,7 +1226,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 27
+          "placeId": "홍대"
         }
       ],
       "zones": [
@@ -1266,7 +1266,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 43
+          "placeId": "망원시장"
         }
       ],
       "zones": [
@@ -1518,7 +1518,7 @@
       "genrank": [
         {
           "categoryKey": "places-cultural",
-          "rank": 45
+          "placeId": "수원화성"
         }
       ],
       "zones": [
@@ -1634,7 +1634,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 41
+          "placeId": "스타필드-수원"
         }
       ],
       "zones": [
@@ -1706,11 +1706,11 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 31
+          "placeId": "롯데월드-어드벤처"
         },
         {
           "categoryKey": "places-entertainment",
-          "rank": 6
+          "placeId": "롯데월드-어드벤처"
         }
       ],
       "zones": []
@@ -1738,7 +1738,7 @@
       "genrank": [
         {
           "categoryKey": "places-shopping",
-          "rank": 9
+          "placeId": "롯데월드몰"
         }
       ],
       "zones": []
@@ -1766,7 +1766,7 @@
       "genrank": [
         {
           "categoryKey": "places-travel-attractions",
-          "rank": 3
+          "placeId": "서울숲"
         }
       ],
       "zones": []
