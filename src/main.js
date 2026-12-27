@@ -2,13 +2,30 @@
 
 import snapshot from './data/genrank-snapshot.json';
 import catalog from './data/catalog.json';
+import departureIndex from './data/departure-index.json';
 import {
   buildResult,
   normalizeSelection,
   ageBandsFor,
   MODES,
   ROUTE_BUDGET_DEFAULT,
+  DEPARTURE_BASIS_LABEL,
+  CUSTOM_DEPARTURE_ID,
 } from './lib/course.js';
+import {
+  NEAR_PRESET_KM,
+  CUSTOM_ZONE_MAX_KM,
+  labelForCoords,
+  resolveCustomDeparture,
+  zoneLabelFor,
+} from './lib/departure.js';
+import {
+  buildDepartureSearchEntries,
+  searchDepartureEntries,
+  normalizeQuery,
+} from './lib/departure-search.js';
+import { createNominatimSearch } from './lib/nominatim.js';
+import { getDevicePosition } from './lib/geolocation.js';
 import {
   formatKm,
   formatMinutes,
@@ -31,31 +48,50 @@ const RANK_SHORT = {
 
 const ROUTE_BUDGET = { ...ROUTE_BUDGET_DEFAULT, ...(catalog.routeBudget ?? {}) };
 
+// 내장 출발지 검색 항목(대표 출발지 6곳 + 카탈로그 장소 + 주요 서울·수도권 역·동네)과 Nominatim 폴백
+const departureSearchEntries = buildDepartureSearchEntries(catalog, departureIndex.entries ?? []);
+const nominatimSearch = createNominatimSearch();
+
 const state = {
-  selection: { departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' },
+  selection: { departureId: 'sangdo', custom: null, companionId: 'family', mode: 'both', age: 'young' },
   result: null,
   // 지금 화면에 쓰는 순위 스냅샷: 번들된 정적 스냅샷 → (라이브 프록시가 있으면) API 응답 스냅샷
   snapshot,
   source: sourceInfo(snapshot),
   live: null,
   refreshing: false,
+  // 출발지 선택 시트 상태
+  depPanel: {
+    open: false,
+    query: '',
+    builtin: [],
+    nominatim: { status: 'idle', results: [], reason: null },
+    shown: [],
+    statusMessage: '',
+  },
 };
 
 let mapController = null;
 let toastTimer = null;
+let depSearchSeq = 0;
+let depSearchTimer = null;
+let gpsPending = false;
 
 const $ = (id) => document.getElementById(id);
 
 /* ── 조건 바 ─────────────────────────────── */
+function departureValueText(selection) {
+  if (selection.departureId === CUSTOM_DEPARTURE_ID && selection.custom) return selection.custom.label;
+  const d = catalog.departures.find((x) => x.id === selection.departureId);
+  return d?.name ?? '출발지';
+}
+
 function renderConditionBar() {
-  const depEl = $('sel-departure');
-  depEl.innerHTML = catalog.departures
-    .map(
-      (d) =>
-        `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`,
-    )
-    .join('');
-  depEl.value = state.selection.departureId;
+  const depValue = $('departure-value');
+  depValue.textContent = departureValueText(state.selection);
+  $('btn-departure').dataset.custom = String(
+    state.selection.departureId === CUSTOM_DEPARTURE_ID && Boolean(state.selection.custom),
+  );
 
   const compEl = $('sel-companion');
   compEl.innerHTML = catalog.companions
@@ -83,7 +119,7 @@ function renderConditionBar() {
 }
 
 function bindConditionBar() {
-  $('sel-departure').addEventListener('change', (e) => setSelection({ from: e.target.value }));
+  $('btn-departure').addEventListener('click', () => openDepartureSheet());
   $('sel-companion').addEventListener('change', (e) => setSelection({ with: e.target.value }));
   $('sel-age').addEventListener('change', (e) => setSelection({ age: e.target.value }));
   $('tabs')
@@ -91,17 +127,275 @@ function bindConditionBar() {
     .forEach((btn) =>
       btn.addEventListener('click', () => setSelection({ mode: btn.dataset.mode })),
     );
+  bindDepartureSheet();
+}
+
+function selectionRaw(selection) {
+  return {
+    from: selection.departureId,
+    with: selection.companionId,
+    mode: selection.mode,
+    age: selection.age,
+    lat: selection.custom?.lat,
+    lng: selection.custom?.lng,
+    label: selection.custom?.label,
+  };
 }
 
 function setSelection(patch) {
-  state.selection = normalizeSelection(catalog, {
-    from: patch.from ?? state.selection.departureId,
-    with: patch.with ?? state.selection.companionId,
-    mode: patch.mode ?? state.selection.mode,
-    age: patch.age ?? state.selection.age,
-  });
+  const raw = selectionRaw(state.selection);
+  if ('from' in patch) {
+    raw.from = patch.from;
+    if (patch.from === CUSTOM_DEPARTURE_ID) {
+      raw.lat = patch.custom?.lat;
+      raw.lng = patch.custom?.lng;
+      raw.label = patch.custom?.label;
+    } else {
+      raw.lat = undefined;
+      raw.lng = undefined;
+      raw.label = undefined;
+    }
+  }
+  if ('with' in patch) raw.with = patch.with;
+  if ('mode' in patch) raw.mode = patch.mode;
+  if ('age' in patch) raw.age = patch.age;
+  state.selection = normalizeSelection(catalog, raw);
   renderConditionBar();
   generate();
+}
+
+/* ── 출발지 선택 시트(검색·내 위치) ─────────── */
+function zoneHintForEntry(entry) {
+  if (entry.presetId) return `대표 출발지 · ${entry.kind}`;
+  const resolved = resolveCustomDeparture(catalog, { lat: entry.lat, lng: entry.lng, label: entry.name });
+  if (resolved.outOfRange) return `${entry.kind} · 지원 범위 밖`;
+  const zoneName = zoneLabelFor(catalog, resolved.departure.zone);
+  return resolved.departure.zoneBasis === 'near-preset'
+    ? `${entry.kind} · ${zoneName} 권역 안`
+    : `${entry.kind} · 가까운 ${zoneName} 권역 기준`;
+}
+
+function renderDepPresets() {
+  const activeId = state.selection.departureId;
+  const wrap = $('dep-presets');
+  wrap.innerHTML = catalog.departures
+    .map((d) => {
+      const active = d.id === activeId;
+      return `<button type="button" class="dep-preset${active ? ' is-active' : ''}" data-preset="${escapeHtml(
+        d.id,
+      )}" aria-pressed="${active}">${escapeHtml(d.name)}</button>`;
+    })
+    .join('');
+  wrap.querySelectorAll('button').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      setSelection({ from: btn.dataset.preset });
+      closeDepartureSheet();
+      toast(`${btn.textContent}에서 출발합니다.`);
+    }),
+  );
+}
+
+function renderDepStatus() {
+  const el = $('dep-status');
+  const message = state.depPanel.statusMessage;
+  const nom = state.depPanel.nominatim;
+  if (message) {
+    el.textContent = message;
+    el.dataset.tone = 'warn';
+    return;
+  }
+  if (nom.status === 'loading') {
+    el.textContent = 'OpenStreetMap에서 더 찾는 중…';
+    el.dataset.tone = 'muted';
+    return;
+  }
+  if (nom.status === 'error') {
+    el.textContent = 'OpenStreetMap 검색은 지금 쓸 수 없어 내장 목록 결과만 보여 드립니다.';
+    el.dataset.tone = 'muted';
+    return;
+  }
+  el.textContent = '';
+  delete el.dataset.tone;
+}
+
+function renderDepResults() {
+  const q = state.depPanel.query.trim();
+  const builtin = state.depPanel.builtin;
+  const nom = state.depPanel.nominatim;
+  const labelEl = $('dep-results-label');
+  const moreBtn = $('dep-nominatim-more');
+  const list = $('dep-results');
+
+  const extras = (nom.results ?? []).filter(
+    (r) =>
+      !builtin.some(
+        (b) =>
+          normalizeQuery(b.name) === normalizeQuery(r.name) &&
+          Math.abs(b.lat - r.lat) < 0.002 &&
+          Math.abs(b.lng - r.lng) < 0.002,
+      ),
+  );
+  const shown = [...builtin, ...extras];
+  state.depPanel.shown = shown;
+
+  if (!normalizeQuery(q)) {
+    labelEl.textContent = '검색 결과';
+    list.innerHTML = '<li class="dep-empty">동네나 역 이름을 입력하세요. (예: 잠실역, 망원동, 보라매공원)</li>';
+    moreBtn.hidden = true;
+    renderDepStatus();
+    return;
+  }
+
+  labelEl.textContent = `검색 결과${shown.length ? ` ${shown.length}곳` : ''}`;
+  if (shown.length === 0) {
+    list.innerHTML =
+      nom.status === 'loading'
+        ? '<li class="dep-empty">지도(OpenStreetMap)에서 찾는 중…</li>'
+        : '<li class="dep-empty">맞는 곳을 찾지 못했습니다. 다른 이름으로 검색해 보세요. (예: 동 이름·역 이름)</li>';
+  } else {
+    list.innerHTML = shown
+      .map((r, i) => {
+        const hint =
+          r.source === 'nominatim'
+            ? `OpenStreetMap 검색${r.displayName ? ` · ${r.displayName}` : ''}`
+            : zoneHintForEntry(r);
+        return `<li><button type="button" class="dep-result" data-idx="${i}"><span class="dep-result-name">${escapeHtml(
+          r.name,
+        )}</span><span class="dep-result-meta">${escapeHtml(hint)}</span></button></li>`;
+      })
+      .join('');
+    list.querySelectorAll('.dep-result').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const r = state.depPanel.shown[Number(btn.dataset.idx)];
+        if (r) selectDepartureResult(r);
+      }),
+    );
+  }
+  moreBtn.hidden = !(builtin.length > 0 && nom.status === 'idle' && normalizeQuery(q).length >= 2);
+  renderDepStatus();
+}
+
+function selectDepartureResult(result) {
+  if (result.presetId) {
+    setSelection({ from: result.presetId });
+  } else {
+    setSelection({
+      from: CUSTOM_DEPARTURE_ID,
+      custom: { lat: result.lat, lng: result.lng, label: result.name },
+    });
+  }
+  closeDepartureSheet();
+  toast(`${result.name}에서 출발합니다.`);
+}
+
+function runLocalDepartureSearch(query) {
+  const q = String(query ?? '').trim();
+  state.depPanel.query = q;
+  state.depPanel.statusMessage = '';
+  depSearchSeq += 1;
+  window.clearTimeout(depSearchTimer);
+  const builtin = searchDepartureEntries(departureSearchEntries, q, { limit: 8 });
+  state.depPanel.builtin = builtin;
+  state.depPanel.nominatim = { status: 'idle', results: [], reason: null };
+  renderDepResults();
+  // 내장 인덱스에 결과가 없고 검색어가 2글자 이상이면 잠시 멈췄을 때만 Nominatim으로 폴백한다.
+  if (normalizeQuery(q).length >= 2 && builtin.length === 0) {
+    depSearchTimer = window.setTimeout(() => runNominatimSearch(q), 420);
+  }
+}
+
+async function runNominatimSearch(query) {
+  const seq = ++depSearchSeq;
+  state.depPanel.nominatim = { status: 'loading', results: [], reason: null };
+  renderDepResults();
+  const out = await nominatimSearch.search(query);
+  if (seq !== depSearchSeq) return;
+  if (normalizeQuery(state.depPanel.query) !== normalizeQuery(query)) return;
+  if (out.ok) {
+    state.depPanel.nominatim = { status: 'done', results: out.results, reason: null };
+  } else {
+    // aborted(시간 초과 포함)·네트워크·HTTP 오류 모두 조용한 안내로 끝낸다(더 새로운 검색은 위 seq 검사에서 무시).
+    state.depPanel.nominatim = { status: 'error', results: [], reason: out.reason };
+  }
+  renderDepResults();
+}
+
+async function handleGpsClick() {
+  if (gpsPending) return;
+  gpsPending = true;
+  const btn = $('btn-gps');
+  const labelEl = $('btn-gps-label');
+  btn.disabled = true;
+  labelEl.textContent = '확인 중';
+  state.depPanel.statusMessage = '';
+  renderDepStatus();
+  try {
+    const out = await getDevicePosition();
+    if (out.ok) {
+      const label = labelForCoords(departureSearchEntries, out.lat, out.lng);
+      setSelection({
+        from: CUSTOM_DEPARTURE_ID,
+        custom: { lat: out.lat, lng: out.lng, label },
+      });
+      closeDepartureSheet();
+      toast(`${label}에서 출발합니다.`);
+    } else {
+      state.depPanel.statusMessage = out.message;
+      renderDepStatus();
+    }
+  } finally {
+    gpsPending = false;
+    btn.disabled = false;
+    labelEl.textContent = '내 위치';
+  }
+}
+
+function openDepartureSheet() {
+  state.depPanel.open = true;
+  state.depPanel.query = '';
+  state.depPanel.builtin = [];
+  state.depPanel.nominatim = { status: 'idle', results: [], reason: null };
+  state.depPanel.shown = [];
+  state.depPanel.statusMessage = '';
+  window.clearTimeout(depSearchTimer);
+  depSearchSeq += 1;
+  $('dep-search').value = '';
+  renderDepPresets();
+  renderDepResults();
+  $('dep-backdrop').hidden = false;
+  $('dep-sheet').hidden = false;
+  $('btn-departure').setAttribute('aria-expanded', 'true');
+  $('dep-sheet').focus({ preventScroll: true });
+}
+
+function closeDepartureSheet() {
+  state.depPanel.open = false;
+  window.clearTimeout(depSearchTimer);
+  depSearchSeq += 1;
+  $('dep-backdrop').hidden = true;
+  $('dep-sheet').hidden = true;
+  $('btn-departure').setAttribute('aria-expanded', 'false');
+}
+
+function bindDepartureSheet() {
+  $('dep-close').addEventListener('click', () => closeDepartureSheet());
+  $('dep-backdrop').addEventListener('click', () => closeDepartureSheet());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.depPanel.open) closeDepartureSheet();
+  });
+  $('dep-search').addEventListener('input', (e) => runLocalDepartureSearch(e.target.value));
+  $('dep-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = state.depPanel.shown?.[0];
+      if (first) selectDepartureResult(first);
+    }
+  });
+  $('dep-nominatim-more').addEventListener('click', () => {
+    const q = state.depPanel.query.trim();
+    if (q) runNominatimSearch(q);
+  });
+  $('btn-gps').addEventListener('click', () => handleGpsClick());
 }
 
 /* ── 결과 렌더 ───────────────────────────── */
@@ -222,17 +516,29 @@ function compareHtml(res) {
     </section>`;
 }
 
+function departureNoteHtml(res) {
+  const note = res.departureNote;
+  if (!note) return '';
+  return `
+    <section class="departure-note" data-basis="${escapeHtml(note.basis)}" aria-label="출발지 기준 안내">
+      <span class="departure-note-tag">${escapeHtml(DEPARTURE_BASIS_LABEL[note.basis] ?? '직접 선택한 출발지')}</span>
+      <p>${escapeHtml(note.text)}</p>
+    </section>`;
+}
+
 function renderResult(res) {
   const el = $('result');
+  const note = departureNoteHtml(res);
   if (res.mode === 'route') {
-    el.innerHTML = courseHtml(res.route, res);
+    el.innerHTML = `${note}${courseHtml(res.route, res)}`;
     return;
   }
   if (res.mode === 'ai') {
-    el.innerHTML = res.ai ? courseHtml(res.ai, res) : '';
+    el.innerHTML = `${note}${res.ai ? courseHtml(res.ai, res) : ''}`;
     return;
   }
   el.innerHTML = `
+    ${note}
     ${compareHtml(res)}
     ${courseHtml(res.route, res)}
     ${res.ai ? courseHtml(res.ai, res) : ''}
@@ -274,6 +580,26 @@ function renderMapOverlay(res) {
 }
 
 function renderError(err) {
+  if (err?.code === 'OUT_OF_RANGE') {
+    const buttons = (err.suggestions ?? [])
+      .map(
+        (s) =>
+          `<button type="button" class="btn-line" data-preset="${escapeHtml(s.id)}">${escapeHtml(
+            s.name,
+          )}으로 바꾸기 · 약 ${escapeHtml(String(s.km))}km</button>`,
+      )
+      .join('');
+    $('result').innerHTML = `
+      <div class="notice-panel" role="status">
+        <h3>서울·수도권 장소 데이터만 지원합니다</h3>
+        <p>${escapeHtml(err.message)}</p>
+        <div class="notice-actions">${buttons}</div>
+      </div>`;
+    $('result')
+      .querySelectorAll('[data-preset]')
+      .forEach((btn) => btn.addEventListener('click', () => setSelection({ from: btn.dataset.preset })));
+    return;
+  }
   $('result').innerHTML = `
     <div class="error-panel" role="alert">
       <h3>코스를 만들지 못했습니다</h3>
@@ -325,6 +651,13 @@ function renderDataNote() {
       )}km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 ${escapeHtml(
         `${ROUTE_BUDGET.minKm}~${ROUTE_BUDGET.maxKm}km · ${ROUTE_BUDGET.minMinutes}~${ROUTE_BUDGET.maxMinutes}분`,
       )} 안에 드는 2~3곳 조합을 고릅니다. 3곳이 예산 안에 들면 3곳 알찬 코스, 아니면 가까운 2곳 반나절 코스가 됩니다.</li>
+      <li><b>직접 고른 출발지(검색·내 위치)</b>: 대표 출발지 6곳에서 직선 ${escapeHtml(
+        String(NEAR_PRESET_KM),
+      )}km 안이면 그 권역(zone) 장소로 동선을 짭니다. 6개 권역 밖이면 가장 가까운 권역 장소(${escapeHtml(
+        String(CUSTOM_ZONE_MAX_KM),
+      )}km 이내)를 기준으로 조합을 고르고, 이동 거리·시간은 선택한 출발지를 기준으로 다시 계산합니다(결과 상단에 기준 표시). 그보다 멀면 가까운 출발지를 제안합니다. 내장 검색 목록은 주요 서울·수도권 역·동네·장소 ${
+        departureSearchEntries.length
+      }곳이고, 없으면 OpenStreetMap Nominatim 공개 검색을 씁니다. GPS 위치는 브라우저 안에서만 쓰고 저장·전송하지 않습니다.</li>
       <li>측정 주 ${escapeHtml(week)} (주 시작 ${escapeHtml(
         m.weekStart ?? '-',
       )}) · 출처: GenRank.com · GenRank 개발·영상 공모전 2027 출품작</li>
@@ -416,11 +749,13 @@ function generate({ scroll = false } = {}) {
       snapshot: state.snapshot,
       catalog,
       departureId: state.selection.departureId,
+      custom: state.selection.custom,
       companionId: state.selection.companionId,
       mode: state.selection.mode,
       age: state.selection.age,
     });
     state.result = res;
+    updateUrl();
     if (res.error) {
       renderError(res.error);
       mapController?.render(null);
@@ -429,7 +764,6 @@ function generate({ scroll = false } = {}) {
     renderResult(res);
     renderMapOverlay(res);
     mapController?.render(res);
-    updateUrl();
     if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
     console.error(err);
@@ -439,11 +773,17 @@ function generate({ scroll = false } = {}) {
 
 /* ── URL 상태 ────────────────────────────── */
 function updateUrl() {
+  const sel = state.selection;
   const p = new URLSearchParams();
-  p.set('from', state.selection.departureId);
-  p.set('with', state.selection.companionId);
-  p.set('mode', state.selection.mode);
-  if (state.selection.age) p.set('age', state.selection.age);
+  p.set('from', sel.departureId);
+  if (sel.departureId === CUSTOM_DEPARTURE_ID && sel.custom) {
+    p.set('lat', sel.custom.lat.toFixed(5));
+    p.set('lng', sel.custom.lng.toFixed(5));
+    p.set('label', sel.custom.label);
+  }
+  p.set('with', sel.companionId);
+  p.set('mode', sel.mode);
+  if (sel.age) p.set('age', sel.age);
   window.history.replaceState(null, '', `${window.location.pathname}?${p.toString()}`);
 }
 
@@ -454,6 +794,9 @@ function readSelectionFromUrl() {
     with: sp.get('with'),
     mode: sp.get('mode'),
     age: sp.get('age'),
+    lat: sp.get('lat'),
+    lng: sp.get('lng'),
+    label: sp.get('label'),
   });
 }
 
@@ -493,6 +836,7 @@ async function copyText(text) {
 
 function shareText(res) {
   const lines = [`[갈만한데] ${res.departure.name} 출발 · ${res.profileLabel}`];
+  if (res.departureNote?.text) lines.push(`출발지 기준: ${res.departureNote.text}`);
   lines.push(
     `내 동네 동선 코스: ${res.route.stops.map((s) => s.name).join(' → ')} (${res.route.totalKmLabel} · ${res.route.totalTimeLabel})`,
   );
@@ -580,6 +924,11 @@ function init() {
       setSelection(patch);
       return state.result;
     },
+    openDepartureSheet: () => openDepartureSheet(),
+    closeDepartureSheet: () => closeDepartureSheet(),
+    searchDepartures: (q) => searchDepartureEntries(departureSearchEntries, q, { limit: 8 }),
+    getSelection: () => state.selection,
+    getDepartureNote: () => state.result?.departureNote ?? null,
     modes: MODES,
   };
 
