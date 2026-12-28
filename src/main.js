@@ -34,9 +34,17 @@ import {
   escapeHtml,
 } from './lib/format.js';
 import { createMapController } from './lib/map.js';
-import { downloadShareCard, shareCardDataUrl } from './lib/share-card.js';
+import { downloadShareCard, shareCardDataUrl, downloadReceiptCard, receiptCardDataUrl } from './lib/share-card.js';
 import { computeFindings, renderFindingsTeaser } from './lib/findings.js';
 import { buildCourseIcs, icsFileName } from './lib/ics.js';
+import {
+  computeReceipt,
+  receiptText,
+  renderReceiptHtml,
+  blindSpotForResult,
+  blindSpotRowsForSelection,
+  renderBlindSpotTableHtml,
+} from './lib/receipt.js';
 import {
   loadGenrankSnapshot,
   sourceInfo,
@@ -741,6 +749,21 @@ async function shareCourseLink(res) {
 function bindResultActions(res) {
   $('btn-add-ics')?.addEventListener('click', () => downloadIcsForResult(res));
   $('btn-share-course')?.addEventListener('click', () => shareCourseLink(res));
+  $('btn-receipt-png')?.addEventListener('click', async () => {
+    try {
+      const { bytes } = await downloadReceiptCard(res);
+      toast(`주말 시간 도둑 영수증 PNG를 저장했습니다 (${Math.max(1, Math.round(bytes / 1024))}KB).`);
+    } catch (err) {
+      console.warn(err);
+      toast('영수증 카드 저장에 실패했습니다. 브라우저 다운로드 설정을 확인해 주세요.');
+    }
+  });
+  $('btn-receipt-copy')?.addEventListener('click', async () => {
+    const receipt = computeReceipt(res);
+    if (!receipt) return;
+    const ok = await copyText(receiptText(receipt, { url: window.location.href }));
+    toast(ok ? '주말 시간 도둑 영수증 텍스트를 복사했습니다.' : '영수증 복사에 실패했습니다.');
+  });
 }
 
 function courseHtml(course, res) {
@@ -800,22 +823,46 @@ function departureNoteHtml(res) {
     </section>`;
 }
 
+function receiptSectionHtml(res) {
+  const receipt = computeReceipt(res);
+  if (!receipt) return '';
+  const bs = receipt.blindSpot;
+  const table = blindSpotRowsForSelection({
+    snapshot: state.snapshot,
+    catalog,
+    companionId: res.selection?.companionId ?? state.selection.companionId,
+    age: res.selection?.age ?? state.selection.age,
+  });
+  const isCustom = res.departure?.custom === true || res.departure?.id === CUSTOM_DEPARTURE_ID;
+  const tableHtml = renderBlindSpotTableHtml(table, {
+    currentDepartureId: isCustom ? null : res.departure?.id ?? null,
+    currentLabel: isCustom ? res.departure?.name ?? null : null,
+    currentIndex: bs?.index ?? null,
+    currentLevel: bs?.level ?? null,
+  });
+  return `<div class="receipt-wrap" data-receipt-wrap="1">${renderReceiptHtml(receipt, { interactive: true })}${tableHtml}</div>`;
+}
+
 function renderResult(res) {
   const el = $('result');
   const note = departureNoteHtml(res);
   const actions = actionBarHtml(res);
+  const receipt = receiptSectionHtml(res);
+  const disclaimer =
+    '<p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다.</p>';
   if (res.mode === 'route') {
-    el.innerHTML = `${actions}${note}${courseHtml(res.route, res)}`;
+    el.innerHTML = `${actions}${note}${receipt}${courseHtml(res.route, res)}${disclaimer}`;
   } else if (res.mode === 'ai') {
-    el.innerHTML = `${actions}${note}${res.ai ? courseHtml(res.ai, res) : ''}`;
+    el.innerHTML = `${actions}${note}${receipt}${res.ai ? courseHtml(res.ai, res) : ''}${disclaimer}`;
   } else {
     el.innerHTML = `
       ${actions}
       ${note}
       ${compareHtml(res)}
+      ${receipt}
       ${courseHtml(res.route, res)}
       ${res.ai ? courseHtml(res.ai, res) : ''}
-      <p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다.</p>`;
+      ${disclaimer}`;
   }
   bindResultActions(res);
 }
@@ -1235,6 +1282,14 @@ function shareText(res) {
         ? '이동 차이 없음 (지금 출발지가 서울 인기 코스 권역)'
         : `이동 ${formatMinutes(res.compare.minutesDiff)} · ${formatKm(res.compare.kmDiff)} 차이 (편도 추정)`,
     );
+    const receipt = computeReceipt(res);
+    if (receipt) {
+      lines.push(
+        `왕복 도둑맞은 시간: ${receipt.stolen.roundTripMinutesLabel} · 추가 이동 거리(왕복): ${receipt.stolen.roundTripKmLabel}${
+          receipt.blindSpot ? ` · AI 출발지 맹점 지수: ${receipt.blindSpot.index}/100 (${receipt.blindSpot.level})` : ''
+        }`,
+      );
+    }
   }
   lines.push(`측정 주: ${res.week} · 출처: GenRank.com`);
   lines.push(window.location.href);
@@ -1327,6 +1382,17 @@ function init() {
     getSnapshotMeta: () => state.snapshot.meta ?? {},
     refreshLive: (opts) => refreshLiveRanks({ silent: false, fresh: true, ...(opts ?? {}) }),
     shareCardDataUrl: async () => shareCardDataUrl(state.result),
+    receiptCardDataUrl: async () => receiptCardDataUrl(state.result),
+    getReceipt: () => computeReceipt(state.result),
+    getBlindSpot: () => blindSpotForResult(state.result),
+    getReceiptText: () => receiptText(computeReceipt(state.result), { url: window.location.href }),
+    getBlindSpotTable: () =>
+      blindSpotRowsForSelection({
+        snapshot: state.snapshot,
+        catalog,
+        companionId: state.selection.companionId,
+        age: state.selection.age,
+      }),
     select: (patch) => {
       setSelection(patch);
       return state.result;

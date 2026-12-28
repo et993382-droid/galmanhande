@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>갈만한데 — 주말 시간 도둑 리포트 (측정 주 2026-53)</title>
+    <link>https://et993382-droid.github.io/galmanhande/</link>
+    <atom:link href="https://et993382-droid.github.io/galmanhande/feed.xml" rel="self" type="application/rss+xml" />
+    <description>금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank.com API v2 측정 주 2026-53 주간 순위와 실제 이동 추정식으로 계산한 데이터 발견·역설 팩트·주말 시간 도둑 영수증·AI 출발지 맹점 지수를 매주 업데이트합니다.</description>
+    <language>ko</language>
+    <lastBuildDate>Sun, 27 Dec 2026 23:54:42 GMT</lastBuildDate>
+    <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+    <generator>galmanhande SSG</generator>
+    <docs>https://www.rssboard.org/rss-specification</docs>
+    <item>
+      <title>[데이터 발견] GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#reach-30min</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#reach-30min</guid>
+      <category>데이터 발견</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>서울역 90% · 수원역·판교역 0% — GenRank 2026-53 관광·문화·쇼핑 10위 안 서울 명소 10곳 중 대중교통 30분 안에 닿는 곳. 같은 GenRank 2026-53 순위라도 출발지에 따라 30분 안에 닿는 곳이 0%~90%로 갈립니다. 수원역·판교역에서는 30분 안에 닿는 곳이 0곳이고, 가장 많은 서울역에서도 10곳 중 9곳만 30분 안에 들어옵니다. GenRank 순위만 보고 &apos;주말에 여기 가자&apos;고 정하면 출발지 이동을 놓치기 쉽다는 근거입니다.
+
+계산식: 이동 시간 = 앱 추정식(대중교통 5 + 2.7×도로km, 도로km = 직선km×1.32, 직선 0.9km 미만은 도보 14분/km). 30분 이하인 장소 수 ÷ 표본 장소 수.
+표본: GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 이 앱 장소 카탈로그에 좌표·장소 ID(placeId)로 실제 매칭된 서울 장소 10곳(중복 제거)
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[데이터 발견] 서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#course-time-gap</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#course-time-gap</guid>
+      <category>데이터 발견</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>평균 58.9분 · 21.3km 차이 — 대표 출발지 6곳 평균, 서울 인기 코스 82.7분 vs 내 동네 동선 23.8분. 같은 출발지에서 &apos;아이랑 · 유치·초등저&apos; 프로필로 비교하면, 서울 인기 코스(경복궁 → 광장시장 → N서울타워)는 평균 82.7분·25.1km, 내 동네 동선은 평균 23.8분·3.8km입니다. 출발지가 인기 코스 권역과 가까운 서울역은 차이가 18분이지만, 가장 먼 수원역은 135분까지 벌어집니다.
+
+계산식: 각 출발지의 buildResult 결과에서 서울 인기 코스(ai.totalMinutes·totalKm)와 내 동네 동선(route.totalMinutes·totalKm)의 6곳 산술평균(소수 1자리 반올림). 이동 시간은 앱 추정식(대중교통 5 + 2.7×도로km, 도보 14분/km).
+표본: 대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) × 아이랑·유치·초등저 프로필 × 측정 주 2026-53 스냅샷
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[데이터 발견] GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#radius-3km</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#radius-3km</guid>
+      <category>데이터 발견</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳 — GenRank 2026-53 관광·문화·쇼핑 20위 안 매칭 서울 명소 11곳 중 6개 대표 출발지 반경 3km 안에 드는 곳. 내 동네 동선 코스는 출발지 반경 3km(직선) 안 장소만 후보로 씁니다. GenRank 2026-53 상위 20위권 명소 11곳 중 어느 대표 출발지의 반경 3km 안에라도 들어오는 곳은 5곳(45%)뿐이고, 상도동·홍대입구·판교역·수원역에서는 0곳입니다. 상도동에서 가장 가까운 상위 20위 명소는 여의도 더현대 서울(3.1km)이며 반경 밖입니다. GenRank 인기 명소를 따라가는 대신 동네 반경 안에서 동선을 짜는 이유입니다.
+
+계산식: 직선거리 Haversine ≤ 3km(카탈로그 routeMaxKm). 6개 대표 출발지 각각에 대해 계산하고 반경 안에 든 장소의 합집합 수 ÷ 표본 장소 수.
+표본: GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 20(순위 행 60개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 11곳(중복 제거) × 6개 대표 출발지
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[데이터 발견] GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#genrank-weight-flips</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#genrank-weight-flips</guid>
+      <category>데이터 발견</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동 — 서울 인기 코스 15칸(5프로필×오전·점심·오후) 중 GenRank 2026-53 가중치가 선택을 바꾼 칸. 프로필 적합도만 보면 다른 곳이 뽑혔을 3칸이 GenRank 2026-53 순위·점수·변동을 가중한 뒤 바뀌었습니다. 아이랑 · 유치·초등저 (5~9세) 오후: 적합도만 보면 국립중앙박물관 어린이박물관 → GenRank 가중 N서울타워(1.200점 vs 0.455점). 아이랑 · 초등고+ (10세+) 점심: 적합도만 보면 노량진 수산시장 → GenRank 가중 여의도 더현대 서울(0.719점 vs 0.300점). 커플 오전: 적합도만 보면 덕수궁 돌담길 → GenRank 가중 청계천(0.333점 vs 0.300점). 또 이번 주 상위 10위권 매칭 10곳 중 8곳의 순위가 지난주와 달라져, 주간 스냅샷을 갱신하면 이 선택도 함께 갱신됩니다.
+
+계산식: 서울 인기 코스 가중 점수 = 0.1×프로필 적합도 + 1.0×(GenRank 점수 ÷ 카테고리 1위 점수) + 0.05×변동 가중(클램프(−1,1, (지난주 순위 − 이번 주 순위) ÷ 10)). 가중 선택이 적합도 최고 후보와 다르면 &apos;바뀐 칸&apos;.
+표본: 프로필 5종(아이랑 유아·유치·초등저·초등고+, 커플, 친구) × 오전·점심·오후 3칸 = 15칸 × GenRank 2026-53 스냅샷 + 카탈로그 장소 52곳
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[역설] 같은 GenRank 상위 10위 명소, 출발지에 따라 대중교통 왕복 2시간 이상이 0곳에서 10곳</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#paradox</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#paradox</guid>
+      <category>역설 팩트</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>강남역·상도동·서울역 0곳 · 홍대입구 1곳 · 판교역 9곳 · 수원역 10곳 — GenRank 2026-53 관광·문화·쇼핑 10위 안 서울 명소 10곳 중 대중교통 왕복 2시간(편도 60분) 이상인 곳 — 출발지 6곳 비교. 같은 GenRank 2026-53 상위 10위 서울 명소 10곳인데, 출발지만 바꾸면 대중교통 왕복 2시간 이상인 곳이 0곳(강남역)에서 10곳(수원역)까지 벌어집니다. 상도동·서울역·강남역에서는 한 곳도 왕복 2시간을 넘지 않습니다. 수원역에서는 10/10곳이 왕복 2시간 이상입니다. &apos;서울 인기 명소&apos;라는 같은 목록을 두고도 출발지에 따라 주말 하루가 통째로 사라지는 곳이 10곳이나 된다는 뜻입니다.
+
+계산식: 출발지 → 장소 직선거리(Haversine) → 도로km = 직선km × 1.32 → 대중교통 편도 = 5 + 2.7 × 도로km분(직선 0.9km 미만은 도보 14분/km) × 2 ≥ 120분. 장소 수 ÷ 표본 장소 수.
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[역설] 순위가 높다고 가깝지 않다 — 같은 카테고리에서 순위 낮은 명소가 더 가까운 역전</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#paradox</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#paradox</guid>
+      <category>역설 팩트</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>홍대입구 쇼핑: 7위 롯데월드몰 64분 vs 8위 여의도 더현대 서울 17분 → 47분 역전 — 홍대입구에서 쇼핑 7위 롯데월드몰(64분)보다 8위 여의도 더현대 서울(17분)이 47분 더 가깝습니다. 같은 출발지·같은 카테고리 안에서도 GenRank 순위가 높은 곳이 더 멀 수 있습니다. 홍대입구에서 쇼핑 7위 롯데월드몰은 대중교통 64분, 8위 여의도 더현대 서울은 17분으로 순위가 1계단 낮은 곳이 47분 더 가깝습니다. 같은 관광 명소 1위 N서울타워도 서울역 11분에서 수원역 118분까지 107분 차이가 납니다. 순위만 보고 출발지를 묻지 않으면 이런 역전을 놓칩니다.
+
+계산식: 같은 출발지·같은 카테고리에서 높은 순위 장소의 편도 대중교통 시간 − 낮은 순위 장소의 편도 시간 &gt; 0인 쌍의 차이. 가장 큰 역전 하나를 헤드라인으로 사용. 편도 시간 = 5 + 2.7 × 도로km분(직선km × 1.32).
+원문: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions</description>
+    </item>
+    <item>
+      <title>[AI 출발지 맹점 지수] 출발지 6곳 비교 — 아이랑 · 유치·초등저 (5~9세)</title>
+      <link>https://et993382-droid.github.io/galmanhande/findings/#blindspot</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/findings/#blindspot</guid>
+      <category>AI 출발지 맹점 지수</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>상도동 41.4(보통) · 서울역 12.4(낮음) · 강남역 51.8(높음) · 홍대입구 18.4(낮음) · 판교역 88.2(매우 높음) · 수원역 92.5(매우 높음).
+AI 출발지 맹점 지수 = 100 × clamp(0.40 × min(1, 왕복 추가시간 ÷ 180분) + 0.25 × min(1, 왕복 추가거리 ÷ 80km) + 0.15 × min(1, 환승 차이 ÷ 4회) + 0.20 × (1 − 서울 인기 코스 장소 중 대중교통 30분 내 도달 비율), 0, 1)
+가장 높은 곳 수원역 92.5 · 가장 낮은 곳 서울역 12.4</description>
+    </item>
+    <item>
+      <title>[주말 시간 도둑 영수증] 상도동 출발 아이랑 · 유치·초등저 (5~9세) — 왕복 1시간 12분 · 26.6km</title>
+      <link>https://et993382-droid.github.io/galmanhande/compare/sangdo/family-young/</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/compare/sangdo/family-young/</guid>
+      <category>주말 시간 도둑 영수증</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>서울 인기 코스(AI 추천)를 그대로 따르면 내 동네 동선보다 왕복 1시간 12분 · 26.6km를 더 씁니다 (추정).
+서울 인기 코스(AI 추천): 경복궁 → 광장시장 → N서울타워 (18km · 1시간 3분 · 환승 1회)
+내 동네 동선: 보라매공원 → 보라매공원 카페거리 → 보라매안전체험관 (4.6km · 27분 · 환승 없음)
+추가 이동 거리(왕복) 26.6km · 환승 차이 +1회 · AI 출발지 맹점 지수 41.4/100 (보통)
+GenRank 순위 근거: 경복궁 박물관·문화 5위 72.2578점, 광장시장 쇼핑 3위 92.6963점, N서울타워 관광 명소 1위 116.1471점</description>
+    </item>
+    <item>
+      <title>매주 금요일 밤 9시 주간 알림 (.ics) — 이번 주 GenRank 순위 업데이트 · 주말 동선 비교 확인</title>
+      <link>https://et993382-droid.github.io/galmanhande/galmanhande-weekly-friday.ics</link>
+      <guid isPermaLink="true">https://et993382-droid.github.io/galmanhande/galmanhande-weekly-friday.ics</guid>
+      <category>정기 알림</category>
+      <pubDate>Sun, 27 Dec 2026 23:54:42 GMT</pubDate>
+      <source url="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions">GenRank.com 2026-53 관광 명소 에디션</source>
+      <description>캘린더에 추가하면 매주 금요일 21:00(Asia/Seoul)에 반복됩니다. RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0
+서버·계정 없이 캘린더 앱이 스스로 반복하는 정적 .ics 파일입니다. 측정 주 2026-53.</description>
+    </item>
+  </channel>
+</rss>

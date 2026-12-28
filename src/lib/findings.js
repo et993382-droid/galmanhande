@@ -345,8 +345,159 @@ function buildWeightFlipFinding({ snapshot, catalog, week, departures }) {
   };
 }
 
+function transitMinutesFrom(departure, place) {
+  const leg = estimateLeg(departure, { lat: place.lat, lng: place.lng });
+  return leg.transitMinutes ?? leg.minutes;
+}
+
 /**
- * 2026-53 스냅샷·카탈로그·대표 출발지 6곳에서 실제로 계산한 데이터 발견 4건.
+ * 역설 헤드라인 팩트 — 2026-53 스냅샷과 실제 이동 추정식으로 계산한 값만 담는다.
+ * ① 같은 상위 10위 명소인데 출발지에 따라 '대중교통 왕복 2시간 이상'이 0곳~10곳까지 벌어짐
+ * ② 같은 카테고리에서 순위가 더 낮은 명소가 더 가까운(순위-시간 역전)
+ */
+function buildParadoxFacts({ snapshot, catalog, week, departures }) {
+  const top = matchedTopPlaces(snapshot, catalog, 10);
+  const facts = [];
+
+  // ① 왕복 2시간 이상 분포
+  const rows = departures.map((d) => {
+    const over = top
+      .map((m) => ({ ...m, minutes: transitMinutesFrom(d, m.place) }))
+      .filter((m) => m.minutes * 2 >= 120)
+      .sort((a, b) => b.minutes - a.minutes || a.rank - b.rank);
+    return {
+      departureId: d.id,
+      departureName: d.name,
+      count: over.length,
+      total: top.length,
+      percent: pct(over.length, top.length),
+      places: over.map((m) => ({ name: m.name, minutes: m.minutes, rank: m.rank })),
+    };
+  });
+  const byCount = [...rows].sort((a, b) => a.count - b.count || a.departureId.localeCompare(b.departureId));
+  const groups = [];
+  for (const r of byCount) {
+    const last = groups[groups.length - 1];
+    if (last && last.count === r.count) last.names.push(r.departureName);
+    else groups.push({ count: r.count, names: [r.departureName] });
+  }
+  const stat1 = groups.map((g) => `${g.names.join('·')} ${g.count}곳`).join(' · ');
+  const zero = rows.filter((r) => r.count === 0).map((r) => r.departureName);
+  const maxRow = [...rows].sort((a, b) => b.count - a.count || a.departureId.localeCompare(b.departureId))[0];
+  const minRow = byCount[0];
+  facts.push({
+    id: 'roundtrip-2h',
+    title: '같은 GenRank 상위 10위 명소, 출발지에 따라 대중교통 왕복 2시간 이상이 0곳에서 10곳',
+    headline: `GenRank ${week} 관광·문화·쇼핑 10위 안 서울 명소 ${top.length}곳 중 대중교통 왕복 2시간(편도 60분) 이상인 곳 — 출발지 6곳 비교`,
+    stat: stat1,
+    shortStat: `${minRow.departureName} ${minRow.count}곳 ↔ ${maxRow.departureName} ${maxRow.count}곳`,
+    summary: `같은 GenRank ${week} 상위 10위 서울 명소 ${top.length}곳인데, 출발지만 바꾸면 대중교통 왕복 2시간 이상인 곳이 ${minRow.count}곳(${minRow.departureName})에서 ${maxRow.count}곳(${maxRow.departureName})까지 벌어집니다. ${zero.length ? `${zero.join('·')}에서는 한 곳도 왕복 2시간을 넘지 않습니다. ` : ''}${maxRow.departureName}에서는 ${maxRow.count}/${top.length}곳이 왕복 2시간 이상입니다. '서울 인기 명소'라는 같은 목록을 두고도 출발지에 따라 주말 하루가 통째로 사라지는 곳이 ${maxRow.count}곳이나 된다는 뜻입니다.`,
+    sample: `GenRank ${week} 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 ${top.length}곳(중복 제거) × 대표 출발지 ${departures.length}곳`,
+    formula: '출발지 → 장소 직선거리(Haversine) → 도로km = 직선km × 1.32 → 대중교통 편도 = 5 + 2.7 × 도로km분(직선 0.9km 미만은 도보 14분/km) × 2 ≥ 120분. 장소 수 ÷ 표본 장소 수.',
+    week,
+    rows,
+    table: {
+      columns: ['출발지', '왕복 2시간 이상', '비율', '해당 장소(편도 분)'],
+      rows: rows.map((r) => ({
+        key: r.departureId,
+        cells: [
+          r.departureName,
+          `${r.count}/${r.total}곳`,
+          `${r.percent}%`,
+          r.places.length ? r.places.map((p) => `${p.name}(${p.minutes}분)`).join(', ') : '없음',
+        ],
+      })),
+    },
+  });
+
+  // ② 순위-시간 역전: 같은 카테고리 안에서 순위가 낮은(숫자가 큰) 곳이 더 가까운 경우
+  const inversions = [];
+  for (const d of departures) {
+    const times = new Map(top.map((m) => [m.placeId, transitMinutesFrom(d, m.place)]));
+    for (const cat of FINDING_CATEGORIES) {
+      const list = top.filter((m) => m.categoryKey === cat);
+      let best = null;
+      for (const a of list) {
+        for (const b of list) {
+          if (!(a.rank < b.rank)) continue;
+          const diff = times.get(a.placeId) - times.get(b.placeId);
+          if (diff <= 0) continue;
+          const cand = {
+            departureId: d.id,
+            departureName: d.name,
+            categoryKey: cat,
+            categoryShort: CATEGORY_SHORT[cat] ?? cat,
+            higher: { name: a.name, rank: a.rank, minutes: times.get(a.placeId) },
+            lower: { name: b.name, rank: b.rank, minutes: times.get(b.placeId) },
+            diff,
+          };
+          if (!best || diff > best.diff || (diff === best.diff && cand.higher.rank < best.higher.rank)) best = cand;
+        }
+      }
+      if (best) inversions.push(best);
+    }
+  }
+  inversions.sort(
+    (a, b) =>
+      b.diff - a.diff ||
+      a.departureName.localeCompare(b.departureName, 'ko') ||
+      a.categoryKey.localeCompare(b.categoryKey),
+  );
+  const inv = inversions[0] ?? null;
+  // 가장 순위가 높은 장소(동률이면 관광 1위 우선)의 출발지별 시간 폭
+  const topRanked = [...top].sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      (b.categoryKey === 'places-travel-attractions' ? 1 : 0) - (a.categoryKey === 'places-travel-attractions' ? 1 : 0) ||
+      a.name.localeCompare(b.name, 'ko'),
+  )[0];
+  const towerRows = departures
+    .map((d) => ({ departureName: d.name, minutes: transitMinutesFrom(d, topRanked.place) }))
+    .sort((a, b) => a.minutes - b.minutes);
+  const towerMin = towerRows[0];
+  const towerMax = towerRows[towerRows.length - 1];
+  const towerSpread = towerMax && towerMin ? towerMax.minutes - towerMin.minutes : 0;
+  facts.push({
+    id: 'rank-time-inversion',
+    title: '순위가 높다고 가깝지 않다 — 같은 카테고리에서 순위 낮은 명소가 더 가까운 역전',
+    headline: inv
+      ? `${inv.departureName}에서 ${inv.categoryShort} ${inv.higher.rank}위 ${inv.higher.name}(${inv.higher.minutes}분)보다 ${inv.lower.rank}위 ${inv.lower.name}(${inv.lower.minutes}분)이 ${inv.diff}분 더 가깝습니다`
+      : `GenRank ${week} 상위 10위 서울 명소의 출발지별 대중교통 시간`,
+    stat: inv
+      ? `${inv.departureName} ${inv.categoryShort}: ${inv.higher.rank}위 ${inv.higher.name} ${inv.higher.minutes}분 vs ${inv.lower.rank}위 ${inv.lower.name} ${inv.lower.minutes}분 → ${inv.diff}분 역전`
+      : '-',
+    shortStat: inv
+      ? `${inv.departureName} ${inv.higher.rank}위 ${inv.higher.minutes}분 vs ${inv.lower.rank}위 ${inv.lower.minutes}분 → ${inv.diff}분 역전`
+      : '-',
+    summary: inv
+      ? `같은 출발지·같은 카테고리 안에서도 GenRank 순위가 높은 곳이 더 멀 수 있습니다. ${inv.departureName}에서 ${inv.categoryShort} ${inv.higher.rank}위 ${inv.higher.name}은 대중교통 ${inv.higher.minutes}분, ${inv.lower.rank}위 ${inv.lower.name}은 ${inv.lower.minutes}분으로 순위가 ${inv.lower.rank - inv.higher.rank}계단 낮은 곳이 ${inv.diff}분 더 가깝습니다. 같은 ${topRanked.categoryShort} 1위 ${topRanked.name}도 ${towerMin.departureName} ${towerMin.minutes}분에서 ${towerMax.departureName} ${towerMax.minutes}분까지 ${towerSpread}분 차이가 납니다. 순위만 보고 출발지를 묻지 않으면 이런 역전을 놓칩니다.`
+      : `GenRank ${week} 상위 10위 서울 명소의 출발지별 대중교통 시간을 비교했습니다.`,
+    sample: `GenRank ${week} 관광·문화·쇼핑 10위 안 매칭 서울 명소 ${top.length}곳 × 대표 출발지 ${departures.length}곳, 같은 카테고리 안 순위 쌍(높은 순위 < 낮은 순위)마다 편도 대중교통 시간 비교`,
+    formula: '같은 출발지·같은 카테고리에서 높은 순위 장소의 편도 대중교통 시간 − 낮은 순위 장소의 편도 시간 > 0인 쌍의 차이. 가장 큰 역전 하나를 헤드라인으로 사용. 편도 시간 = 5 + 2.7 × 도로km분(직선km × 1.32).',
+    week,
+    inversion: inv,
+    topRanked: { name: topRanked.name, rank: topRanked.rank, categoryShort: topRanked.categoryShort, rows: towerRows, spread: towerSpread },
+    inversions: inversions.slice(0, 6),
+    table: {
+      columns: ['출발지', '카테고리', '높은 순위', '낮은 순위', '역전 차이(분)'],
+      rows: inversions.slice(0, 6).map((x, i) => ({
+        key: `inv-${i}`,
+        cells: [
+          x.departureName,
+          x.categoryShort,
+          `${x.higher.rank}위 ${x.higher.name} · ${x.higher.minutes}분`,
+          `${x.lower.rank}위 ${x.lower.name} · ${x.lower.minutes}분`,
+          `${x.diff}분`,
+        ],
+      })),
+    },
+  });
+
+  return facts;
+}
+
+/**
+ * 2026-53 스냅샷·카탈로그·대표 출발지 6곳에서 실제로 계산한 데이터 발견 4건 + 역설 팩트.
  * 모든 숫자는 이 함수의 반환값을 그대로 렌더링한다(하드코딩 없음).
  */
 export function computeFindings({ snapshot, catalog, week = null } = {}) {
@@ -359,6 +510,7 @@ export function computeFindings({ snapshot, catalog, week = null } = {}) {
     buildRadiusFinding({ snapshot, catalog, week: measuredWeek, departures }),
     buildWeightFlipFinding({ snapshot, catalog, week: measuredWeek, departures }),
   ];
+  const paradox = buildParadoxFacts({ snapshot, catalog, week: measuredWeek, departures });
   return {
     week: measuredWeek,
     weekStart: snapshot.meta?.weekStart ?? null,
@@ -367,6 +519,7 @@ export function computeFindings({ snapshot, catalog, week = null } = {}) {
     source: 'GenRank.com API v2',
     apiConnected: snapshot.meta?.apiConnected === true,
     findings,
+    paradox,
     editions: FINDING_CATEGORIES.map((key) => ({
       key,
       name: CATEGORY_SHORT[key],
@@ -378,6 +531,12 @@ export function computeFindings({ snapshot, catalog, week = null } = {}) {
 /** 첫 화면용 한 줄 발견 요약 (링크 포함 정적 HTML). */
 export function renderFindingsTeaser(findingsData, { base = './' } = {}) {
   if (!findingsData?.findings) return '';
+  const paradox = (findingsData.paradox ?? [])[0];
+  const paradoxChip = paradox
+    ? `<a class="signal-finding signal-paradox" href="${base}findings/#paradox"><span class="signal-paradox-tag">역설</span><span class="signal-finding-stat">${escapeHtml(
+        paradox.shortStat ?? paradox.stat,
+      )}</span></a>`
+    : '';
   const items = findingsData.findings
     .map((f) => {
       const stat = String(f.stat);
@@ -386,7 +545,7 @@ export function renderFindingsTeaser(findingsData, { base = './' } = {}) {
       )}</span><span class="signal-finding-stat">${escapeHtml(stat)}</span></a>`;
     })
     .join('');
-  return `<span class="signal-label">이번 주 데이터 발견</span>${items}<a class="signal-more" href="${base}findings/">전체 리포트</a>`;
+  return `<span class="signal-label">이번 주 데이터 발견</span>${paradoxChip}${items}<a class="signal-more" href="${base}findings/">전체 리포트</a>`;
 }
 
 function escapeHtml(text) {

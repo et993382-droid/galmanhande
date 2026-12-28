@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekly-reminder//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-weekly-friday-2100@galmanhande.dev
+DTSTAMP:20261228T060908Z
+DTSTART;TZID=Asia/Seoul:20270101T210000
+DTEND;TZID=Asia/Seoul:20270101T211500
+RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0
+SUMMARY:이번 주 GenRank 순위 업데이트 · 주말 동선 비교 확
+ 인
+DESCRIPTION:갈만한데 주간 알림 — 매주 금요일 밤 9시 (Asia/
+ Seoul) · 측정 주 2026-53\n\n이번 주 GenRank 순위가 업데이트
+ 되면 서울 인기 코스(AI 추천)와 내 동네 동선을 다시 비
+ 교해 보세요.\n이 일정은 매주 금요일 밤 9시에 반복됩니
+ 다 (RRULE:FREQ=WEEKLY\;BYDAY=FR\;BYHOUR=21\;BYMINUTE=0).\n출처: GenRank
+ .com API v2 · 갈만한데\n\nhttps://et993382-droid.github.io/galmanhand
+ e/\nRSS: https://et993382-droid.github.io/galmanhande/feed.xml
+URL:https://et993382-droid.github.io/galmanhande/
+CATEGORIES:갈만한데,주간알림
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT10M
+DESCRIPTION:10분 뒤 갈만한데 주간 업데이트 — 이번 주 GenRa
+ nk 순위 업데이트 · 주말 동선 비교 확인
+END:VALARM
+END:VEVENT
+END:VCALENDAR
