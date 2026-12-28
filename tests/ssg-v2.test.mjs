@@ -226,8 +226,10 @@ test('모든 HTML: og:image ?v=2026-53 · canonical · 고유 title, 2026-52·gr
 
 test('.ics: RFC 5545 구조·75옥텟 줄 접기·토요일 10:00~16:00·장소·코스 메모·GenRank 출처', () => {
   const icsFiles = walk(docs, (f) => f.endsWith('.ics'));
-  assert.ok(icsFiles.length >= 31, `ics ${icsFiles.length}개`); // compare 30 + calendar 1
+  assert.ok(icsFiles.length >= 31, `ics ${icsFiles.length}개`); // compare 30 + calendar 1 (+ v3 주간 반복 1)
   for (const file of icsFiles) {
+    // v3 주간 반복 리마인더(매주 금 21:00)는 토요일 코스 .ics가 아니므로 tests/v3에서 별도 검증한다.
+    if (file.endsWith('galmanhande-weekly-friday.ics')) continue;
     const text = readFileSync(file, 'utf8');
     const unfolded = text.replace(/\r\n[ \t]/g, '');
     const v = validateIcs(text);

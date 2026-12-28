@@ -243,3 +243,134 @@ export function validateIcs(text) {
   }
   return { ok: issues.length === 0, issues };
 }
+
+/* ── 주간 반복 알림 (매주 금요일 밤 9시, Asia/Seoul) ─────────────── */
+
+export const WEEKLY_REMINDER_SUMMARY = '이번 주 GenRank 순위 업데이트 · 주말 동선 비교 확인';
+export const WEEKLY_REMINDER_RRULE = 'FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0';
+export const WEEKLY_REMINDER_UID = 'galmanhande-weekly-friday-2100@galmanhande.dev';
+
+/**
+ * 기준일(기본: 지금) 이후 가장 가까운 금요일 밤 9시(KST).
+ * 오늘이 금요일이고 아직 21시 전이면 오늘, 21시 이후면 다음 주 금요일.
+ */
+export function nextFriday(date = new Date()) {
+  const p = kstParts(date);
+  let delta = (5 - p.weekday + 7) % 7;
+  if (delta === 0 && p.hour >= 21) delta = 7;
+  const base = new Date(Date.UTC(p.year, p.month - 1, p.day, 0, 0, 0));
+  base.setUTCDate(base.getUTCDate() + delta);
+  const y = base.getUTCFullYear();
+  const m = base.getUTCMonth() + 1;
+  const d = base.getUTCDate();
+  const dateStr = `${y}-${pad2(m)}-${pad2(d)}`;
+  return {
+    date: dateStr,
+    weekday: '금',
+    startLocal: `${y}${pad2(m)}${pad2(d)}T210000`,
+    endLocal: `${y}${pad2(m)}${pad2(d)}T211500`,
+    startLabel: `${dateStr} (금) 오후 9:00`,
+    endLabel: `${dateStr} (금) 오후 9:15`,
+  };
+}
+
+/**
+ * 주간 반복 리마인더 .ics — 매주 금요일 21:00 KST (서버·계정 없이 캘린더가 스스로 반복).
+ * RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0
+ */
+export function buildWeeklyReminderIcs({ date = new Date(), pageUrl = '', feedUrl = '', week = null } = {}) {
+  const fri = nextFriday(date);
+  const descLines = [
+    `갈만한데 주간 알림 — 매주 금요일 밤 9시 (Asia/Seoul)${week ? ` · 측정 주 ${week}` : ''}`,
+    '',
+    '이번 주 GenRank 순위가 업데이트되면 서울 인기 코스(AI 추천)와 내 동네 동선을 다시 비교해 보세요.',
+    '이 일정은 매주 금요일 밤 9시에 반복됩니다 (RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0).',
+    '출처: GenRank.com API v2 · 갈만한데',
+  ];
+  if (pageUrl) descLines.push('', pageUrl);
+  if (feedUrl) descLines.push(`RSS: ${feedUrl}`);
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//galmanhande//weekly-reminder//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Seoul',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:+0900',
+    'TZOFFSETTO:+0900',
+    'TZNAME:KST',
+    'END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    `UID:${WEEKLY_REMINDER_UID}`,
+    `DTSTAMP:${formatUtcStamp(date)}`,
+    `DTSTART;TZID=Asia/Seoul:${fri.startLocal}`,
+    `DTEND;TZID=Asia/Seoul:${fri.endLocal}`,
+    `RRULE:${WEEKLY_REMINDER_RRULE}`,
+    `SUMMARY:${escapeIcsText(WEEKLY_REMINDER_SUMMARY)}`,
+    `DESCRIPTION:${escapeIcsText(descLines.join('\n'))}`,
+    ...(pageUrl ? [`URL:${pageUrl}`] : []),
+    'CATEGORIES:갈만한데,주간알림',
+    'STATUS:CONFIRMED',
+    'TRANSP:OPAQUE',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:-PT10M',
+    `DESCRIPTION:${escapeIcsText('10분 뒤 갈만한데 주간 업데이트 — ' + WEEKLY_REMINDER_SUMMARY)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return `${lines.map(foldIcsLine).join('\r\n')}\r\n`;
+}
+
+/** 주간 반복 리마인더 .ics 검증 — RRULE·요일·시각(금 21:00 KST)·필수 항목. */
+export function validateWeeklyIcs(text) {
+  const issues = [];
+  const raw = String(text ?? '');
+  if (!raw.includes('\r\n')) issues.push('CRLF 줄바꿈 없음');
+  for (const line of raw.split('\r\n').filter((l) => l.length > 0)) {
+    const bytes = new TextEncoder().encode(line).length;
+    if (bytes > 75) issues.push(`75옥텟 초과: ${bytes}B ${line.slice(0, 30)}`);
+  }
+  const joined = raw.replace(/\r\n[ \t]/g, '');
+  const required = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:',
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Seoul',
+    'BEGIN:VEVENT',
+    'UID:',
+    'DTSTAMP:',
+    'DTSTART;TZID=Asia/Seoul:',
+    'DTEND;TZID=Asia/Seoul:',
+    'RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0',
+    'SUMMARY:',
+    'DESCRIPTION:',
+    'BEGIN:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  for (const token of required) {
+    if (!joined.includes(token)) issues.push(`필수 항목 없음: ${token}`);
+  }
+  if (!joined.includes('이번 주 GenRank 순위 업데이트')) issues.push('SUMMARY에 주간 업데이트 문구 없음');
+  const start = joined.match(/DTSTART;TZID=Asia\/Seoul:(\d{8}T)(\d{6})/);
+  const end = joined.match(/DTEND;TZID=Asia\/Seoul:(\d{8}T)(\d{6})/);
+  if (start && end) {
+    if (start[2] !== '210000') issues.push('시작 시각이 오후 9시가 아님');
+    if (end[2] <= start[2]) issues.push('종료 시각이 시작보다 이르거나 같음');
+    if (start[1] !== end[1]) issues.push('시작·종료 날짜가 다름');
+    const y = Number(start[1].slice(0, 4));
+    const m = Number(start[1].slice(4, 6));
+    const d = Number(start[1].slice(6, 8));
+    const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (day !== 5) issues.push('금요일이 아님');
+  }
+  return { ok: issues.length === 0, issues };
+}

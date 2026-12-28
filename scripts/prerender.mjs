@@ -8,7 +8,16 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildResult, genrankBadges } from '../src/lib/course.js';
 import { computeFindings, renderFindingsTeaser } from '../src/lib/findings.js';
-import { buildCourseIcs, icsFileName, nextSaturday } from '../src/lib/ics.js';
+import { buildCourseIcs, icsFileName, nextSaturday, buildWeeklyReminderIcs, validateWeeklyIcs } from '../src/lib/ics.js';
+import {
+  computeReceipt,
+  renderReceiptHtml,
+  blindSpotRowsForSelection,
+  renderBlindSpotTableHtml,
+  computeBlindSpotMatrix,
+  AI_BLINDSPOT_FORMULA,
+} from '../src/lib/receipt.js';
+import { buildFeedXml } from '../src/lib/feed.js';
 import {
   editionUrl,
   entityUrl,
@@ -29,6 +38,9 @@ const SITE_ORIGIN = 'https://et993382-droid.github.io/galmanhande';
 const WEEK = snapshot.meta?.measuredWeek ?? '2026-53';
 const WEEK_START = snapshot.meta?.weekStart ?? null;
 const OG_IMAGE = `${SITE_ORIGIN}/og-image.png?v=${WEEK}`;
+const RSS_FEED_NAME = 'feed.xml';
+const WEEKLY_ICS_NAME = 'galmanhande-weekly-friday.ics';
+const RSS_URL = `${SITE_ORIGIN}/${RSS_FEED_NAME}`;
 const BUILD_DATE = new Date();
 const SATURDAY = nextSaturday(BUILD_DATE);
 
@@ -96,6 +108,8 @@ for (const dep of catalog.departures) {
   }
 }
 const findingsData = computeFindings({ snapshot, catalog });
+const blindSpotDefault = blindSpotRowsForSelection({ snapshot, catalog, companionId: 'family', age: 'young' });
+const blindSpotMatrix = computeBlindSpotMatrix({ snapshot, catalog });
 
 const rankedByCategory = indexRankings(snapshot).index;
 const catName = (key) => GENRANK_CATEGORIES.find((c) => c.key === key)?.name ?? key;
@@ -213,6 +227,7 @@ function standalonePage({
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}" />
 <link rel="canonical" href="${escapeHtml(canonical)}" />
+<link rel="alternate" type="application/rss+xml" title="갈만한데 — 주말 시간 도둑 리포트 (측정 주 ${escapeHtml(WEEK)})" href="${prefix}${RSS_FEED_NAME}" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="갈만한데" />
@@ -238,6 +253,7 @@ ${body}
 <footer class="ssg-footer">
   <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')}). 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
   <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 홈</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a> · <a href="${prefix}compare/sangdo/family-young/">상도동 대표 비교</a></p>
+  <p class="ssg-utility"><a class="utility-link" href="${prefix}${WEEKLY_ICS_NAME}" download="${WEEKLY_ICS_NAME}">매주 금요일 밤 알림 받기 (.ics)</a> <a class="utility-link" href="${prefix}${RSS_FEED_NAME}" type="application/rss+xml">RSS 구독 (feed.xml)</a></p>
 </footer>
 </body>
 </html>
@@ -398,6 +414,10 @@ function renderComparePage(dep, prof) {
   const firstStop = route.stops[0];
   const dir = directionsLinks(dep, firstStop);
   const appUrl = appUrlFor(res);
+  const receipt = computeReceipt(res);
+  const receiptHtml = receipt ? renderReceiptHtml(receipt, { interactive: false }) : '';
+  const bsTable = blindSpotRowsForSelection({ snapshot, catalog, companionId: prof.companionId, age: prof.age });
+  const bsTableHtml = renderBlindSpotTableHtml(bsTable, { currentDepartureId: dep.id });
 
   // 이동 비교표
   const compareTable = `<div class="ssg-table-wrap"><table class="ssg-table">
@@ -512,6 +532,13 @@ ${
   <h2>이동 비교표 — ${escapeHtml(dep.name)} 출발 · ${escapeHtml(res.profileLabel)}</h2>
   ${compareTable}
   <p class="ssg-small">이동 시간은 직선거리를 도로 거리(×1.32)로 환산한 추정치이며 대중교통 ${'5 + 2.7×도로km'}분, 도보 14분/km, 차량 3 + 1.9×도로km분입니다. 주말 교통·대기 시간은 반영하지 않았습니다.</p>
+</section>
+
+<section class="ssg-section" id="receipt">
+  <h2>주말 시간 도둑 영수증 — ${escapeHtml(dep.name)} 출발 · ${escapeHtml(res.profileLabel)}</h2>
+  <p class="ssg-small">서울 인기 코스(AI 추천)를 그대로 따랐을 때 같은 출발지의 내 동네 동선보다 왕복 몇 분·몇 km를 더 쓰는지, 환승은 몇 번 더 하는지, GenRank ${escapeHtml(WEEK)} 순위 근거는 무엇인지 영수증 형태로 정리했습니다. 이동 시간·거리는 추정치입니다.</p>
+  ${receiptHtml}
+  ${bsTableHtml}
 </section>
 
 <section class="ssg-section">
@@ -787,6 +814,52 @@ ${tables(f.table)}`,
       `<a class="ssg-chip" href="${escapeHtml(editionUrl(WEEK, c.key))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} ${escapeHtml(c.name)} 에디션</a>`,
   ).join('');
 
+  // 역설 헤드라인 팩트 (실계산값)
+  const paradoxHtml = (findingsData.paradox ?? [])
+    .map(
+      (p, i) => `<article class="paradox-card" id="${escapeHtml(p.id)}">
+  <p class="paradox-kicker">역설 ${i + 1}</p>
+  <h3>${escapeHtml(p.title)}</h3>
+  <p class="paradox-stat">${escapeHtml(p.stat)}</p>
+  <p class="ssg-p">${escapeHtml(p.headline)}</p>
+  <p class="ssg-p">${escapeHtml(p.summary)}</p>
+  ${tables(p.table)}
+  <p class="ssg-small"><b>계산식</b> ${escapeHtml(p.formula)}</p>
+  <p class="ssg-small"><b>표본</b> ${escapeHtml(p.sample)} · 측정 주 <b>${escapeHtml(p.week)}</b></p>
+</article>`,
+    )
+    .join('\n');
+
+  // AI 출발지 맹점 지수 (출발지 6곳 × 프로필 5종)
+  const matrixTable = blindSpotMatrix
+    ? tables({
+        columns: ['출발지', ...blindSpotMatrix.profiles.map((p) => p.label)],
+        rows: catalog.departures.map((d) => {
+          const cells = blindSpotMatrix.profiles.map((p) => {
+            const row = p.rows.find((r) => r.departureId === d.id);
+            return row ? `${row.index} (${row.level})` : '-';
+          });
+          return { key: d.id, cells: [d.name, ...cells] };
+        }),
+      })
+    : '';
+  const receiptTable = blindSpotDefault
+    ? tables({
+        columns: ['출발지', 'AI 맹점 지수', '왕복 도둑맞은 시간', '추가 거리(왕복)', '환승 차이(편도)', '30분 내 도달'],
+        rows: blindSpotDefault.rows.map((r) => ({
+          key: r.departureId,
+          cells: [
+            r.departureName,
+            `${r.index} (${r.level})`,
+            formatMinutes(r.roundTripMinutes),
+            `${Math.round(r.roundTripKm * 10) / 10}km`,
+            r.transferGap ? `+${r.transferGap}회` : '없음',
+            `${r.reachWithin30Count}/${r.aiStopCount}곳`,
+          ],
+        })),
+      })
+    : '';
+
   const body = `<section class="ssg-hero">
   <p class="ssg-kicker">데이터 발견 리포트 · 측정 주 ${escapeHtml(WEEK)} · GenRank.com API v2 · ${escapeHtml(snapshot.meta?.collectedAt ?? '-')} 수집</p>
   <h1>이 서비스가 아니면 알 수 없던 사실 ${findingsData.findings.length}가지</h1>
@@ -799,6 +872,24 @@ ${tables(f.table)}`,
     <a class="ssg-cta" href="../findings/">이 리포트 (${escapeHtml(WEEK)})</a>
   </div>
   <div class="ssg-links">${editionLinks}</div>
+</section>
+
+<section class="ssg-section" id="paradox">
+  <h2>이번 주의 역설 — 숫자로 확인한 두 가지</h2>
+  <p class="ssg-p">GenRank ${escapeHtml(WEEK)} 스냅샷과 같은 이동 추정식으로 직접 계산한 값입니다. 순위가 높다고 가깝지 않고, 같은 상위 10위 명소라도 출발지에 따라 왕복 이동 시간이 크게 달라집니다.</p>
+  ${paradoxHtml}
+</section>
+
+<section class="ssg-section" id="blindspot">
+  <h2>AI 출발지 맹점 지수 (0~100) — 출발지 6곳 비교</h2>
+  <p class="ssg-p">출발지가 서울 인기 코스(AI 추천)를 그대로 따를 때 얼마나 손해를 보는지 <b>왕복 이동 시간 · 왕복 추가 거리 · 환승 차이 · 대중교통 30분 내 도착 비율</b>로 0~100점으로 계산했습니다. 점수가 높을수록 AI 추천 코스가 내 동네와 멀다는 뜻입니다. 직접 검색하거나 GPS로 고른 출발지도 앱에서 같은 식으로 실시간 계산됩니다.</p>
+  <p class="ssg-small"><b>산식</b> ${escapeHtml(AI_BLINDSPOT_FORMULA)}</p>
+  <h3>출발지 6곳 × 프로필 5종 — 맹점 지수(등급)</h3>
+  ${matrixTable}
+  <h3>주말 시간 도둑 영수증 요약 — ${escapeHtml(blindSpotDefault?.profileLabel ?? '아이랑 · 유치·초등저 (5~9세)')}</h3>
+  ${receiptTable}
+  <p class="ssg-small">왕복 도둑맞은 시간 = (서울 인기 코스 대중교통 시간 − 내 동네 동선 대중교통 시간) × 2 · 추가 이동 거리 = (서울 인기 코스 도로km − 내 동네 동선 도로km) × 2 · 모두 직선거리 기반 추정치 · 측정 주 ${escapeHtml(WEEK)}.</p>
+  <p class="ssg-small"><a href="../compare/sangdo/family-young/#receipt">상도동 대표 영수증 보기</a> · <a href="../">앱에서 내 출발지로 실시간 계산</a></p>
 </section>
 
 <section class="ssg-section">
@@ -849,6 +940,13 @@ function homeResultHtml(res) {
   const firstStop = route.stops[0];
   const dir = directionsLinks(res.departure, firstStop);
   const icsName = icsFileName(res, BUILD_DATE);
+  const receipt = computeReceipt(res);
+  const receiptBlock = receipt
+    ? `<div class="receipt-wrap" data-receipt-wrap="1">${renderReceiptHtml(receipt, { interactive: false })}${renderBlindSpotTableHtml(
+        blindSpotDefault,
+        { currentDepartureId: res.selection.departureId },
+      )}</div>`
+    : '';
   return `<div class="action-bar" aria-label="이 코스로 바로 하기">
   <a class="action-btn action-btn--primary" href="./calendar/sangdo-family-young.ics" download="${escapeHtml(icsName)}">캘린더에 추가 (.ics)</a>
   <span class="action-group"><span>출발지 → ${escapeHtml(firstStop.name)} 길찾기</span>
@@ -867,6 +965,7 @@ function homeResultHtml(res) {
   )} · ${escapeHtml(ai.totalTimeLabel)}</span></div>
   <p class="compare-note">${escapeHtml(compareSummaryNote(res))}</p>
 </section>
+${receiptBlock}
 ${staticCourseHtml(route, prefixFor(''), './')}
 ${staticCourseHtml(ai, prefixFor(''), './')}
 <p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 조건을 바꾸면 자바스크립트가 지도와 타임라인을 다시 그립니다.</p>`;
@@ -932,6 +1031,24 @@ function findingsBlockHtml(data) {
 </div>`;
 }
 
+function paradoxBlockHtml(data) {
+  const facts = data.paradox ?? [];
+  if (facts.length === 0) return '';
+  return `<div class="ssg-block" id="ssg-paradox">
+  <h2 class="ssg-h2">이번 주의 역설 — ${escapeHtml(String(facts.length))}가지</h2>
+  <p class="ssg-sub">GenRank ${escapeHtml(WEEK)} 스냅샷과 같은 이동 추정식으로 계산한 실제 값 · <a href="./findings/#paradox">계산식·표 전체 보기</a></p>
+  ${facts
+    .map(
+      (p) => `<div class="paradox-mini">
+    <p class="paradox-kicker">역설</p>
+    <p class="paradox-mini-stat">${escapeHtml(p.stat)}</p>
+    <p class="ssg-p">${escapeHtml(p.summary)}</p>
+  </div>`,
+    )
+    .join('')}
+</div>`;
+}
+
 function homeSsgHtml() {
   const places = matchedPlaceIds
     .map((id) => {
@@ -955,7 +1072,23 @@ function homeSsgHtml() {
     (c) =>
       `<a class="ssg-chip" href="${escapeHtml(editionUrl(WEEK, c.key))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} ${escapeHtml(c.name)} 에디션</a>`,
   ).join('');
-  return `${findingsBlockHtml(findingsData)}
+  return `${paradoxBlockHtml(findingsData)}${findingsBlockHtml(findingsData)}
+<div class="ssg-block">
+  <h2 class="ssg-h2">주말 시간 도둑 영수증 · AI 출발지 맹점 지수</h2>
+  <p class="ssg-sub">같은 출발지에서 서울 인기 코스(AI 추천)와 내 동네 동선을 비교한 값을 영수증 한 장으로 정리합니다. 맹점 지수는 0~100이며 높을수록 AI 추천 코스가 내 동네와 멀다는 뜻입니다.</p>
+  <p class="ssg-small"><b>산식</b> ${escapeHtml(AI_BLINDSPOT_FORMULA)}</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>출발지</th><th>맹점 지수</th><th>왕복 도둑맞은 시간</th><th>추가 거리(왕복)</th><th>30분 내 도달</th></tr></thead>
+    <tbody>${(blindSpotDefault?.rows ?? [])
+      .map(
+        (r) => `<tr><td data-label="출발지"><b>${escapeHtml(r.departureName)}</b></td><td data-label="맹점 지수">${r.index} (${escapeHtml(r.level)})</td><td data-label="왕복 도둑맞은 시간">${escapeHtml(
+          formatMinutes(r.roundTripMinutes),
+        )}</td><td data-label="추가 거리(왕복)">${Math.round(r.roundTripKm * 10) / 10}km</td><td data-label="30분 내 도달">${r.reachWithin30Count}/${r.aiStopCount}곳</td></tr>`,
+      )
+      .join('')}</tbody>
+  </table></div>
+  <p class="ssg-small"><a href="./findings/#blindspot">출발지 6곳 × 프로필 5종 맹점 지수 표</a> · <a href="./compare/sangdo/family-young/#receipt">상도동 대표 영수증</a></p>
+</div>
 <div class="ssg-block">
   <h2 class="ssg-h2">기본 조건 코스 요약 — ${escapeHtml(defaultRes.departure.name)} 출발 · ${escapeHtml(defaultRes.profileLabel)}</h2>
   <table class="ssg-table">
@@ -1043,6 +1176,34 @@ function main() {
   const findingsOut = renderFindingsPage();
   writePage(findingsOut.relDir, findingsOut.html);
 
+  // 4-1) 주간 반복 리마인더 .ics (매주 금요일 21:00 KST)
+  const weeklyIcs = buildWeeklyReminderIcs({
+    date: BUILD_DATE,
+    pageUrl: `${SITE_ORIGIN}/`,
+    feedUrl: RSS_URL,
+    week: WEEK,
+  });
+  const weeklyCheck = validateWeeklyIcs(weeklyIcs);
+  if (!weeklyCheck.ok) {
+    console.error('[prerender] 주간 .ics 검증 실패:', weeklyCheck.issues);
+    process.exit(1);
+  }
+  writeFileSync(join(docsDir, WEEKLY_ICS_NAME), weeklyIcs);
+
+  // 4-2) 정적 RSS 피드 (feed.xml)
+  const defaultReceipt = computeReceipt(defaultRes);
+  const feedXml = buildFeedXml({
+    week: WEEK,
+    siteOrigin: SITE_ORIGIN,
+    findingsData,
+    blindSpotTable: blindSpotDefault,
+    receipt: defaultReceipt,
+    compareHref: 'compare/sangdo/family-young/',
+    collectedAtTime: snapshot.meta?.collectedAtTime ?? null,
+    weeklyIcsName: WEEKLY_ICS_NAME,
+  });
+  writeFileSync(join(docsDir, RSS_FEED_NAME), feedXml);
+
   // 5) sitemap · robots
   const urls = [
     { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
@@ -1066,9 +1227,20 @@ function main() {
     totalHtml: 1 + compareUrls.length + placeUrls.length + 1,
     sitemapUrls: urls.length,
     findings: findingsData.findings.map((f) => ({ id: f.id, stat: f.stat })),
+    paradox: (findingsData.paradox ?? []).map((p) => ({ id: p.id, stat: p.stat })),
+    blindSpot: blindSpotDefault?.rows?.map((r) => ({ departureId: r.departureId, index: r.index })) ?? [],
+    receipt: defaultReceipt
+      ? {
+          roundTripMinutes: defaultReceipt.stolen.roundTripMinutes,
+          roundTripKm: defaultReceipt.stolen.roundTripKm,
+          blindSpotIndex: defaultReceipt.blindSpot?.index ?? null,
+        }
+      : null,
+    rss: RSS_FEED_NAME,
+    weeklyIcs: WEEKLY_ICS_NAME,
   };
   writeFileSync(join(docsDir, 'ssg-manifest.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL`);
+  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL · ${RSS_FEED_NAME} · ${WEEKLY_ICS_NAME}`);
   for (const f of summary.findings) console.log(`  · ${f.id}: ${f.stat}`);
 }
 

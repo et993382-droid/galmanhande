@@ -6,6 +6,7 @@
 <title>데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데</title>
 <meta name="description" content="GenRank 2026-53 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 3칸을 실제 계산식·표본과 함께 정리했습니다." />
 <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/findings/" />
+<link rel="alternate" type="application/rss+xml" title="갈만한데 — 주말 시간 도둑 리포트 (측정 주 2026-53)" href="../feed.xml" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="갈만한데" />
@@ -20,7 +21,7 @@
 <meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="../assets/index-BuhMpZqz.css" />
+<link rel="stylesheet" href="../assets/index-BQeuViOl.css" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Report","name":"데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데","description":"GenRank 2026-53 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 3칸을 실제 계산식·표본과 함께 정리했습니다.","url":"https://et993382-droid.github.io/galmanhande/findings/","inLanguage":"ko-KR","datePublished":"2026-12-27"}</script>
 </head>
 <body class="ssg-body">
@@ -44,6 +45,43 @@
     <a class="ssg-cta" href="../findings/">이 리포트 (2026-53)</a>
   </div>
   <div class="ssg-links"><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 관광 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 쇼핑 거리 및 쇼핑 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 박물관 및 문화 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 엔터테인먼트 시설 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 문화 이벤트 에디션</a></div>
+</section>
+
+<section class="ssg-section" id="paradox">
+  <h2>이번 주의 역설 — 숫자로 확인한 두 가지</h2>
+  <p class="ssg-p">GenRank 2026-53 스냅샷과 같은 이동 추정식으로 직접 계산한 값입니다. 순위가 높다고 가깝지 않고, 같은 상위 10위 명소라도 출발지에 따라 왕복 이동 시간이 크게 달라집니다.</p>
+  <article class="paradox-card" id="roundtrip-2h">
+  <p class="paradox-kicker">역설 1</p>
+  <h3>같은 GenRank 상위 10위 명소, 출발지에 따라 대중교통 왕복 2시간 이상이 0곳에서 10곳</h3>
+  <p class="paradox-stat">강남역·상도동·서울역 0곳 · 홍대입구 1곳 · 판교역 9곳 · 수원역 10곳</p>
+  <p class="ssg-p">GenRank 2026-53 관광·문화·쇼핑 10위 안 서울 명소 10곳 중 대중교통 왕복 2시간(편도 60분) 이상인 곳 — 출발지 6곳 비교</p>
+  <p class="ssg-p">같은 GenRank 2026-53 상위 10위 서울 명소 10곳인데, 출발지만 바꾸면 대중교통 왕복 2시간 이상인 곳이 0곳(강남역)에서 10곳(수원역)까지 벌어집니다. 상도동·서울역·강남역에서는 한 곳도 왕복 2시간을 넘지 않습니다. 수원역에서는 10/10곳이 왕복 2시간 이상입니다. &#39;서울 인기 명소&#39;라는 같은 목록을 두고도 출발지에 따라 주말 하루가 통째로 사라지는 곳이 10곳이나 된다는 뜻입니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>왕복 2시간 이상</th><th>비율</th><th>해당 장소(편도 분)</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="왕복 2시간 이상">0/10곳</td><td data-label="비율">0%</td><td data-label="해당 장소(편도 분)">없음</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="왕복 2시간 이상">0/10곳</td><td data-label="비율">0%</td><td data-label="해당 장소(편도 분)">없음</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="왕복 2시간 이상">0/10곳</td><td data-label="비율">0%</td><td data-label="해당 장소(편도 분)">없음</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="왕복 2시간 이상">1/10곳</td><td data-label="비율">10%</td><td data-label="해당 장소(편도 분)">롯데월드몰(64분)</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="왕복 2시간 이상">9/10곳</td><td data-label="비율">90%</td><td data-label="해당 장소(편도 분)">경복궁(90분), 명동(83분), 광장시장(83분), 여의도 더현대 서울(83분), 남대문시장(82분), N서울타워(78분), 국립중앙박물관(71분), 서울숲(68분), 신세계백화점 강남점(61분)</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="왕복 2시간 이상">10/10곳</td><td data-label="비율">100%</td><td data-label="해당 장소(편도 분)">경복궁(130분), 광장시장(126분), 명동(123분), 남대문시장(122분), N서울타워(118분), 서울숲(116분), 여의도 더현대 서울(111분), 국립중앙박물관(108분), 롯데월드몰(108분), 신세계백화점 강남점(101분)</td></tr></tbody></table></div>
+  <p class="ssg-small"><b>계산식</b> 출발지 → 장소 직선거리(Haversine) → 도로km = 직선km × 1.32 → 대중교통 편도 = 5 + 2.7 × 도로km분(직선 0.9km 미만은 도보 14분/km) × 2 ≥ 120분. 장소 수 ÷ 표본 장소 수.</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 10곳(중복 제거) × 대표 출발지 6곳 · 측정 주 <b>2026-53</b></p>
+</article>
+<article class="paradox-card" id="rank-time-inversion">
+  <p class="paradox-kicker">역설 2</p>
+  <h3>순위가 높다고 가깝지 않다 — 같은 카테고리에서 순위 낮은 명소가 더 가까운 역전</h3>
+  <p class="paradox-stat">홍대입구 쇼핑: 7위 롯데월드몰 64분 vs 8위 여의도 더현대 서울 17분 → 47분 역전</p>
+  <p class="ssg-p">홍대입구에서 쇼핑 7위 롯데월드몰(64분)보다 8위 여의도 더현대 서울(17분)이 47분 더 가깝습니다</p>
+  <p class="ssg-p">같은 출발지·같은 카테고리 안에서도 GenRank 순위가 높은 곳이 더 멀 수 있습니다. 홍대입구에서 쇼핑 7위 롯데월드몰은 대중교통 64분, 8위 여의도 더현대 서울은 17분으로 순위가 1계단 낮은 곳이 47분 더 가깝습니다. 같은 관광 명소 1위 N서울타워도 서울역 11분에서 수원역 118분까지 107분 차이가 납니다. 순위만 보고 출발지를 묻지 않으면 이런 역전을 놓칩니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>카테고리</th><th>높은 순위</th><th>낮은 순위</th><th>역전 차이(분)</th></tr></thead><tbody><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="카테고리">쇼핑</td><td data-label="높은 순위">7위 롯데월드몰 · 64분</td><td data-label="낮은 순위">8위 여의도 더현대 서울 · 17분</td><td data-label="역전 차이(분)">47분</td></tr><tr><td data-label="출발지"><b>상도동</b></td><td data-label="카테고리">쇼핑</td><td data-label="높은 순위">7위 롯데월드몰 · 54분</td><td data-label="낮은 순위">8위 여의도 더현대 서울 · 16분</td><td data-label="역전 차이(분)">38분</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="카테고리">쇼핑</td><td data-label="높은 순위">7위 롯데월드몰 · 50분</td><td data-label="낮은 순위">10위 남대문시장 · 12분</td><td data-label="역전 차이(분)">38분</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="카테고리">쇼핑</td><td data-label="높은 순위">2위 명동 · 83분</td><td data-label="낮은 순위">7위 롯데월드몰 · 52분</td><td data-label="역전 차이(분)">31분</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="카테고리">쇼핑</td><td data-label="높은 순위">3위 광장시장 · 126분</td><td data-label="낮은 순위">7위 롯데월드몰 · 108분</td><td data-label="역전 차이(분)">18분</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="카테고리">관광 명소</td><td data-label="높은 순위">1위 N서울타워 · 78분</td><td data-label="낮은 순위">2위 서울숲 · 68분</td><td data-label="역전 차이(분)">10분</td></tr></tbody></table></div>
+  <p class="ssg-small"><b>계산식</b> 같은 출발지·같은 카테고리에서 높은 순위 장소의 편도 대중교통 시간 − 낮은 순위 장소의 편도 시간 &gt; 0인 쌍의 차이. 가장 큰 역전 하나를 헤드라인으로 사용. 편도 시간 = 5 + 2.7 × 도로km분(직선km × 1.32).</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광·문화·쇼핑 10위 안 매칭 서울 명소 10곳 × 대표 출발지 6곳, 같은 카테고리 안 순위 쌍(높은 순위 &lt; 낮은 순위)마다 편도 대중교통 시간 비교 · 측정 주 <b>2026-53</b></p>
+</article>
+</section>
+
+<section class="ssg-section" id="blindspot">
+  <h2>AI 출발지 맹점 지수 (0~100) — 출발지 6곳 비교</h2>
+  <p class="ssg-p">출발지가 서울 인기 코스(AI 추천)를 그대로 따를 때 얼마나 손해를 보는지 <b>왕복 이동 시간 · 왕복 추가 거리 · 환승 차이 · 대중교통 30분 내 도착 비율</b>로 0~100점으로 계산했습니다. 점수가 높을수록 AI 추천 코스가 내 동네와 멀다는 뜻입니다. 직접 검색하거나 GPS로 고른 출발지도 앱에서 같은 식으로 실시간 계산됩니다.</p>
+  <p class="ssg-small"><b>산식</b> AI 출발지 맹점 지수 = 100 × clamp(0.40 × min(1, 왕복 추가시간 ÷ 180분) + 0.25 × min(1, 왕복 추가거리 ÷ 80km) + 0.15 × min(1, 환승 차이 ÷ 4회) + 0.20 × (1 − 서울 인기 코스 장소 중 대중교통 30분 내 도달 비율), 0, 1)</p>
+  <h3>출발지 6곳 × 프로필 5종 — 맹점 지수(등급)</h3>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>유아</th><th>유치·초등저</th><th>초등고+</th><th>커플</th><th>친구</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="유아">43.3 (보통)</td><td data-label="유치·초등저">41.4 (보통)</td><td data-label="초등고+">16.6 (낮음)</td><td data-label="커플">41.7 (보통)</td><td data-label="친구">21.1 (보통)</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="유아">3.4 (낮음)</td><td data-label="유치·초등저">12.4 (낮음)</td><td data-label="초등고+">14.6 (낮음)</td><td data-label="커플">9 (낮음)</td><td data-label="친구">9.9 (낮음)</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="유아">43.6 (보통)</td><td data-label="유치·초등저">51.8 (높음)</td><td data-label="초등고+">30.1 (보통)</td><td data-label="커플">48.4 (높음)</td><td data-label="친구">49.1 (높음)</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="유아">9.3 (낮음)</td><td data-label="유치·초등저">18.4 (낮음)</td><td data-label="초등고+">25.5 (보통)</td><td data-label="커플">17 (낮음)</td><td data-label="친구">0 (낮음)</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="유아">78.8 (매우 높음)</td><td data-label="유치·초등저">88.2 (매우 높음)</td><td data-label="초등고+">79.8 (매우 높음)</td><td data-label="커플">85.9 (매우 높음)</td><td data-label="친구">85.9 (매우 높음)</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="유아">92.5 (매우 높음)</td><td data-label="유치·초등저">92.5 (매우 높음)</td><td data-label="초등고+">92.5 (매우 높음)</td><td data-label="커플">92.5 (매우 높음)</td><td data-label="친구">92.5 (매우 높음)</td></tr></tbody></table></div>
+  <h3>주말 시간 도둑 영수증 요약 — 아이랑 · 유치·초등저 (5~9세)</h3>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>AI 맹점 지수</th><th>왕복 도둑맞은 시간</th><th>추가 거리(왕복)</th><th>환승 차이(편도)</th><th>30분 내 도달</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="AI 맹점 지수">41.4 (보통)</td><td data-label="왕복 도둑맞은 시간">1시간 12분</td><td data-label="추가 거리(왕복)">26.6km</td><td data-label="환승 차이(편도)">+1회</td><td data-label="30분 내 도달">1/3곳</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="AI 맹점 지수">12.4 (낮음)</td><td data-label="왕복 도둑맞은 시간">36분</td><td data-label="추가 거리(왕복)">14.2km</td><td data-label="환승 차이(편도)">없음</td><td data-label="30분 내 도달">3/3곳</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="AI 맹점 지수">51.8 (높음)</td><td data-label="왕복 도둑맞은 시간">1시간 22분</td><td data-label="추가 거리(왕복)">31.4km</td><td data-label="환승 차이(편도)">+1회</td><td data-label="30분 내 도달">0/3곳</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="AI 맹점 지수">18.4 (낮음)</td><td data-label="왕복 도둑맞은 시간">52분</td><td data-label="추가 거리(왕복)">22km</td><td data-label="환승 차이(편도)">없음</td><td data-label="30분 내 도달">3/3곳</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="AI 맹점 지수">88.2 (매우 높음)</td><td data-label="왕복 도둑맞은 시간">3시간 14분</td><td data-label="추가 거리(왕복)">66.2km</td><td data-label="환승 차이(편도)">+2회</td><td data-label="30분 내 도달">0/3곳</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="AI 맹점 지수">92.5 (매우 높음)</td><td data-label="왕복 도둑맞은 시간">4시간 30분</td><td data-label="추가 거리(왕복)">96.4km</td><td data-label="환승 차이(편도)">+2회</td><td data-label="30분 내 도달">0/3곳</td></tr></tbody></table></div>
+  <p class="ssg-small">왕복 도둑맞은 시간 = (서울 인기 코스 대중교통 시간 − 내 동네 동선 대중교통 시간) × 2 · 추가 이동 거리 = (서울 인기 코스 도로km − 내 동네 동선 도로km) × 2 · 모두 직선거리 기반 추정치 · 측정 주 2026-53.</p>
+  <p class="ssg-small"><a href="../compare/sangdo/family-young/#receipt">상도동 대표 영수증 보기</a> · <a href="../">앱에서 내 출발지로 실시간 계산</a></p>
 </section>
 
 <section class="ssg-section">
@@ -111,6 +149,7 @@
 <footer class="ssg-footer">
   <p>측정 주 2026-53 (주 시작 2026-12-27) · 순위 출처: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 2026-12-27). 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
   <p>지도 © OpenStreetMap contributors · <a href="../">갈만한데 홈</a> · <a href="../findings/">데이터 발견 전체 리포트</a> · <a href="../compare/sangdo/family-young/">상도동 대표 비교</a></p>
+  <p class="ssg-utility"><a class="utility-link" href="../galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a> <a class="utility-link" href="../feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a></p>
 </footer>
 </body>
 </html>

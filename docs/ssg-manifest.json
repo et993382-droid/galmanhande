@@ -22,5 +22,48 @@
       "id": "genrank-weight-flips",
       "stat": "15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동"
     }
-  ]
+  ],
+  "paradox": [
+    {
+      "id": "roundtrip-2h",
+      "stat": "강남역·상도동·서울역 0곳 · 홍대입구 1곳 · 판교역 9곳 · 수원역 10곳"
+    },
+    {
+      "id": "rank-time-inversion",
+      "stat": "홍대입구 쇼핑: 7위 롯데월드몰 64분 vs 8위 여의도 더현대 서울 17분 → 47분 역전"
+    }
+  ],
+  "blindSpot": [
+    {
+      "departureId": "sangdo",
+      "index": 41.4
+    },
+    {
+      "departureId": "seoul",
+      "index": 12.4
+    },
+    {
+      "departureId": "gangnam",
+      "index": 51.8
+    },
+    {
+      "departureId": "hongdae",
+      "index": 18.4
+    },
+    {
+      "departureId": "pangyo",
+      "index": 88.2
+    },
+    {
+      "departureId": "suwon",
+      "index": 92.5
+    }
+  ],
+  "receipt": {
+    "roundTripMinutes": 72,
+    "roundTripKm": 26.6,
+    "blindSpotIndex": 41.4
+  },
+  "rss": "feed.xml",
+  "weeklyIcs": "galmanhande-weekly-friday.ics"
 }

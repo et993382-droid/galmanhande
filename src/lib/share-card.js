@@ -2,6 +2,7 @@
 // 흰 바탕 · 1px 헤어라인 · 내 동네 동선 블루(#2563EB) · 서울 인기 코스 오렌지브라운(#C2410C).
 
 import { formatKm, formatMinutes, formatLegSummary } from './format.js';
+import { computeReceipt } from './receipt.js';
 
 const W = 1080;
 const H = 1350;
@@ -318,6 +319,313 @@ export async function downloadShareCard(res) {
   const a = document.createElement('a');
   a.href = url;
   a.download = shareCardFilename(res);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return { filename: a.download, bytes: blob.size };
+}
+
+/* ── 주말 시간 도둑 영수증 카드 (감열지 스타일 PNG 1080×1350) ────────── */
+
+const RECEIPT_W = 1080;
+const RECEIPT_H = 1350;
+const PAPER = '#FFFDF8';
+const DESK = '#EFECE3';
+const RECEIPT_INK = '#1F2933';
+const RECEIPT_MUTED = '#5B5347';
+const RECEIPT_FAINT = '#8A8272';
+const RECEIPT_RULE = '#CFC7B6';
+const MONO = "'IBM Plex Mono', 'D2Coding', 'Courier New', ui-monospace, monospace";
+
+function drawZigzag(ctx, x0, x1, y, height, dir, color) {
+  const teeth = 28;
+  const tw = (x1 - x0) / teeth;
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  for (let i = 0; i < teeth; i += 1) {
+    ctx.lineTo(x0 + tw * (i + 0.5), y + dir * height);
+    ctx.lineTo(x0 + tw * (i + 1), y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawDashedRule(ctx, x0, x1, y, { dash = [10, 8], color = RECEIPT_RULE, width = 2 } = {}) {
+  ctx.save();
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  ctx.lineTo(x1, y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawReceiptRow(ctx, label, value, { x0, x1, y, labelSize = 23, valueSize = 24, valueColor = RECEIPT_INK, labelWeight = 600, valueWeight = 800 } = {}) {
+  ctx.font = `${valueWeight} ${valueSize}px ${MONO}`;
+  const vw = ctx.measureText(value).width;
+  const vx = x1 - vw;
+  ctx.fillStyle = valueColor;
+  ctx.textAlign = 'left';
+  ctx.fillText(value, vx, y);
+  ctx.font = `${labelWeight} ${labelSize}px ${FONT}`;
+  ctx.fillStyle = RECEIPT_MUTED;
+  ctx.fillText(fitText(ctx, label, x1 - x0 - vw - 36), x0, y);
+  const lw = ctx.measureText(fitText(ctx, label, x1 - x0 - vw - 36)).width;
+  // 점선 리더
+  ctx.save();
+  ctx.setLineDash([2, 7]);
+  ctx.strokeStyle = RECEIPT_RULE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0 + lw + 12, y - 5);
+  ctx.lineTo(vx - 12, y - 5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function wrapText(ctx, text, maxWidth, maxLines = 2) {
+  const words = String(text).split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(next).width <= maxWidth) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      cur = w;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines) {
+    const rest = lines[maxLines - 1];
+    lines[maxLines - 1] = fitText(ctx, rest, maxWidth);
+  }
+  return lines;
+}
+
+/** 주말 시간 도둑 영수증 PNG 캔버스 (1080×1350, 감열지 스타일). */
+export async function buildReceiptCanvas(res) {
+  const receipt = computeReceipt(res);
+  if (!receipt) throw new Error('영수증으로 만들 결과가 없습니다');
+  try {
+    if (document.fonts?.load) {
+      await Promise.all([
+        document.fonts.load(`900 52px ${FONT}`, '주말 시간 도둑 영수증'),
+        document.fonts.load(`800 24px ${MONO}`, '0123456789'),
+        document.fonts.load(`600 23px ${FONT}`, '서울 인기 코스'),
+      ]);
+    }
+    await document.fonts?.ready;
+  } catch {
+    /* 폰트를 못 불러오면 시스템 글꼴로 그린다 */
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = RECEIPT_W;
+  canvas.height = RECEIPT_H;
+  const ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'alphabetic';
+
+  // 책상 위 감열지
+  ctx.fillStyle = DESK;
+  ctx.fillRect(0, 0, RECEIPT_W, RECEIPT_H);
+  const px0 = 84;
+  const px1 = RECEIPT_W - 84;
+  const pyTop = 64;
+  const pyBottom = RECEIPT_H - 64;
+  const zig = 14;
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(px0, pyTop, px1 - px0, pyBottom - pyTop);
+  drawZigzag(ctx, px0, px1, pyTop, zig, -1, PAPER);
+  drawZigzag(ctx, px0, px1, pyBottom, zig, 1, PAPER);
+
+  const x0 = px0 + 64;
+  const x1 = px1 - 64;
+  const cw = x1 - x0;
+
+  // 상단 영수증 헤더
+  ctx.textAlign = 'left';
+  ctx.font = `700 20px ${MONO}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  ctx.fillText('GALMANHANDE · WEEKEND RECEIPT', x0, 124);
+  ctx.font = `900 52px ${FONT}`;
+  ctx.fillStyle = RECEIPT_INK;
+  ctx.fillText('주말 시간 도둑 영수증', x0, 194);
+  ctx.font = `600 22px ${FONT}`;
+  ctx.fillStyle = RECEIPT_MUTED;
+  ctx.fillText(
+    fitText(ctx, `측정 주 ${receipt.week ?? '-'} · ${receipt.departureName} 출발 · ${receipt.profileLabel}`, cw),
+    x0,
+    236,
+  );
+  drawDashedRule(ctx, x0, x1, 266);
+
+  // 서울 인기 코스
+  ctx.font = `800 26px ${FONT}`;
+  ctx.fillStyle = AI_DEEP;
+  ctx.fillText(receipt.ai.label, x0, 318);
+  ctx.font = `800 25px ${MONO}`;
+  ctx.fillStyle = AI_DEEP;
+  const aiVal = `${receipt.ai.totalKmLabel} · ${receipt.ai.totalTimeLabel}`;
+  rightText(ctx, aiVal, x1, 318);
+  ctx.font = `700 21px ${FONT}`;
+  ctx.fillStyle = RECEIPT_INK;
+  ctx.fillText(fitText(ctx, receipt.ai.stopsText, cw), x0, 356);
+  ctx.font = `500 18px ${FONT}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  ctx.fillText(`대중교통 기준 · ${receipt.ai.transfersLabel}`, x0, 386);
+
+  // 내 동네 동선
+  ctx.font = `800 26px ${FONT}`;
+  ctx.fillStyle = BLUE_DEEP;
+  ctx.fillText(receipt.route.label, x0, 440);
+  ctx.font = `800 25px ${MONO}`;
+  ctx.fillStyle = BLUE_DEEP;
+  rightText(ctx, `${receipt.route.totalKmLabel} · ${receipt.route.totalTimeLabel}`, x1, 440);
+  ctx.font = `700 21px ${FONT}`;
+  ctx.fillStyle = RECEIPT_INK;
+  ctx.fillText(fitText(ctx, receipt.route.stopsText, cw), x0, 478);
+  ctx.font = `500 18px ${FONT}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  ctx.fillText(`대중교통 기준 · ${receipt.route.transfersLabel}`, x0, 508);
+
+  // 절취선 (이중)
+  drawDashedRule(ctx, x0, x1, 534, { width: 3 });
+  drawDashedRule(ctx, x0, x1, 542, { width: 3 });
+  ctx.fillStyle = DESK;
+  for (const nx of [px0, px1]) {
+    ctx.beginPath();
+    ctx.arc(nx, 538, 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 왕복 도둑맞은 시간 (하이라이트)
+  ctx.font = `800 24px ${FONT}`;
+  ctx.fillStyle = RECEIPT_MUTED;
+  ctx.fillText('왕복 도둑맞은 시간', x0, 602);
+  ctx.font = `900 58px ${FONT}`;
+  ctx.fillStyle = receipt.same ? BLUE_DEEP : AI;
+  rightText(ctx, receipt.stolen.roundTripMinutesLabel, x1, 610);
+  ctx.font = `600 19px ${MONO}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  rightText(ctx, `편도 ${receipt.stolen.oneWayMinutes}분 × 2 = ${receipt.stolen.roundTripMinutes}분 (추정)`, x1, 640);
+
+  // 영수증 항목 줄
+  drawReceiptRow(ctx, '추가 이동 거리 (왕복)', `${receipt.stolen.roundTripKmLabel} (편도 ${receipt.stolen.oneWayKm}km)`, {
+    x0,
+    x1,
+    y: 690,
+    valueColor: RECEIPT_INK,
+  });
+  drawReceiptRow(ctx, '환승 차이 (편도)', receipt.stolen.transferGapLabel, { x0, x1, y: 728 });
+  const bs = receipt.blindSpot;
+  drawReceiptRow(
+    ctx,
+    'AI 출발지 맹점 지수',
+    bs ? `${bs.index} / 100 · ${bs.level}` : '-',
+    { x0, x1, y: 766, valueColor: bs && bs.tone !== 'low' ? AI_DEEP : BLUE_DEEP },
+  );
+  if (bs) {
+    const barY = 786;
+    const barH = 12;
+    roundRect(ctx, x0, barY, cw, barH, 6);
+    ctx.fillStyle = '#ECE6D9';
+    ctx.fill();
+    const fillW = Math.max(barH, (cw * Math.max(0, Math.min(100, bs.index))) / 100);
+    roundRect(ctx, x0, barY, fillW, barH, 6);
+    ctx.fillStyle = bs.tone === 'low' ? BLUE : AI;
+    ctx.fill();
+  }
+
+  drawDashedRule(ctx, x0, x1, 824);
+
+  // GenRank 순위 근거
+  ctx.font = `800 20px ${FONT}`;
+  ctx.fillStyle = RECEIPT_MUTED;
+  ctx.fillText(`GenRank 순위 근거 · 측정 주 ${receipt.week ?? '-'}`, x0, 862);
+  let by = 898;
+  for (const g of receipt.genrankBasis.slice(0, 3)) {
+    ctx.font = `800 20px ${FONT}`;
+    ctx.fillStyle = RECEIPT_INK;
+    const name = g.name;
+    ctx.fillText(name, x0, by);
+    const nw = ctx.measureText(name).width;
+    ctx.font = `600 19px ${FONT}`;
+    ctx.fillStyle = RECEIPT_MUTED;
+    const detail =
+      g.rank === null
+        ? 'GenRank 순위권 밖 (0점 가정)'
+        : `${g.categoryShort} ${g.rank}위 · ${g.score}점 · ${
+            Number.isFinite(g.previousRank)
+              ? g.previousRank > g.rank
+                ? `지난주 ${g.previousRank}위 (▲${g.previousRank - g.rank})`
+                : g.previousRank < g.rank
+                  ? `지난주 ${g.previousRank}위 (▼${g.rank - g.previousRank})`
+                  : `지난주 ${g.previousRank}위 (변동 없음)`
+              : '지난주 순위 없음'
+          }`;
+    ctx.fillText(fitText(ctx, detail, cw - nw - 14), x0 + nw + 14, by);
+    by += 32;
+  }
+
+  drawDashedRule(ctx, x0, x1, 1000);
+
+  // 한 줄 결론
+  ctx.font = `700 22px ${FONT}`;
+  ctx.fillStyle = RECEIPT_INK;
+  const lines = wrapText(ctx, receipt.verdict, cw, 2);
+  let vy = 1040;
+  for (const line of lines) {
+    ctx.fillText(line, x0, vy);
+    vy += 32;
+  }
+
+  // 각주
+  ctx.font = `500 17px ${FONT}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  ctx.fillText('이동 시간·거리는 직선거리 기반 추정치 · 출처 GenRank.com API v2', x0, 1120);
+  ctx.fillText('맹점 지수 산식: 0.40×왕복시간 + 0.25×왕복거리 + 0.15×환승 + 0.20×30분 밖 (0~100)', x0, 1148);
+  ctx.font = `700 18px ${FONT}`;
+  ctx.fillStyle = RECEIPT_MUTED;
+  ctx.fillText('갈만한데 · et993382-droid.github.io/galmanhande', x0, 1198);
+  ctx.font = `700 18px ${MONO}`;
+  ctx.fillStyle = RECEIPT_INK;
+  rightText(ctx, `측정 주 ${receipt.week ?? '-'}`, x1, 1198);
+  drawDashedRule(ctx, x0, x1, 1228);
+  ctx.font = `600 17px ${FONT}`;
+  ctx.fillStyle = RECEIPT_FAINT;
+  ctx.textAlign = 'center';
+  ctx.fillText('감열지 영수증 스타일 · 갈만한데 · GenRank 개발·영상 공모전 2027', (x0 + x1) / 2, 1262);
+  ctx.textAlign = 'left';
+
+  return canvas;
+}
+
+export function receiptCardFilename(res) {
+  const age = res.ageBand ? `-${res.ageBand.id}` : '';
+  return `galmanhande-receipt-${res.departure.id}-${res.companion.id}${age}.png`;
+}
+
+export async function receiptCardDataUrl(res) {
+  const canvas = await buildReceiptCanvas(res);
+  return canvas.toDataURL('image/png');
+}
+
+export async function downloadReceiptCard(res) {
+  const canvas = await buildReceiptCanvas(res);
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG 생성 실패'))), 'image/png');
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = receiptCardFilename(res);
   document.body.appendChild(a);
   a.click();
   a.remove();
