@@ -4,6 +4,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { escapeHtml, formatLegSummary } from './format.js';
+import { editionUrl, entityUrl } from './genrank.js';
 
 const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTR =
@@ -20,12 +21,19 @@ function markerIcon(html, className) {
   });
 }
 
-function popupHtml(stop, kind, fromLabel) {
+function popupHtml(stop, kind, fromLabel, week) {
   const kindLabel = kind === 'ai' ? '서울 인기 코스' : '내 동네 동선';
   const badges = (stop.genrank ?? [])
     .slice(0, 2)
-    .map((g) => `${escapeHtml(g.categoryName)} ${g.rank}위`)
+    .map((g) => {
+      const text = `${escapeHtml(g.categoryName)} ${g.rank}위`;
+      const href = editionUrl(week, g.categoryKey);
+      return href
+        ? `<a class="g-pop-gr" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+        : text;
+    })
     .join(' · ');
+  const brandHref = entityUrl(stop.genrankSlug ?? stop.genrank?.[0]?.placeId);
   return `
     <div class="g-pop">
       <div class="g-pop-kind g-pop-kind--${kind}">${kindLabel} · ${escapeHtml(stop.slot)}</div>
@@ -38,6 +46,11 @@ function popupHtml(stop, kind, fromLabel) {
         <a href="${stop.mapLinks.naver}" target="_blank" rel="noopener">네이버지도</a>
         <a href="${stop.mapLinks.kakao}" target="_blank" rel="noopener">카카오맵</a>
         <a href="${stop.mapLinks.google}" target="_blank" rel="noopener">구글맵</a>
+        ${
+          brandHref
+            ? `<a href="${escapeHtml(brandHref)}" target="_blank" rel="noopener noreferrer">GenRank.com</a>`
+            : ''
+        }
       </div>
     </div>`;
 }
@@ -99,7 +112,11 @@ export function createMapController(el, { onTileError } = {}) {
         icon: markerIcon(String(index + 1), isAi ? 'pin--ai' : 'pin--route'),
         zIndexOffset: 200,
       })
-        .bindPopup(popupHtml(stop, kind, stop.fromLabel))
+        .bindPopup(popupHtml(stop, kind, stop.fromLabel, res?.week ?? res?.meta?.measuredWeek ?? null), {
+          // 상단 요약 오버레이·확대 버튼에 팝업이 가리지 않도록 여백을 둔다.
+          autoPanPaddingTopLeft: L.point(12, 96),
+          autoPanPaddingBottomRight: L.point(12, 16),
+        })
         .addTo(layers);
     });
   }

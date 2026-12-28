@@ -13,6 +13,7 @@ import {
   placeProfileKey,
 } from '../src/lib/course.js';
 import { haversineKm } from '../src/lib/geo.js';
+import { editionUrl, editionUrlFor, entityUrl, indexRankings, measureWeekLabel, normalizePlaceId } from '../src/lib/genrank.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const snapshot = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
@@ -35,7 +36,14 @@ function check(name, cond, detail = '') {
 const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
 
 /* ── 스냅샷 ─────────────────────────────── */
-check('스냅샷 측정 주 2026-52', snapshot.meta?.measuredWeek === '2026-52');
+check(
+  '스냅샷은 API로 받은 최신 주 — 측정 주 = 주 시작 날짜 기준 주차 (2026-53)',
+  snapshot.meta?.apiConnected === true &&
+    snapshot.meta?.collectionMethod === 'api' &&
+    snapshot.meta?.measuredWeek === measureWeekLabel(snapshot.meta?.weekStart) &&
+    snapshot.meta?.measuredWeek === '2026-53',
+  `${snapshot.meta?.measuredWeek} · 주 시작 ${snapshot.meta?.weekStart} · ${snapshot.meta?.collectionMethod}`,
+);
 check('스냅샷 공개 카테고리 5개', snapshot.categories.length === 5, snapshot.categories.map((c) => c.name).join(', '));
 check(
   '모든 카테고리 순위 50개·이름·점수',
@@ -43,13 +51,51 @@ check(
     (c) => c.rankings.length === 50 && c.rankings.every((r) => r.name && Number.isFinite(r.score)),
   ),
 );
+const travelTop3 = snapshot.categories
+  .find((c) => c.key === 'places-travel-attractions')
+  .rankings.slice(0, 3)
+  .map((r) => r.name);
 check(
-  'GenRank 관광 명소 1~3위가 N서울타워·국립중앙박물관·서울숲',
-  snapshot.categories
-    .find((c) => c.key === 'places-travel-attractions')
-    .rankings.slice(0, 3)
-    .map((r) => r.name)
-    .join(',') === 'N서울타워,국립중앙박물관,서울숲',
+  'GenRank 관광 명소 1~3위 = N서울타워·서울숲·국립중앙박물관',
+  [...travelTop3].sort().join(',') === ['N서울타워', '서울숲', '국립중앙박물관'].sort().join(','),
+  travelTop3.join(' > '),
+);
+check(
+  'editionUrlPattern은 주차 라벨(measuredWeek) — weekStart 날짜 404 패턴 아님',
+  snapshot.meta?.editionUrlPattern === 'https://www.genrank.com/ko-kr/w/{measuredWeek}/c/{categoryKey}' &&
+    !snapshot.meta?.editionUrlPattern.includes('{weekStart}') &&
+    editionUrlFor(snapshot, 'places-shopping') === `https://www.genrank.com/ko-kr/w/${snapshot.meta?.measuredWeek}/c/places-shopping`,
+  editionUrlFor(snapshot, 'places-shopping') ?? '-',
+);
+check(
+  'entityUrlPattern은 /ko-kr/e/{slug}',
+  snapshot.meta?.entityUrlPattern === 'https://www.genrank.com/ko-kr/e/{slug}' &&
+    entityUrl('명동') === 'https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99',
+);
+check(
+  '출처 스트립: 조건 바 바로 아래·지도 앞에 출처: GenRank.com (모바일 첫 화면)',
+  indexHtml.indexOf('id="source-strip"') > indexHtml.indexOf('<div class="cond-bar"') &&
+    indexHtml.indexOf('id="source-strip"') < indexHtml.indexOf('<main class="map-pane"') &&
+    /출처: <a id="source-link"[^>]*href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/.test(indexHtml) &&
+    indexHtml.includes('>GenRank.com</a>'),
+);
+check(
+  '출처 배지 기본값·하단 출처 줄이 최신 주(2026-53)와 일치',
+  indexHtml.includes('<span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com') &&
+    indexHtml.includes('<span id="source-strip-week">측정 주 2026-53</span>') &&
+    !indexHtml.includes('2026-52') &&
+    !mainJs.includes('2026-52'),
+);
+check(
+  'GenRank 링크(카테고리 배지·장소 카드)는 새 창 + rel=noopener noreferrer',
+  mainJs.includes('editionUrl(week, g.categoryKey)') &&
+    mainJs.includes('entityUrl(stop.genrankSlug') &&
+    mainJs.includes('target="_blank" rel="noopener noreferrer">GenRank.com</a>'),
+);
+check(
+  'editionUrl 함수는 주차 라벨을 쓰고 빈 값은 null',
+  editionUrl('2026-53', 'places-cultural') === 'https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural' &&
+    editionUrl('2026-53', '') === null,
 );
 
 /* ── 카탈로그 기본 ───────────────────────── */
@@ -98,8 +144,19 @@ check('카탈로그에 이모지 없음', !EMOJI_RE.test(catalogText));
 check('화면 셸(index.html)에 이모지 없음', !EMOJI_RE.test(indexHtml));
 check('메인 스크립트에 이모지 없음', !EMOJI_RE.test(mainJs));
 check(
-  '장소 GenRank 배지가 스냅샷 순위와 일치',
-  placeEntries.every(([, p]) => genrankBadges(snapshot, p).length === (p.genrank ?? []).length),
+  '장소 GenRank 배지가 스냅샷 순위와 일치 (top 50 안 참조만)',
+  (() => {
+    const { index } = indexRankings(snapshot);
+    const inTop50 = (ref) => index.get(ref.categoryKey)?.has(normalizePlaceId(ref.placeId));
+    return placeEntries.every(([, p]) => {
+      const refs = p.genrank ?? [];
+      const badges = genrankBadges(snapshot, p);
+      return (
+        badges.length === refs.filter(inTop50).length &&
+        badges.every((b) => index.get(b.categoryKey)?.get(b.placeId)?.rank === b.rank)
+      );
+    });
+  })(),
 );
 check(
   '카탈로그 GenRank 참조는 순위 번호가 아니라 장소 ID(placeId)로만 연결',

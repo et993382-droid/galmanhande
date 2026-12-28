@@ -121,7 +121,10 @@ test('프록시: 성공 응답은 5분 캐시(MISS→HIT), fresh=1은 캐시를 
   await handler(makeReq('/__genrank/rankings/places-shopping'), r1);
   assert.equal(r1.statusCode, 200);
   assert.equal(r1.headers['x-genrank-proxy-cache'], 'MISS');
-  assert.equal(r1.body.rankings[0].slug, '명동');
+  assert.equal(
+    r1.body.rankings[0].slug,
+    SNAPSHOT.categories.find((c) => c.key === 'places-shopping').rankings[0].slug,
+  );
   assert.equal(authSeen, 'Bearer grk_secret_value');
   assert.ok(!JSON.stringify(r1.body).includes('grk_secret_value'));
 
@@ -178,7 +181,12 @@ test('프록시: 업스트림 연결 실패는 502 UPSTREAM_UNREACHABLE', async 
 test('diffSnapshots/diffCatalogBadges: 스왑·신규·이탈을 장소 ID 기준으로 요약한다', () => {
   const prev = clone(SNAPSHOT);
   const next = clone(SNAPSHOT);
-  // 명동(1) ↔ 광장시장(4) 스왑
+  const rankOf = (snap, categoryKey, slug) =>
+    snap.categories.find((c) => c.key === categoryKey).rankings.find((r) => r.slug === slug).rank;
+  const myeongdong = rankOf(SNAPSHOT, 'places-shopping', '명동');
+  const gwangjang = rankOf(SNAPSHOT, 'places-shopping', '광장시장');
+  const forest = rankOf(SNAPSHOT, 'places-travel-attractions', '서울숲');
+  // 명동 ↔ 광장시장 스왑
   const shopping = next.categories.find((c) => c.key === 'places-shopping');
   const a = shopping.rankings.find((r) => r.slug === '명동');
   const b = shopping.rankings.find((r) => r.slug === '광장시장');
@@ -188,13 +196,13 @@ test('diffSnapshots/diffCatalogBadges: 스왑·신규·이탈을 장소 ID 기�
   travel.rankings = travel.rankings.filter((r) => r.slug !== '서울숲');
 
   const diff = diffSnapshots(prev, next);
-  assert.ok(diff.moved.some((m) => m.name === '명동' && m.from === 1 && m.to === 4));
-  assert.ok(diff.moved.some((m) => m.name === '광장시장' && m.from === 4 && m.to === 1));
-  assert.ok(diff.dropped.some((d) => d.name === '서울숲' && d.from === 3));
+  assert.ok(diff.moved.some((m) => m.name === '명동' && m.from === myeongdong && m.to === gwangjang));
+  assert.ok(diff.moved.some((m) => m.name === '광장시장' && m.from === gwangjang && m.to === myeongdong));
+  assert.ok(diff.dropped.some((d) => d.name === '서울숲' && d.from === forest));
 
   const changes = diffCatalogBadges(prev, next, CATALOG);
-  assert.ok(changes.some((c) => c.place === '명동' && c.kind === 'moved' && c.before === 1 && c.after === 4));
-  assert.ok(changes.some((c) => c.place === '광장시장' && c.kind === 'moved' && c.before === 4 && c.after === 1));
+  assert.ok(changes.some((c) => c.place === '명동' && c.kind === 'moved' && c.before === myeongdong && c.after === gwangjang));
+  assert.ok(changes.some((c) => c.place === '광장시장' && c.kind === 'moved' && c.before === gwangjang && c.after === myeongdong));
   assert.ok(changes.some((c) => c.place === '서울숲' && c.kind === 'dropped' && c.after === null));
 });
 
@@ -238,10 +246,12 @@ function runFetchScript(env) {
 test('fetch:genrank --dry-run: 모의 GenRank API로 순위를 받아 변경 요약을 출력하고 스냅샷 파일은 그대로 둔다', async () => {
   const beforeFile = readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8');
   const apiSnapshot = clone(SNAPSHOT);
-  // 새 주: 관광 명소 1·2위 스왑
+  // 새 주: 관광 명소 1위와 국립중앙박물관의 순위를 맞바꾼다
   const travel = apiSnapshot.categories.find((c) => c.key === 'places-travel-attractions');
   const t1 = travel.rankings.find((r) => r.slug === 'n서울타워');
   const t2 = travel.rankings.find((r) => r.slug === '국립중앙박물관');
+  const towerBefore = t1.rank;
+  const museumBefore = t2.rank;
   [t1.rank, t2.rank] = [t2.rank, t1.rank];
 
   const { server, port, requests } = await startMockGenrankServer({ apiSnapshot });
@@ -255,7 +265,8 @@ test('fetch:genrank --dry-run: 모의 GenRank API로 순위를 받아 변경 요
     assert.ok(requests.every((r) => r.auth === 'Bearer grk_test_key_never_printed'));
     assert.match(out.stdout, /출처: 라이브 API · 측정 주 2026-53/);
     assert.match(out.stdout, /순위 변동: 이동 2건/);
-    assert.match(out.stdout, /N서울타워: 1위 → 2위|국립중앙박물관: 2위 → 1위/);
+    assert.match(out.stdout, new RegExp(`N서울타워: ${towerBefore}위 → ${museumBefore}위`));
+    assert.match(out.stdout, new RegExp(`국립중앙박물관: ${museumBefore}위 → ${towerBefore}위`));
     assert.match(out.stdout, /장소 배지 변동 2건/);
     assert.match(out.stdout, /n서울타워|N서울타워/);
     assert.match(out.stdout, /\[dry-run\]/);

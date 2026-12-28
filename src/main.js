@@ -35,7 +35,16 @@ import {
 } from './lib/format.js';
 import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl } from './lib/share-card.js';
-import { loadGenrankSnapshot, sourceInfo, formatKstDateTime, SOURCE_LABEL } from './lib/genrank.js';
+import {
+  loadGenrankSnapshot,
+  sourceInfo,
+  formatKstDateTime,
+  SOURCE_LABEL,
+  editionUrl,
+  entityUrl,
+  GENRANK_ORIGIN,
+  isLiveApiSnapshot,
+} from './lib/genrank.js';
 import './styles.css';
 
 const RANK_SHORT = {
@@ -411,16 +420,22 @@ function badgeTitle(g) {
   return parts.join(' · ');
 }
 
-function badgesHtml(stop) {
+function badgesHtml(stop, week) {
   return (stop.genrank ?? [])
     .slice(0, 2)
-    .map(
-      (g) =>
-        `<span class="badge-rank" title="${escapeHtml(badgeTitle(g))}">GenRank ${escapeHtml(
-          RANK_SHORT[g.categoryKey] ?? g.categoryName,
-        )} ${g.rank}위</span>`,
-    )
+    .map((g) => {
+      const label = `GenRank ${RANK_SHORT[g.categoryKey] ?? g.categoryName} ${g.rank}위`;
+      const href = editionUrl(week, g.categoryKey);
+      if (!href) return `<span class="badge-rank">${escapeHtml(label)}</span>`;
+      return `<a class="badge-rank" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(
+        `${badgeTitle(g)} — GenRank.com ${week} 에디션에서 보기`,
+      )}">${escapeHtml(label)}</a>`;
+    })
     .join('');
+}
+
+function genrankBrandHref(stop) {
+  return entityUrl(stop.genrankSlug ?? stop.genrank?.[0]?.placeId);
 }
 
 function timelineHtml(course, res) {
@@ -435,7 +450,9 @@ function timelineHtml(course, res) {
       </div>
     </li>`);
 
+  const week = res.week ?? res.meta?.measuredWeek ?? null;
   course.stops.forEach((stop, index) => {
+    const brandHref = genrankBrandHref(stop);
     rows.push(`
       <li class="tl-leg tl-leg--${tone}">
         <span class="tl-line" aria-hidden="true"></span>
@@ -455,13 +472,18 @@ function timelineHtml(course, res) {
             <span class="stop-slot">${escapeHtml(stop.slot)}</span>
             <h3>${escapeHtml(stop.name)}</h3>
           </div>
-          <p class="stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)} ${badgesHtml(stop)}</p>
+          <p class="stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)} ${badgesHtml(stop, week)}</p>
           ${stop.note ? `<p class="stop-note">${escapeHtml(stop.note)}</p>` : ''}
           ${stop.caution ? `<p class="stop-caution"><b>주의</b> ${escapeHtml(stop.caution)}</p>` : ''}
           <p class="stop-links">
             <a href="${stop.mapLinks.naver}" target="_blank" rel="noopener">네이버지도</a>
             <a href="${stop.mapLinks.kakao}" target="_blank" rel="noopener">카카오맵</a>
             <a href="${stop.mapLinks.google}" target="_blank" rel="noopener">구글맵</a>
+            ${
+              brandHref
+                ? `<a href="${escapeHtml(brandHref)}" target="_blank" rel="noopener noreferrer">GenRank.com</a>`
+                : ''
+            }
           </p>
         </div>
       </li>`);
@@ -626,6 +648,14 @@ function liveStatusLine() {
   if (live.reason === 'no-key' || live.reason === 'invalid-key-format') {
     return `<p class="data-source-note" data-live="no-key"><b>${escapeHtml(SOURCE_LABEL.snapshot)}</b> — 로컬 .env에 <code>GENRANK_API_KEY</code>를 넣고 <code>npm run dev</code>로 열면 지금 GenRank API 순위를 바로 불러옵니다.</p>`;
   }
+  // 정적 배포: 저장된 스냅샷이 API로 받은 라이브 스냅샷이면 그대로 라이브 API로 안내한다.
+  if (isLiveApiSnapshot(state.snapshot)) {
+    const m = state.snapshot.meta ?? {};
+    const collected = m.collectedAtTime ? formatKstDateTime(m.collectedAtTime) : m.collectedAt ?? '-';
+    return `<p class="data-source-note" data-live="static"><b>${escapeHtml(SOURCE_LABEL.live)}</b> — GenRank.com API v2로 받아 저장한 ${escapeHtml(
+      m.measuredWeek ?? '-',
+    )}주 주간 순위입니다 (수집 ${escapeHtml(collected)}). 이 정적 페이지에는 API 프록시가 없어 저장된 순위를 그대로 보여 주며, 로컬 <code>npm run dev</code>에서는 지금 GenRank API 순위를 바로 다시 불러옵니다.</p>`;
+  }
   return `<p class="data-source-note" data-live="static"><b>${escapeHtml(SOURCE_LABEL.snapshot)}</b> — 정적 배포에는 API 프록시가 없어 저장된 스냅샷을 사용합니다. (<code>npm run fetch:genrank</code>로 API에서 갱신)</p>`;
 }
 
@@ -635,9 +665,23 @@ function renderDataNote() {
   const src = state.source;
   const cats = (snap.categories ?? []).map((c) => c.name).join(' · ');
   const week = m.measuredWeek ?? '-';
+  const editionLinks = (snap.categories ?? [])
+    .map((c) => {
+      const href = editionUrl(week, c.key);
+      return href
+        ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.name)} ${escapeHtml(week)} 에디션</a>`
+        : escapeHtml(c.name);
+    })
+    .join(' · ');
+  const entityPattern = m.entityUrlPattern ?? `${GENRANK_ORIGIN}/ko-kr/e/{slug}`;
   $('data-note-body').innerHTML = `
     <p class="data-source-note" data-source="${escapeHtml(src.kind)}"><b>출처 배지: ${escapeHtml(src.label)}</b> — ${escapeHtml(src.detail)}</p>
     <ul>
+      <li><b>GenRank.com 원문</b>: ${editionLinks}. 카테고리 에디션 영구 주소는 <code>/ko-kr/w/{measuredWeek}/c/{categoryKey}</code>(${escapeHtml(
+        week,
+      )} 같은 주차 라벨), 장소(브랜드) 페이지는 <a href="${escapeHtml(
+        entityUrl('명동') ?? '#',
+      )}" target="_blank" rel="noopener noreferrer">${escapeHtml(entityPattern)}</a> 형식입니다. 장소 배지와 카드의 GenRank 링크를 누르면 새 창으로 열립니다.</li>
       <li><b>실제 공개 값</b>: GenRank.com ${escapeHtml(week)}주 주간 순위(수집 ${
         src.kind === 'live' && src.collectedAtTime
           ? escapeHtml(formatKstDateTime(src.collectedAtTime))
@@ -676,6 +720,16 @@ function syncSourceChrome() {
   badge.title = `${src.detail} — 눌러서 데이터 안내 보기`;
   const week = state.snapshot.meta?.measuredWeek ?? '-';
   $('foot-week').textContent = `측정 주: ${week}`;
+  // 첫 화면 상시 노출 스트립(상단 조건 바 바로 아래) — 측정 주와 GenRank.com 원문 링크를 함께 갱신한다.
+  const stripWeek = $('source-strip-week');
+  if (stripWeek) stripWeek.textContent = `측정 주 ${week}`;
+  const stripLink = $('source-link');
+  if (stripLink) {
+    const firstKey = state.snapshot.categories?.[0]?.key ?? null;
+    const href = editionUrl(week, firstKey) ?? state.snapshot.meta?.sourceUrl ?? GENRANK_ORIGIN;
+    stripLink.href = href;
+    stripLink.title = `GenRank.com ${week}주 주간 순위 에디션 새 창으로 열기`;
+  }
 }
 
 /* ── 라이브 API(로컬 프록시) — 없으면 조용히 스냅샷 유지 ── */
@@ -686,7 +740,13 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
   if (!hint) {
     state.live = { snapshot, source: sourceInfo(snapshot), live: false, attempted: false, reason: 'no-proxy' };
     renderDataNote();
-    if (!silent) toast('정적 페이지에서는 저장된 스냅샷을 사용합니다. 로컬 npm run dev(키 설정)에서는 API 순위를 바로 불러옵니다.');
+    if (!silent) {
+      toast(
+        isLiveApiSnapshot(state.snapshot)
+          ? '정적 페이지에서는 API로 받아 저장한 순위를 그대로 보여 드립니다. 로컬 npm run dev(키 설정)에서는 지금 GenRank API 순위를 다시 불러옵니다.'
+          : '정적 페이지에서는 저장된 스냅샷을 사용합니다. 로컬 npm run dev(키 설정)에서는 API 순위를 바로 불러옵니다.',
+      );
+    }
     return state.live;
   }
   if (!hint.available) {
@@ -732,7 +792,11 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
           toast('로컬 .env에 GENRANK_API_KEY를 넣고 npm run dev로 열면 API 순위를 바로 불러옵니다.');
         } else {
           renderDataNote();
-          toast('정적 페이지에서는 저장된 스냅샷을 사용합니다. npm run dev에서는 API 순위를 바로 불러옵니다.');
+          toast(
+            isLiveApiSnapshot(state.snapshot)
+              ? '정적 페이지에서는 API로 받아 저장한 순위를 그대로 보여 드립니다. npm run dev에서는 API 순위를 바로 불러옵니다.'
+              : '정적 페이지에서는 저장된 스냅샷을 사용합니다. npm run dev에서는 API 순위를 바로 불러옵니다.',
+          );
         }
       }
     }

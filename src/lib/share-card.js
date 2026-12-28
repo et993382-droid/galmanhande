@@ -212,7 +212,7 @@ export async function buildShareCardCanvas(res) {
 
   ctx.font = `600 22px ${FONT}`;
   ctx.fillStyle = MUTED;
-  rightText(ctx, `측정 주: ${res.week ?? '2026-52'}`, W - PAD, 98);
+  rightText(ctx, `측정 주: ${res.week ?? '-'}`, W - PAD, 98);
 
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1.5;
@@ -289,7 +289,7 @@ export async function buildShareCardCanvas(res) {
   ctx.stroke();
   ctx.font = `700 23px ${FONT}`;
   ctx.fillStyle = INK_2;
-  ctx.fillText(`측정 주: ${res.week ?? '2026-52'} · 출처: GenRank.com`, PAD, 1256);
+  ctx.fillText(`측정 주: ${res.week ?? '-'} · 출처: GenRank.com`, PAD, 1256);
   ctx.font = `500 19px ${FONT}`;
   ctx.fillStyle = MUTED;
   ctx.fillText('좌표·이동시간은 추정치 · 갈만한데 · GenRank 개발·영상 공모전 2027', PAD, 1292);

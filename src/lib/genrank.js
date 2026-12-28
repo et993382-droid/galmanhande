@@ -27,6 +27,31 @@ export const GENRANK_CATEGORIES = [
 export const SOURCE_LABEL = { live: '라이브 API', snapshot: '스냅샷' };
 
 /**
+ * GenRank.com 카테고리 에디션 영구 주소 — 주차 라벨(`measuredWeek`, 예: 2026-53)을 쓴다.
+ * 주 시작 날짜(`weekStart`, 예: 2026-12-27)를 넣으면 404가 나므로 쓰지 않는다.
+ * 예: https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions
+ */
+export function editionUrl(measuredWeek, categoryKey) {
+  const week = typeof measuredWeek === 'string' ? measuredWeek.trim() : '';
+  const key = typeof categoryKey === 'string' ? categoryKey.trim() : '';
+  if (!week || !key) return null;
+  return `${GENRANK_ORIGIN}/ko-kr/w/${encodeURIComponent(week)}/c/${encodeURIComponent(key)}`;
+}
+
+/** GenRank.com 장소(브랜드) 페이지 주소 — /ko-kr/e/{slug} (slug = API v2 rankings[].slug). */
+export function entityUrl(slug) {
+  const id = typeof slug === 'string' ? slug.trim().normalize('NFC') : '';
+  if (!id) return null;
+  return `${GENRANK_ORIGIN}/ko-kr/e/${encodeURIComponent(id)}`;
+}
+
+/** 스냅샷의 측정 주(measuredWeek, 없으면 weekStart로 계산) 기준 카테고리 에디션 주소. */
+export function editionUrlFor(snapshot, categoryKey) {
+  const m = snapshot?.meta ?? {};
+  return editionUrl(m.measuredWeek || measureWeekLabel(m.weekStart), categoryKey);
+}
+
+/**
  * GenRank 장소 ID 정규화. API의 slug는 한글 유니코드(NFC) 또는 ASCII 소문자이고,
  * 공개 페이지 URL에서는 퍼센트 인코딩돼 있을 수 있어 둘을 같은 값으로 맞춘다.
  */
@@ -291,7 +316,7 @@ export function buildSnapshotFromRankings(categoryResponses, options = {}) {
       collectionMethod: 'api',
       apiConnected: true,
       placeIdField: 'slug',
-      editionUrlPattern: 'https://www.genrank.com/ko-kr/w/{weekStart}/c/{categoryKey}',
+      editionUrlPattern: `${GENRANK_ORIGIN}/ko-kr/w/{measuredWeek}/c/{categoryKey}`,
       entityUrlPattern: 'https://www.genrank.com/ko-kr/e/{slug}',
       collectedAt: String(collectedAtTime).slice(0, 10),
       collectedAtTime,
