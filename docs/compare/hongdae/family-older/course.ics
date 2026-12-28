@@ -1,0 +1,54 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-hongdae-family-older-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 홍대입구 출발 · 아이랑 · 초등고+ (10
+ 세+) 주말 코스
+LOCATION:경의선 숲길\, 서울 마포 · 홍대입구역
+GEO:37.5556;126.9245
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 홍대입구 (홍대입구역)\n조건: 아이랑 · 초
+ 등고+ (10세+)\n\n[내 동네 동선 코스] 2.2km · 24분\n- 오전 
+ 경의선 숲길 (공원\, 서울 마포 · 홍대입구역)\n- 점심 연
+ 남동 (카페 거리\, 서울 마포 · 홍대입구역)\n- 오후 홍대
+  (쇼핑·문화 거리\, 서울 마포 · 홍대입구역) [GenRank 쇼
+ 핑 거리 및 쇼핑 명소 32위(28.172점)]\n\n[서울 인기 명소 
+ 코스] 15km · 55분\n- 오전 국립중앙박물관 (박물관\, 서울 
+ 용산 · 이촌역) [GenRank 박물관 및 문화 명소 1위(204.5363점
+ )\, GenRank 관광 명소 3위(76.6234점)]\n- 점심 여의도 더현대 
+ 서울 (복합몰\, 서울 영등포 · 여의도) [GenRank 쇼핑 거리 
+ 및 쇼핑 명소 8위(61.6854점)\, GenRank 관광 명소 26위(31.0652
+ 점)]\n- 오후 여의도 한강공원 (한강공원\, 서울 영등포 ·
+  여의도) [GenRank 문화 이벤트 26위(27.9611점)]\n\n이동 차이:
+  31분 · 12.8km (편도 추정)\n\n출처: GenRank.com · 측정 주 2026
+ -53 (주 시작 2026-12-27)\n좌표·이동 시간은 앱의 추정치입
+ 니다.\n\nhttps://et993382-droid.github.io/galmanhande/compare/hongdae/fa
+ mily-older/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/hongdae/family-old
+ er/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 홍대입구 출발 · 아
+ 이랑 · 초등고+ (10세+) 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

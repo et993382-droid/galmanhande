@@ -35,6 +35,8 @@ import {
 } from './lib/format.js';
 import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl } from './lib/share-card.js';
+import { computeFindings, renderFindingsTeaser } from './lib/findings.js';
+import { buildCourseIcs, icsFileName } from './lib/ics.js';
 import {
   loadGenrankSnapshot,
   sourceInfo,
@@ -69,6 +71,9 @@ const state = {
   source: sourceInfo(snapshot),
   live: null,
   refreshing: false,
+  findings: null,
+  recent: null,
+  recentUpdate: null,
   // 출발지 선택 시트 상태
   depPanel: {
     open: false,
@@ -77,6 +82,7 @@ const state = {
     nominatim: { status: 'idle', results: [], reason: null },
     shown: [],
     statusMessage: '',
+    lastAction: null,
   },
 };
 
@@ -87,6 +93,106 @@ let depSearchTimer = null;
 let gpsPending = false;
 
 const $ = (id) => document.getElementById(id);
+
+/* ── localStorage: 최근 출발지·동행·연령·관심 코스 자동 저장/복원 ── */
+const RECENT_KEY = 'galmanhande:v2:recent';
+
+function readRecent() {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.selection) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeRecent(payload) {
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(payload));
+  } catch {
+    /* 저장소를 못 쓰는 브라우저에서는 조용히 넘어간다 */
+  }
+}
+
+function saveRecent(res) {
+  if (!res || res.error) return;
+  const prev = state.recent;
+  state.recentUpdate = prev?.week && prev.week !== res.week ? { from: prev.week, to: res.week } : null;
+  const payload = {
+    selection: selectionRaw(state.selection),
+    week: res.week,
+    savedAt: new Date().toISOString(),
+    departureName: res.departure.name,
+    profileLabel: res.profileLabel,
+    mode: res.mode,
+    routeSummary: res.route.stops.map((s) => s.name).join(' → '),
+    routeTotal: `${res.route.totalKmLabel} · ${res.route.totalTimeLabel}`,
+    aiSummary: res.ai ? res.ai.stops.map((s) => s.name).join(' → ') : '',
+    aiTotal: res.ai ? `${res.ai.totalKmLabel} · ${res.ai.totalTimeLabel}` : '',
+  };
+  state.recent = payload;
+  writeRecent(payload);
+  renderRecentStrip();
+}
+
+function selectionSignatureOf(rawLike) {
+  const raw = rawLike?.selection ?? rawLike ?? {};
+  return JSON.stringify([
+    raw.departureId ?? raw.from,
+    raw.companionId ?? raw.with,
+    raw.mode ?? 'both',
+    raw.age ?? null,
+    raw.lat ?? raw.custom?.lat ?? null,
+    raw.lng ?? raw.custom?.lng ?? null,
+  ]);
+}
+
+function currentSelectionSignature() {
+  return selectionSignatureOf(state.selection);
+}
+
+function renderRecentStrip() {
+  const el = $('signal-recent');
+  if (!el) return;
+  const week = state.snapshot?.meta?.measuredWeek ?? '2026-53';
+  const rec = state.recent;
+  if (!rec) {
+    el.innerHTML = `<span class="signal-label">측정 주 ${escapeHtml(week)} 업데이트</span><span class="signal-recent-text">GenRank ${escapeHtml(
+      week,
+    )} 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>`;
+    return;
+  }
+  const updated = state.recentUpdate
+    ? `측정 주 ${state.recentUpdate.from} → ${state.recentUpdate.to} 업데이트`
+    : rec.week && rec.week !== week
+      ? `측정 주 ${rec.week} → ${week} 업데이트`
+      : `측정 주 ${week} 업데이트`;
+  const same = currentSelectionSignature() === selectionSignatureOf(rec);
+  el.innerHTML = `<span class="signal-label">${escapeHtml(updated)}</span><span class="signal-recent-text">${
+    same ? '지금 본 코스' : '지난번에 본 코스'
+  }: ${escapeHtml(rec.departureName)} · ${escapeHtml(rec.profileLabel)} — ${escapeHtml(rec.routeSummary)} (${
+    escapeHtml(rec.routeTotal)
+  })</span><button type="button" id="btn-resume-recent">지난번에 본 코스 이어 보기</button>`;
+  $('btn-resume-recent')?.addEventListener('click', () => resumeRecent());
+}
+
+function resumeRecent() {
+  const rec = state.recent;
+  if (!rec?.selection) return;
+  state.selection = normalizeSelection(catalog, rec.selection);
+  renderConditionBar();
+  generate({ scroll: true });
+  toast(`${state.recent.departureName} · ${state.recent.profileLabel} 코스를 다시 불러왔습니다.`);
+}
+
+function renderFindings() {
+  state.findings = computeFindings({ snapshot: state.snapshot, catalog });
+  const el = $('signal-findings');
+  if (el && state.findings) el.innerHTML = renderFindingsTeaser(state.findings, { base: './' });
+}
 
 /* ── 조건 바 ─────────────────────────────── */
 function departureValueText(selection) {
@@ -208,8 +314,9 @@ function renderDepStatus() {
   const el = $('dep-status');
   const message = state.depPanel.statusMessage;
   const nom = state.depPanel.nominatim;
+  const retryBtn = '<button type="button" class="btn-line dep-retry-btn" data-retry="1">다시 시도</button>';
   if (message) {
-    el.textContent = message;
+    el.innerHTML = `<span>${escapeHtml(message)}</span> ${retryBtn}`;
     el.dataset.tone = 'warn';
     return;
   }
@@ -219,12 +326,27 @@ function renderDepStatus() {
     return;
   }
   if (nom.status === 'error') {
-    el.textContent = 'OpenStreetMap 검색은 지금 쓸 수 없어 내장 목록 결과만 보여 드립니다.';
+    el.innerHTML = `<span>OpenStreetMap 검색은 지금 쓸 수 없어 내장 목록 결과만 보여 드립니다.</span> ${retryBtn}`;
     el.dataset.tone = 'muted';
     return;
   }
   el.textContent = '';
   delete el.dataset.tone;
+}
+
+function retryDepartureSearch() {
+  const q = state.depPanel.query.trim();
+  if (!q) {
+    openDepartureSheet();
+    return;
+  }
+  state.depPanel.statusMessage = '';
+  state.depPanel.lastAction = null;
+  if (state.depPanel.builtin.length === 0 && normalizeQuery(q).length >= 2) {
+    runNominatimSearch(q);
+  } else {
+    runLocalDepartureSearch(q);
+  }
 }
 
 function renderDepResults() {
@@ -260,7 +382,7 @@ function renderDepResults() {
     list.innerHTML =
       nom.status === 'loading'
         ? '<li class="dep-empty">지도(OpenStreetMap)에서 찾는 중…</li>'
-        : '<li class="dep-empty">맞는 곳을 찾지 못했습니다. 다른 이름으로 검색해 보세요. (예: 동 이름·역 이름)</li>';
+        : '<li class="dep-empty">맞는 곳을 찾지 못했습니다. 다른 이름으로 검색해 보세요. (예: 동 이름·역 이름) <button type="button" class="btn-line dep-retry-btn" data-retry="1">다시 시도</button></li>';
   } else {
     list.innerHTML = shown
       .map((r, i) => {
@@ -301,6 +423,7 @@ function runLocalDepartureSearch(query) {
   const q = String(query ?? '').trim();
   state.depPanel.query = q;
   state.depPanel.statusMessage = '';
+  state.depPanel.lastAction = null;
   depSearchSeq += 1;
   window.clearTimeout(depSearchTimer);
   const builtin = searchDepartureEntries(departureSearchEntries, q, { limit: 8 });
@@ -337,10 +460,12 @@ async function handleGpsClick() {
   btn.disabled = true;
   labelEl.textContent = '확인 중';
   state.depPanel.statusMessage = '';
+  state.depPanel.lastAction = 'gps';
   renderDepStatus();
   try {
     const out = await getDevicePosition();
     if (out.ok) {
+      state.depPanel.lastAction = null;
       const label = labelForCoords(departureSearchEntries, out.lat, out.lng);
       setSelection({
         from: CUSTOM_DEPARTURE_ID,
@@ -366,6 +491,7 @@ function openDepartureSheet() {
   state.depPanel.nominatim = { status: 'idle', results: [], reason: null };
   state.depPanel.shown = [];
   state.depPanel.statusMessage = '';
+  state.depPanel.lastAction = null;
   window.clearTimeout(depSearchTimer);
   depSearchSeq += 1;
   $('dep-search').value = '';
@@ -389,6 +515,13 @@ function closeDepartureSheet() {
 function bindDepartureSheet() {
   $('dep-close').addEventListener('click', () => closeDepartureSheet());
   $('dep-backdrop').addEventListener('click', () => closeDepartureSheet());
+  $('dep-sheet').addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('.dep-retry-btn');
+    if (!btn) return;
+    e.preventDefault();
+    if (state.depPanel.lastAction === 'gps') handleGpsClick();
+    else retryDepartureSearch();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.depPanel.open) closeDepartureSheet();
   });
@@ -475,6 +608,7 @@ function timelineHtml(course, res) {
           <p class="stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)} ${badgesHtml(stop, week)}</p>
           ${stop.note ? `<p class="stop-note">${escapeHtml(stop.note)}</p>` : ''}
           ${stop.caution ? `<p class="stop-caution"><b>주의</b> ${escapeHtml(stop.caution)}</p>` : ''}
+          ${stop.selectionReason ? `<p class="stop-reason">${escapeHtml(stop.selectionReason)}</p>` : ''}
           <p class="stop-links">
             <a href="${stop.mapLinks.naver}" target="_blank" rel="noopener">네이버지도</a>
             <a href="${stop.mapLinks.kakao}" target="_blank" rel="noopener">카카오맵</a>
@@ -490,6 +624,123 @@ function timelineHtml(course, res) {
   });
 
   return `<ol class="timeline timeline--${tone}">${rows.join('')}</ol>`;
+}
+
+function reasonBoxHtml(course) {
+  const sel = course?.selection;
+  if (!sel) return '';
+  const lines = [];
+  if (sel.method === 'ai-genrank-weighted-slate') {
+    for (const slot of sel.slots ?? []) {
+      const ch = slot.chosen;
+      const run = slot.candidates?.[1];
+      const change = !ch.genrank
+        ? 'GenRank 순위권 밖(0점 가정)'
+        : `GenRank ${escapeHtml(ch.genrank.categoryName)} ${ch.genrank.rank}위·${ch.genrank.score}점(정규화 ${Number(ch.norm).toFixed(2)}, ${
+            ch.genrank.rankChange > 0
+              ? `▲${ch.genrank.rankChange} 상승`
+              : ch.genrank.rankChange < 0
+                ? `▼${Math.abs(ch.genrank.rankChange)} 하락`
+                : '변동 없음'
+          })`;
+      lines.push(
+        `<p class="reason-line"><b>${escapeHtml(slot.slot)} ${escapeHtml(ch.name)}</b> ${Number(ch.score).toFixed(3)}점 — ${change}, 적합도 ${escapeHtml(String(ch.fit))}${
+          run ? ` · 2위 ${escapeHtml(run.name)} ${Number(run.score).toFixed(3)}점` : ''
+        }${slot.genrankFlip ? ` · <b>적합도만 볼 때(${escapeHtml(slot.fitOnly.name)})에서 변경</b>` : ''}</p>`,
+      );
+    }
+  } else if (sel.method === 'route-genrank-weighted-combo') {
+    const c = sel.chosen;
+    lines.push(
+      `<p class="reason-line"><b>${escapeHtml(c.names.join(' → '))}</b> ${Number(c.score).toFixed(3)}점 = ${c.totalKm}km − 0.55×적합도 ${c.fitSum} − ${
+        c.slots.length === 3 ? '0.9(3곳)' : '0'
+      } − GenRank 가중 ${Number(c.genrankWeighted).toFixed(3)}(정규화 합 ${Number(c.genrankNormSum).toFixed(3)}, 변동 ${Number(c.momentumSum).toFixed(2)})</p>`,
+    );
+    if (sel.genrankUsed?.length) {
+      lines.push(
+        `<p class="reason-line">반영된 GenRank: ${sel.genrankUsed
+          .map((g) => `${escapeHtml(g.name)} ${escapeHtml(g.categoryName)} ${g.rank}위·${g.score}점`)
+          .join(', ')}</p>`,
+      );
+    } else {
+      lines.push(
+        `<p class="reason-line">이 조합 장소들은 GenRank ${escapeHtml(String(sel.week ?? ''))} 순위권 밖이라 정규화 점수 0으로 계산했습니다(추정 값 없음).</p>`,
+      );
+    }
+    if (sel.alternatives?.length) {
+      lines.push(
+        `<p class="reason-line">다음 후보: ${sel.alternatives
+          .slice(0, 2)
+          .map((a) => `${escapeHtml(a.names.join(' → '))} ${Number(a.score).toFixed(3)}점`)
+          .join(' / ')} (후보 ${sel.evaluatedCount}조합 중)</p>`,
+      );
+    }
+  }
+  return `<details class="reason-box" data-reason="${escapeHtml(sel.method)}"><summary>GenRank 가중 계산 근거 (측정 주 ${escapeHtml(
+    String(sel.week ?? ''),
+  )})</summary>${lines.join('')}<p class="reason-formula">${escapeHtml(sel.formula)} · 출처: GenRank.com</p></details>`;
+}
+
+function actionBarHtml(res) {
+  const dep = res.departure;
+  const first = (res.mode === 'ai' && res.ai ? res.ai.stops[0] : res.route.stops[0]) ?? res.ai?.stops?.[0];
+  if (!first) return '';
+  const destName = first.searchName ?? first.name;
+  const naver = `https://map.naver.com/p/directions/${dep.lng},${dep.lat},${encodeURIComponent(
+    dep.name,
+  )}/${first.coord.lng},${first.coord.lat},${encodeURIComponent(destName)}/-/transit`;
+  const kakao = `https://map.kakao.com/link/from/${encodeURIComponent(dep.name)},${dep.lat},${dep.lng}/to/${encodeURIComponent(
+    destName,
+  )},${first.coord.lat},${first.coord.lng}`;
+  const google = `https://www.google.com/maps/dir/?api=1&origin=${dep.lat},${dep.lng}&destination=${first.coord.lat},${first.coord.lng}&travelmode=transit`;
+  return `<div class="action-bar" aria-label="이 코스로 바로 하기">
+      <button type="button" class="action-btn action-btn--primary" id="btn-add-ics">캘린더에 추가 (.ics)</button>
+      <span class="action-group"><span>출발지 → ${escapeHtml(first.name)} 길찾기</span>
+        <a href="${escapeHtml(naver)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
+        <a href="${escapeHtml(kakao)}" target="_blank" rel="noopener noreferrer">카카오맵</a>
+        <a href="${escapeHtml(google)}" target="_blank" rel="noopener noreferrer">구글맵</a>
+      </span>
+      <button type="button" class="action-btn" id="btn-share-course">동행에게 링크 보내기</button>
+    </div>`;
+}
+
+function downloadIcsForResult(res) {
+  try {
+    const ics = buildCourseIcs({ result: res, date: new Date(), pageUrl: window.location.href });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = icsFileName(res);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('캘린더(.ics) 파일을 저장했습니다 — 다음 토요일 오전 10:00~오후 4:00');
+  } catch (err) {
+    console.warn(err);
+    toast('일정 파일을 만들지 못했습니다. 다시 시도해 주세요.');
+  }
+}
+
+async function shareCourseLink(res) {
+  const url = window.location.href;
+  const title = `[갈만한데] ${res.departure.name} · ${res.profileLabel} 주말 코스`;
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text: shareText(res), url });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(url);
+  toast(ok ? '이 조건의 링크를 복사했습니다. 동행에게 붙여넣어 보내세요.' : '공유에 실패했습니다. 주소창의 주소를 복사해 주세요.');
+}
+
+function bindResultActions(res) {
+  $('btn-add-ics')?.addEventListener('click', () => downloadIcsForResult(res));
+  $('btn-share-course')?.addEventListener('click', () => shareCourseLink(res));
 }
 
 function courseHtml(course, res) {
@@ -508,6 +759,7 @@ function courseHtml(course, res) {
         <p class="course-sub">${escapeHtml(course.subtitle)}</p>
         <p class="course-meta">대중교통 기준 · ${escapeHtml(formatTransfers(course.totalTransfers))}${carLabel}</p>
       </header>
+      ${reasonBoxHtml(course)}
       ${timelineHtml(course, res)}
     </section>`;
 }
@@ -551,20 +803,21 @@ function departureNoteHtml(res) {
 function renderResult(res) {
   const el = $('result');
   const note = departureNoteHtml(res);
+  const actions = actionBarHtml(res);
   if (res.mode === 'route') {
-    el.innerHTML = `${note}${courseHtml(res.route, res)}`;
-    return;
+    el.innerHTML = `${actions}${note}${courseHtml(res.route, res)}`;
+  } else if (res.mode === 'ai') {
+    el.innerHTML = `${actions}${note}${res.ai ? courseHtml(res.ai, res) : ''}`;
+  } else {
+    el.innerHTML = `
+      ${actions}
+      ${note}
+      ${compareHtml(res)}
+      ${courseHtml(res.route, res)}
+      ${res.ai ? courseHtml(res.ai, res) : ''}
+      <p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다.</p>`;
   }
-  if (res.mode === 'ai') {
-    el.innerHTML = `${note}${res.ai ? courseHtml(res.ai, res) : ''}`;
-    return;
-  }
-  el.innerHTML = `
-    ${note}
-    ${compareHtml(res)}
-    ${courseHtml(res.route, res)}
-    ${res.ai ? courseHtml(res.ai, res) : ''}
-    <p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다.</p>`;
+  bindResultActions(res);
 }
 
 function renderMapOverlay(res) {
@@ -626,9 +879,54 @@ function renderError(err) {
     <div class="error-panel" role="alert">
       <h3>코스를 만들지 못했습니다</h3>
       <p>${escapeHtml(err?.message ?? '잠시 후 다시 시도해 주세요.')}</p>
+      <p class="error-fallback">지난 수집본 ${escapeHtml(state.snapshot?.meta?.measuredWeek ?? '2026-53')} 스냅샷 기준입니다. '<b>다시 시도</b>'를 누르면 같은 조건으로 다시 계산합니다.</p>
       <button type="button" class="btn-line" id="btn-retry">다시 시도</button>
     </div>`;
   $('btn-retry')?.addEventListener('click', () => generate());
+}
+
+/* ── 오프라인·API 실패 폴백 배너 ─────────── */
+function showFallbackBanner(message) {
+  const el = $('fallback-banner');
+  if (!el) return;
+  const text = $('fallback-text');
+  if (text) text.textContent = message;
+  el.hidden = false;
+}
+
+function hideFallbackBanner() {
+  const el = $('fallback-banner');
+  if (el) el.hidden = true;
+}
+
+function updateOfflineBanner() {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (offline) {
+    showFallbackBanner(
+      `오프라인 상태입니다 — 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷 기준으로 보여 드립니다.`,
+    );
+  } else {
+    hideFallbackBanner();
+  }
+  return offline;
+}
+
+async function retryFallback() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    toast('아직 오프라인입니다. 연결된 뒤 다시 시도해 주세요.');
+    return;
+  }
+  hideFallbackBanner();
+  const hint = typeof window !== 'undefined' ? window.__GENRANK_LIVE_PROXY__ : null;
+  if (hint?.available) {
+    const out = await refreshLiveRanks({ silent: false, fresh: true });
+    if (out?.live) toast(`GenRank API에서 ${out.snapshot?.meta?.measuredWeek ?? ''}주 순위를 다시 불러왔습니다.`);
+  } else {
+    generate();
+    toast(
+      `측정 주 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 저장 스냅샷으로 다시 계산했습니다.`,
+    );
+  }
 }
 
 /* ── 데이터 안내 ─────────────────────────── */
@@ -689,12 +987,14 @@ function renderDataNote() {
       }). 카테고리: ${escapeHtml(cats)}. 장소 카드·지도 핀·공유 카드의 <b>GenRank 순위 배지</b>는 이 순위표의 실제 값입니다.</li>
       <li><b>장소 연결</b>: 배지는 순위 번호가 아니라 GenRank 장소 ID(slug)로 찾습니다. 순위가 뒤바뀌거나 새 장소가 들어오거나 순위권 밖으로 빠져도 각 장소에 현재 순위만 붙고, 빠진 장소는 배지가 사라집니다.</li>
       <li><b>예시·추정 값</b>: 장소 좌표(근사치), 직선거리를 도로 거리로 환산한 값(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도.</li>
-      <li><b>서울 인기 명소 코스</b>: 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). 출발지를 고려하지 않아 모든 출발지에서 같은 코스를 보여 주며, 출발지와 멀면 이동이 길어집니다.</li>
+      <li><b>서울 인기 명소 코스</b>: 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). 프로필·슬롯별 후보 목록(카탈로그 aiCandidates)에서 <b>GenRank 가중 점수</b>(0.1×프로필 적합도 + 1.0×GenRank 정규화 점수 + 0.05×변동 가중)가 가장 높은 장소를 고르며, 왜 그 곳이 뽑혔는지 코스 아래 'GenRank 가중 계산 근거'에 보여 줍니다. 순위권(top 50) 밖 장소는 0점으로 두고 추정하지 않습니다.</li>
       <li><b>내 동네 권역 동선 코스</b>: 선택한 출발지 반경 ${escapeHtml(
         String(catalog.routeMaxKm ?? 3),
       )}km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 ${escapeHtml(
         `${ROUTE_BUDGET.minKm}~${ROUTE_BUDGET.maxKm}km · ${ROUTE_BUDGET.minMinutes}~${ROUTE_BUDGET.maxMinutes}분`,
-      )} 안에 드는 2~3곳 조합을 고릅니다. 3곳이 예산 안에 들면 3곳 알찬 코스, 아니면 가까운 2곳 반나절 코스가 됩니다.</li>
+      )} 안에 드는 2~3곳 조합을 고릅니다. 3곳이 예산 안에 들면 3곳 알찬 코스, 아니면 가까운 2곳 반나절 코스가 됩니다. 조합 점수는 <b>총 도로km − 0.55×적합도 합 − (3곳이면 0.9) − 1.0×GenRank 정규화 점수 합 − 0.1×변동 가중 합</b>이며, GenRank ${escapeHtml(
+        week,
+      )} 순위·점수·지난주 순위 변동을 실제 입력으로 씁니다.</li>
       <li><b>직접 고른 출발지(검색·내 위치)</b>: 대표 출발지 6곳에서 직선 ${escapeHtml(
         String(NEAR_PRESET_KM),
       )}km 안이면 그 권역(zone) 장소로 동선을 짭니다. 6개 권역 밖이면 가장 가까운 권역 장소(${escapeHtml(
@@ -740,6 +1040,7 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
   if (!hint) {
     state.live = { snapshot, source: sourceInfo(snapshot), live: false, attempted: false, reason: 'no-proxy' };
     renderDataNote();
+    updateOfflineBanner();
     if (!silent) {
       toast(
         isLiveApiSnapshot(state.snapshot)
@@ -755,6 +1056,7 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
     state.source = sourceInfo(snapshot);
     syncSourceChrome();
     renderDataNote();
+    updateOfflineBanner();
     if (!silent) toast('로컬 .env에 GENRANK_API_KEY를 넣고 다시 열면 GenRank API 순위를 바로 불러옵니다.');
     return state.live;
   }
@@ -777,12 +1079,27 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
       state.source = out.source;
       syncSourceChrome();
       renderDataNote();
+      renderFindings();
+      renderRecentStrip();
+      hideFallbackBanner();
       generate();
       if (!silent) toast(`GenRank API에서 ${out.snapshot.meta?.measuredWeek ?? ''}주 순위를 불러왔습니다.`);
     } else {
       state.snapshot = snapshot;
       state.source = sourceInfo(snapshot);
       syncSourceChrome();
+      renderFindings();
+      renderRecentStrip();
+      if (out.attempted) {
+        showFallbackBanner(
+          `실시간 API를 불러오지 못해 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷 기준으로 보여 드립니다.`,
+        );
+      } else if (/^(live-unavailable|network|invalid-live|invalid-live-payload)/.test(out.reason ?? '')) {
+        // 프록시는 available:true라고 했는데 상태 확인·응답이 실패한 경우도 API 실패로 알린다.
+        showFallbackBanner(
+          `실시간 API를 불러오지 못해 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷 기준으로 보여 드립니다.`,
+        );
+      }
       if (!silent) {
         if (out.attempted) {
           renderDataNote();
@@ -807,7 +1124,7 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
 }
 
 /* ── 생성 ────────────────────────────────── */
-function generate({ scroll = false } = {}) {
+function generate({ scroll = false, save = true } = {}) {
   try {
     const res = buildResult({
       snapshot: state.snapshot,
@@ -828,6 +1145,8 @@ function generate({ scroll = false } = {}) {
     renderResult(res);
     renderMapOverlay(res);
     mapController?.render(res);
+    if (save) saveRecent(res);
+    else renderRecentStrip();
     if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (err) {
     console.error(err);
@@ -948,11 +1267,34 @@ function bindShareButtons() {
 
 /* ── 초기화 ──────────────────────────────── */
 function init() {
-  state.selection = readSelectionFromUrl();
+  state.recent = readRecent();
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlHasFrom = urlParams.has('from');
+  // URL에 출발지가 없으면 localStorage에 저장한 최근 출발지·동행·연령·관심 코스를 자동 복원한다.
+  const urlSelection = readSelectionFromUrl();
+  const restoredFromStorage = !urlHasFrom && Boolean(state.recent?.selection);
+  state.selection = restoredFromStorage ? normalizeSelection(catalog, state.recent.selection) : urlSelection;
+  // 공유 링크(?from=…)로 열었을 때 그 조건이 내가 지난번에 본 코스와 다르면,
+  // 저장된 '지난번에 본 코스'를 덮어쓰지 않고 '지난번에 본 코스 이어 보기'로 돌아올 수 있게 둔다.
+  const keepStoredRecent =
+    urlHasFrom &&
+    Boolean(state.recent?.selection) &&
+    selectionSignatureOf(urlSelection) !== selectionSignatureOf(state.recent);
   renderConditionBar();
   bindConditionBar();
   renderDataNote();
   syncSourceChrome();
+  renderFindings();
+  renderRecentStrip();
+  updateOfflineBanner();
+  $('fallback-banner')?.querySelector('#btn-fallback-retry')?.addEventListener('click', () => retryFallback());
+  window.addEventListener('offline', () => updateOfflineBanner());
+  window.addEventListener('online', () => {
+    hideFallbackBanner();
+    const hint = window.__GENRANK_LIVE_PROXY__;
+    if (hint?.available) refreshLiveRanks({ silent: false, fresh: true });
+    else generate();
+  });
 
   // 출처 배지를 누르면 데이터 안내를 펼쳐 보여준다.
   $('api-badge').addEventListener('click', () => {
@@ -975,7 +1317,8 @@ function init() {
 
   bindShareButtons();
   window.addEventListener('resize', () => mapController?.invalidate());
-  generate();
+  // 공유 링크 조건이 저장된 최근 코스와 다르면 초기에는 저장을 건너뛰어 '지난번에 본 코스'를 남긴다.
+  generate({ save: !keepStoredRecent });
 
   // 테스트·검증용 훅 (화면에는 노출되지 않음)
   window.__galmanhande = {
@@ -993,6 +1336,11 @@ function init() {
     searchDepartures: (q) => searchDepartureEntries(departureSearchEntries, q, { limit: 8 }),
     getSelection: () => state.selection,
     getDepartureNote: () => state.result?.departureNote ?? null,
+    getFindings: () => state.findings,
+    getRecent: () => state.recent,
+    getIcs: () => buildCourseIcs({ result: state.result, date: new Date(), pageUrl: window.location.href }),
+    showFallbackBanner: (msg) => showFallbackBanner(msg),
+    hideFallbackBanner: () => hideFallbackBanner(),
     modes: MODES,
   };
 

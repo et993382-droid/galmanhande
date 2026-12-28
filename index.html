@@ -3,20 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>갈만한데 — 주말 나들이 동선 비교</title>
+    <title>갈만한데 — 출발지 기준 주말 나들이 동선 비교</title>
     <meta
       name="description"
-      content="출발 동네와 동행을 고르면 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도와 경로 타임라인으로 비교합니다. 아이 연령대별 맞춤 코스 포함."
+      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도·경로 타임라인·이동 거리/시간으로 나란히 비교합니다."
     />
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="갈만한데" />
+    <meta property="og:url" content="https://et993382-droid.github.io/galmanhande/" />
     <meta property="og:title" content="갈만한데 — 서울 인기 명소 코스 vs 내 동네 권역 동선 코스" />
     <meta
       property="og:description"
-      content="출발지를 고려하지 않은 서울 인기 명소 코스와 내 동네 권역 동선 코스를 같은 출발지 기준으로 지도와 경로 타임라인에서 비교하세요."
+      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교합니다."
     />
-    <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og.png" />
+    <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="갈만한데 — 출발지 기준 주말 나들이 동선 비교" />
+    <meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link
       rel="stylesheet"
@@ -27,6 +34,10 @@
     <div id="app">
       <header class="appbar">
         <a class="brand" href="./" aria-label="갈만한데 홈">갈만한데</a>
+        <nav class="appbar-nav" aria-label="정적 리포트">
+          <a href="./findings/">데이터 발견</a>
+          <a href="./compare/sangdo/family-young/">코스 비교</a>
+        </nav>
         <div class="appbar-meta">
           <button
             type="button"
@@ -39,6 +50,35 @@
           </button>
         </div>
       </header>
+
+      <section class="hero-strip" id="hero-strip" aria-label="서비스 소개">
+        <h1 class="hero-line">금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교</h1>
+        <p class="hero-sub">
+          출발 동네를 고르면 GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은
+          출발지 기준으로 이동 거리·시간까지 비교합니다.
+        </p>
+      </section>
+
+      <div class="signal-strip" id="signal-strip">
+        <div class="signal-recent" id="signal-recent" aria-live="polite">
+          <span class="signal-label">측정 주 2026-53 업데이트</span>
+          <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
+          <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
+        </div>
+        <div class="signal-findings" id="signal-findings"><!-- SSG_FINDINGS_TEASER --></div>
+      </div>
+
+      <div class="fallback-banner" id="fallback-banner" role="status" aria-live="polite" hidden>
+        <span id="fallback-text">지난 수집본 2026-53 기준으로 보여 드립니다.</span>
+        <button type="button" class="btn-line" id="btn-fallback-retry">다시 시도</button>
+      </div>
+      <noscript>
+        <p class="noscript-note">
+          JavaScript가 꺼져 있어 지도·조건 변경 대신 정적 코스 비교와 데이터 발견 리포트를 보여 드립니다. 아래 결과와
+          <a href="./findings/">데이터 발견 전체 리포트</a>, <a href="./compare/sangdo/family-young/">상도동 대표 비교 페이지</a>에서
+          같은 내용을 볼 수 있습니다.
+        </p>
+      </noscript>
 
       <div class="layout">
         <div class="cond-bar" role="group" aria-label="조건 선택">
@@ -77,6 +117,9 @@
         </p>
 
         <main class="map-pane" aria-label="코스 지도">
+          <noscript>
+            <div class="noscript-map">지도는 JavaScript를 켜면 표시됩니다. 아래 코스 타임라인·정적 리포트에서 같은 장소와 이동 시간을 볼 수 있습니다.</div>
+          </noscript>
           <div id="map" class="map" role="region" aria-label="출발지와 코스 장소를 표시한 지도"></div>
           <div class="map-overlay map-summary" id="map-summary" aria-live="polite"></div>
           <div class="map-overlay map-legend" id="map-legend" aria-hidden="true"></div>
@@ -109,6 +152,7 @@
             </p>
           </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <section id="ssg-home" class="ssg-home" aria-label="측정 주 2026-53 정적 리포트"><!-- SSG_HOME --></section>
         </aside>
       </div>
 

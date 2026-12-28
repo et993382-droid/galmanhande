@@ -1,0 +1,48 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-suwon-couple-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 수원역 출발 · 커플 주말 코스
+LOCATION:수원 통닭거리\, 경기 수원 · 팔달문
+GEO:37.2725;127.0095
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 수원역 (수원역 광장)\n조건: 커플\n\n[내 동
+ 네 동선 코스] 2.9km · 18분\n- 점심 수원 통닭거리 (음식 
+ 거리\, 경기 수원 · 팔달문)\n- 오후 화성행궁 (궁궐·유
+ 적\, 경기 수원 · 행궁동)\n\n[서울 인기 명소 코스] 50km ·
+  2시간 31분\n- 오전 청계천 (도심 하천\, 서울 종로·중구 
+ · 청계광장) [GenRank 관광 명소 38위(21.2963점)]\n- 점심 광
+ 장시장 (전통시장\, 서울 종로 · 종로5가역) [GenRank 쇼핑 
+ 거리 및 쇼핑 명소 3위(92.6963점)]\n- 오후 N서울타워 (전망
+ 대\, 서울 용산 · 남산) [GenRank 관광 명소 1위(116.1471점)]\n
+ \n이동 차이: 133분 · 47.4km (편도 추정)\n\n출처: GenRank.com 
+ · 측정 주 2026-53 (주 시작 2026-12-27)\n좌표·이동 시간은 
+ 앱의 추정치입니다.\n\nhttps://et993382-droid.github.io/galmanhande
+ /compare/suwon/couple/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/suwon/couple/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 수원역 출발 · 커플 
+ 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

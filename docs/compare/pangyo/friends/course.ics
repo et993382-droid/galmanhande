@@ -1,0 +1,47 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-pangyo-friends-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 판교역 출발 · 친구 주말 코스
+LOCATION:판교박물관\, 경기 성남 · 판교동
+GEO:37.401;127.0956
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 판교역 (판교테크노밸리)\n조건: 친구\n\n[내
+  동네 동선 코스] 4.7km · 23분\n- 오전 판교박물관 (박물관
+ \, 경기 성남 · 판교동)\n- 점심 백현동 카페거리 (카페 
+ 거리\, 경기 성남 · 백현동)\n\n[서울 인기 명소 코스] 34km
+  · 1시간 53분\n- 오전 경의선 숲길 (공원\, 서울 마포 · 
+ 홍대입구역)\n- 점심 연남동 (카페 거리\, 서울 마포 · 홍
+ 대입구역)\n- 오후 홍대 (쇼핑·문화 거리\, 서울 마포 · 
+ 홍대입구역) [GenRank 쇼핑 거리 및 쇼핑 명소 32위(28.172점)
+ ]\n\n이동 차이: 90분 · 29.4km (편도 추정)\n\n출처: GenRank.com
+  · 측정 주 2026-53 (주 시작 2026-12-27)\n좌표·이동 시간은 
+ 앱의 추정치입니다.\n\nhttps://et993382-droid.github.io/galmanhande
+ /compare/pangyo/friends/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/pangyo/friends/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 판교역 출발 · 친구 
+ 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

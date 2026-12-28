@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://et993382-droid.github.io/galmanhande/sitemap.xml

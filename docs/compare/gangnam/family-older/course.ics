@@ -1,0 +1,53 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-gangnam-family-older-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 강남역 출발 · 아이랑 · 초등고+ (10세+)
+  주말 코스
+LOCATION:몽마르뜨공원\, 서울 서초 · 서래마을
+GEO:37.4977;127.0045
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 강남역 (강남대로)\n조건: 아이랑 · 초등고+
+  (10세+)\n\n[내 동네 동선 코스] 4.3km · 28분\n- 오전 몽마르
+ 뜨공원 (공원\, 서울 서초 · 서래마을)\n- 점심 서래마을 
+ (카페·식당가\, 서울 서초 · 서래마을)\n- 오후 서리풀공
+ 원 (공원\, 서울 서초 · 서초동)\n\n[서울 인기 명소 코스]
+  14km · 52분\n- 오전 국립중앙박물관 (박물관\, 서울 용산 
+ · 이촌역) [GenRank 박물관 및 문화 명소 1위(204.5363점)\, Gen
+ Rank 관광 명소 3위(76.6234점)]\n- 점심 여의도 더현대 서울 
+ (복합몰\, 서울 영등포 · 여의도) [GenRank 쇼핑 거리 및 쇼
+ 핑 명소 8위(61.6854점)\, GenRank 관광 명소 26위(31.0652점)]\n- 
+ 오후 여의도 한강공원 (한강공원\, 서울 영등포 · 여의
+ 도) [GenRank 문화 이벤트 26위(27.9611점)]\n\n이동 차이: 24분 
+ · 9.7km (편도 추정)\n\n출처: GenRank.com · 측정 주 2026-53 (주
+  시작 2026-12-27)\n좌표·이동 시간은 앱의 추정치입니다.\n
+ \nhttps://et993382-droid.github.io/galmanhande/compare/gangnam/family-olde
+ r/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/gangnam/family-old
+ er/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 강남역 출발 · 아이
+ 랑 · 초등고+ (10세+) 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

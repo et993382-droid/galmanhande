@@ -1,0 +1,26 @@
+{
+  "week": "2026-53",
+  "comparePages": 30,
+  "placePages": 24,
+  "findingsPages": 1,
+  "totalHtml": 56,
+  "sitemapUrls": 56,
+  "findings": [
+    {
+      "id": "reach-30min",
+      "stat": "서울역 90% · 수원역·판교역 0%"
+    },
+    {
+      "id": "course-time-gap",
+      "stat": "평균 58.9분 · 21.3km 차이"
+    },
+    {
+      "id": "radius-3km",
+      "stat": "11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳"
+    },
+    {
+      "id": "genrank-weight-flips",
+      "stat": "15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동"
+    }
+  ]
+}

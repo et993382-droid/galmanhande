@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-suwon-family-young-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 수원역 출발 · 아이랑 · 유치·초등저 (
+ 5~9세) 주말 코스
+LOCATION:수원화성\, 경기 수원 · 수원역
+GEO:37.2878;127.0115
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 수원역 (수원역 광장)\n조건: 아이랑 · 유치
+ ·초등저 (5~9세)\n\n[내 동네 동선 코스] 4.1km · 21분\n- 오
+ 전 수원화성 (성곽·유적\, 경기 수원 · 수원역) [GenRank 
+ 박물관 및 문화 명소 42위(13.5597점)]\n- 점심 행리단길 (카
+ 페·상점 거리\, 경기 수원 · 화성행궁)\n\n[서울 인기 명
+ 소 코스] 52km · 2시간 36분\n- 오전 경복궁 (궁궐·유적\, 
+ 서울 종로 · 경복궁역) [GenRank 박물관 및 문화 명소 5위(7
+ 2.2578점)\, GenRank 관광 명소 8위(54.8114점)]\n- 점심 광장시
+ 장 (전통시장\, 서울 종로 · 종로5가역) [GenRank 쇼핑 거리
+  및 쇼핑 명소 3위(92.6963점)]\n- 오후 N서울타워 (전망대\, 
+ 서울 용산 · 남산) [GenRank 관광 명소 1위(116.1471점)]\n\n이
+ 동 차이: 135분 · 48.2km (편도 추정)\n\n출처: GenRank.com · 측
+ 정 주 2026-53 (주 시작 2026-12-27)\n좌표·이동 시간은 앱의 
+ 추정치입니다.\n\nhttps://et993382-droid.github.io/galmanhande/compar
+ e/suwon/family-young/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/suwon/family-young
+ /
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 수원역 출발 · 아이
+ 랑 · 유치·초등저 (5~9세) 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -6,7 +6,8 @@
   "description": "갈만한데 — 서울 인기 명소 코스(출발지 미고려) vs 내 동네 권역 동선 코스, 지도·경로 타임라인 비교 (GenRank 개발·영상 공모전 2027)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview --port 4173",
     "test": "node scripts/selftest.mjs && node --test",
     "test:unit": "node --test",

@@ -3,32 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>갈만한데 — 주말 나들이 동선 비교</title>
+    <title>갈만한데 — 출발지 기준 주말 나들이 동선 비교</title>
     <meta
       name="description"
-      content="출발 동네와 동행을 고르면 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도와 경로 타임라인으로 비교합니다. 아이 연령대별 맞춤 코스 포함."
+      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도·경로 타임라인·이동 거리/시간으로 나란히 비교합니다."
     />
     <meta name="theme-color" content="#FFFFFF" />
+    <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="갈만한데" />
+    <meta property="og:url" content="https://et993382-droid.github.io/galmanhande/" />
     <meta property="og:title" content="갈만한데 — 서울 인기 명소 코스 vs 내 동네 권역 동선 코스" />
     <meta
       property="og:description"
-      content="출발지를 고려하지 않은 서울 인기 명소 코스와 내 동네 권역 동선 코스를 같은 출발지 기준으로 지도와 경로 타임라인에서 비교하세요."
+      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교합니다."
     />
-    <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og.png" />
+    <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="갈만한데 — 출발지 기준 주말 나들이 동선 비교" />
+    <meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <script type="module" crossorigin src="./assets/index-9rgoRfHJ.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-H0CH6wr8.css">
+    <script type="module" crossorigin src="./assets/index-Cx-w3gcP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BuhMpZqz.css">
   </head>
   <body>
     <div id="app">
       <header class="appbar">
         <a class="brand" href="./" aria-label="갈만한데 홈">갈만한데</a>
+        <nav class="appbar-nav" aria-label="정적 리포트">
+          <a href="./findings/">데이터 발견</a>
+          <a href="./compare/sangdo/family-young/">코스 비교</a>
+        </nav>
         <div class="appbar-meta">
           <button
             type="button"
@@ -41,6 +52,35 @@
           </button>
         </div>
       </header>
+
+      <section class="hero-strip" id="hero-strip" aria-label="서비스 소개">
+        <h1 class="hero-line">금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교</h1>
+        <p class="hero-sub">
+          출발 동네를 고르면 GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은
+          출발지 기준으로 이동 거리·시간까지 비교합니다.
+        </p>
+      </section>
+
+      <div class="signal-strip" id="signal-strip">
+        <div class="signal-recent" id="signal-recent" aria-live="polite">
+          <span class="signal-label">측정 주 2026-53 업데이트</span>
+          <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
+          <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
+        </div>
+        <div class="signal-findings" id="signal-findings"><span class="signal-label">이번 주 데이터 발견</span><a class="signal-finding" href="./findings/#reach-30min"><span class="signal-finding-title">GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</span><span class="signal-finding-stat">서울역 90% · 수원역·판교역 0%</span></a><a class="signal-finding" href="./findings/#course-time-gap"><span class="signal-finding-title">서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</span><span class="signal-finding-stat">평균 58.9분 · 21.3km 차이</span></a><a class="signal-finding" href="./findings/#radius-3km"><span class="signal-finding-title">GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</span><span class="signal-finding-stat">11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</span></a><a class="signal-finding" href="./findings/#genrank-weight-flips"><span class="signal-finding-title">GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</span><span class="signal-finding-stat">15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</span></a><a class="signal-more" href="./findings/">전체 리포트</a></div>
+      </div>
+
+      <div class="fallback-banner" id="fallback-banner" role="status" aria-live="polite" hidden>
+        <span id="fallback-text">지난 수집본 2026-53 기준으로 보여 드립니다.</span>
+        <button type="button" class="btn-line" id="btn-fallback-retry">다시 시도</button>
+      </div>
+      <noscript>
+        <p class="noscript-note">
+          JavaScript가 꺼져 있어 지도·조건 변경 대신 정적 코스 비교와 데이터 발견 리포트를 보여 드립니다. 아래 결과와
+          <a href="./findings/">데이터 발견 전체 리포트</a>, <a href="./compare/sangdo/family-young/">상도동 대표 비교 페이지</a>에서
+          같은 내용을 볼 수 있습니다.
+        </p>
+      </noscript>
 
       <div class="layout">
         <div class="cond-bar" role="group" aria-label="조건 선택">
@@ -79,6 +119,9 @@
         </p>
 
         <main class="map-pane" aria-label="코스 지도">
+          <noscript>
+            <div class="noscript-map">지도는 JavaScript를 켜면 표시됩니다. 아래 코스 타임라인·정적 리포트에서 같은 장소와 이동 시간을 볼 수 있습니다.</div>
+          </noscript>
           <div id="map" class="map" role="region" aria-label="출발지와 코스 장소를 표시한 지도"></div>
           <div class="map-overlay map-summary" id="map-summary" aria-live="polite"></div>
           <div class="map-overlay map-legend" id="map-legend" aria-hidden="true"></div>
@@ -94,7 +137,107 @@
             <button type="button" role="tab" data-mode="both" aria-selected="false">둘 다 보기</button>
           </div>
 
-          <div id="result" class="result" aria-live="polite"></div>
+          <div id="result" class="result" aria-live="polite"><div class="action-bar" aria-label="이 코스로 바로 하기">
+  <a class="action-btn action-btn--primary" href="./calendar/sangdo-family-young.ics" download="galmanhande-sangdo-family-young-2027-01-02.ics">캘린더에 추가 (.ics)</a>
+  <span class="action-group"><span>출발지 → 보라매공원 길찾기</span>
+    <a href="https://map.naver.com/p/directions/126.948,37.5028,%EC%83%81%EB%8F%84%EB%8F%99/126.9217,37.4949,%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90/-/transit" target="_blank" rel="noopener noreferrer">네이버지도</a>
+    <a href="https://map.kakao.com/link/from/%EC%83%81%EB%8F%84%EB%8F%99,37.5028,126.948/to/%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90,37.4949,126.9217" target="_blank" rel="noopener noreferrer">카카오맵</a>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;origin=37.5028,126.948&amp;destination=37.4949,126.9217&amp;travelmode=transit" target="_blank" rel="noopener noreferrer">구글맵</a>
+  </span>
+  <a class="action-btn" href="https://et993382-droid.github.io/galmanhande/?from=sangdo&amp;with=family&amp;mode=both&amp;age=young">동행에게 보낼 링크</a>
+</div>
+<section class="compare" aria-label="이동 비교">
+  <div class="compare-row"><span class="course-key course-key--route"></span><span class="cmp-name">내 동네 동선</span><span class="cmp-val">4.6km · 27분</span></div>
+  <div class="compare-row"><span class="course-key course-key--ai"></span><span class="cmp-name">서울 인기 코스</span><span class="cmp-val">18km · 1시간 3분</span></div>
+  <p class="compare-note">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정).</p>
+</section>
+<section class="course course--route" aria-label="내 동네 권역 동선 코스">
+  <header class="course-head">
+    <div class="course-title-row"><span class="course-key course-key--route" aria-hidden="true"></span><h2>내 동네 권역 동선 코스</h2></div>
+    <p class="course-total">4.6km · 27분</p>
+    <p class="course-sub">상도동 출발 · 반경 3km 안 · 3곳 알찬 코스</p>
+    <p class="course-meta">대중교통 기준 · 환승 없음 · 차량 19분</p>
+  </header>
+  <details class="reason-box" data-reason="route-genrank-weighted-combo" open><summary>GenRank 가중 계산 근거 (측정 주 2026-53)</summary><p class="reason-line"><b>보라매공원 → 보라매공원 카페거리 → 보라매안전체험관</b> -0.150점 = 4.6km − 0.55×적합도 7 − 0.9(3곳) − GenRank 가중 0.000(정규화 합 0.000, 변동 0.00)</p><p class="reason-line">이 조합 장소들은 GenRank 2026-53 순위권 밖이라 정규화 점수 0으로 계산했습니다(추정 값 없음).</p><p class="reason-line">다음 후보: 보라매공원 → 보라매공원 카페거리 → 서울형 키즈카페 시립 보라매공원점 0.400점 / 보라매공원 → 보라매안전체험관 1.150점 (후보 8조합 중)</p><p class="reason-formula">총 도로km − 0.55 × 적합도 합 − (3곳이면 0.9) − 1.0 × GenRank 정규화 점수 합 − 0.1 × 변동 가중 합 · 출처: GenRank.com</p></details>
+  <ol class="timeline timeline--route"><li class="tl-stop tl-stop--route">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">1</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">오전</span><h3>보라매공원</h3></div>
+    <p class="stop-meta">공원 · 서울 동작 · 보라매 </p>
+    <p class="leg-main">상도동에서 대중교통 14분 · 차량 9분 · 3.3km</p>
+    <p class="stop-note">놀이터·잔디밭</p>
+    <p class="stop-caution"><b>주의</b> 주차장 유료 · 주말 오전 여유</p>
+    
+    <p class="stop-links"><a href="https://map.naver.com/p/search/%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.4949,126.9217" target="_blank" rel="noopener">구글맵</a></p>
+  </div>
+</li><li class="tl-stop tl-stop--route">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">2</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">점심</span><h3>보라매공원 카페거리</h3></div>
+    <p class="stop-meta">카페·식당가 · 서울 동작 · 보라매공원 앞(보라매로5길) </p>
+    <p class="leg-main">보라매공원에서 도보 5분 · 0.5km</p>
+    <p class="stop-note">공원 놀이 후 점심 먹기 좋은 식당·카페</p>
+    <p class="stop-caution"><b>주의</b> 주말 점심 12시 전후 붐빔 · 공원 주차장 유료</p>
+    
+    <p class="stop-links"><a href="https://map.naver.com/p/search/%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4%20%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90R%EC%A0%90" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4%20%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90R%EC%A0%90" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.4918,126.9235" target="_blank" rel="noopener">구글맵</a></p>
+  </div>
+</li><li class="tl-stop tl-stop--route">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">3</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">오후</span><h3>보라매안전체험관</h3></div>
+    <p class="stop-meta">안전체험관 · 서울 동작 · 보라매공원 서쪽 </p>
+    <p class="leg-main">보라매공원 카페거리에서 도보 8분 · 0.8km</p>
+    <p class="stop-note">실내 안전 체험(화재·지진·교통), 무료·예약제</p>
+    <p class="stop-caution"><b>주의</b> 화~일 10:00~17:00 · 월 휴무 · 온라인 사전 예약</p>
+    
+    <p class="stop-links"><a href="https://map.naver.com/p/search/%EB%B3%B4%EB%9D%BC%EB%A7%A4%EC%95%88%EC%A0%84%EC%B2%B4%ED%97%98%EA%B4%80" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EB%B3%B4%EB%9D%BC%EB%A7%A4%EC%95%88%EC%A0%84%EC%B2%B4%ED%97%98%EA%B4%80" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.49277,126.91703" target="_blank" rel="noopener">구글맵</a></p>
+  </div>
+</li></ol>
+</section>
+<section class="course course--ai" aria-label="서울 인기 명소 코스">
+  <header class="course-head">
+    <div class="course-title-row"><span class="course-key course-key--ai" aria-hidden="true"></span><h2>서울 인기 명소 코스</h2></div>
+    <p class="course-total">18km · 1시간 3분</p>
+    <p class="course-sub">출발지 미고려 · 도심·남산권 · 경복궁 → 광장시장 → N서울타워</p>
+    <p class="course-meta">대중교통 기준 · 환승 1회 · 차량 43분</p>
+  </header>
+  <details class="reason-box" data-reason="ai-genrank-weighted-slate" open><summary>GenRank 가중 계산 근거 (측정 주 2026-53)</summary><p class="reason-line"><b>오전 경복궁</b> 0.767점 — GenRank 관광 명소 8위·54.8114점(정규화 0.47, ▼1 하락), 적합도 3 · 2위 청계천 0.333점</p><p class="reason-line"><b>점심 광장시장</b> 1.143점 — GenRank 쇼핑 거리 및 쇼핑 명소 3위·92.6963점(정규화 0.94, ▲1 상승), 적합도 2 · 2위 명동 1.061점</p><p class="reason-line"><b>오후 N서울타워</b> 1.200점 — GenRank 관광 명소 1위·116.1471점(정규화 1.00, 변동 없음), 적합도 2 · 2위 국립중앙박물관 1.200점 · <b>적합도만 볼 때(국립중앙박물관 어린이박물관)에서 변경</b></p><p class="reason-formula">0.1 × 프로필 적합도 + 1.0 × GenRank 정규화 점수(카테고리 최고 점수 대비) + 0.05 × 변동 가중((지난주 순위 − 이번 주 순위) ÷ 10) · 출처: GenRank.com</p></details>
+  <ol class="timeline timeline--ai"><li class="tl-stop tl-stop--ai">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">1</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">오전</span><h3>경복궁</h3></div>
+    <p class="stop-meta">궁궐·유적 · 서울 종로 · 경복궁역 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer" title="박물관 및 문화 명소 5위 (지난주 6위) — GenRank.com 2026-53 에디션">GenRank 박물관·문화 5위 · 72.2578점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="관광 명소 8위 (지난주 7위) — GenRank.com 2026-53 에디션">GenRank 관광 명소 8위 · 54.8114점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a></div></p>
+    <p class="leg-main">상도동에서 대중교통 37분 · 차량 25분 · 12km · 환승 1회</p>
+    <p class="stop-note">수문장 교대식·궁궐 마당 체험</p>
+    <p class="stop-caution"><b>주의</b> 화요일 휴무 · 주말 오전 입장 대기 · 한복 착용 시 무료 입장</p>
+    <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 3×0.1 + GenRank 관광 명소 8위·54.8114점(정규화 0.47, 지난주 7위 → 8위 (▼1))×1 + 변동 -0.10×0.05 = 0.767점</p>
+    <p class="stop-links"><a href="./place/경복궁/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5796,126.977" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+  </div>
+</li><li class="tl-stop tl-stop--ai">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">2</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">점심</span><h3>광장시장</h3></div>
+    <p class="stop-meta">전통시장 · 서울 종로 · 종로5가역 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer" title="쇼핑 거리 및 쇼핑 명소 3위 (지난주 4위) — GenRank.com 2026-53 에디션">GenRank 쇼핑 3위 · 92.6963점</a><a class="ssg-chip ssg-chip--muted" href="./place/광장시장/">광장시장 페이지</a></div></p>
+    <p class="leg-main">경복궁에서 대중교통 13분 · 차량 9분 · 3.0km</p>
+    <p class="stop-note">빈대떡·육회 등 먹거리</p>
+    <p class="stop-caution"><b>주의</b> 주말 점심 웨이팅 20~30분 · 유모차 진입 불편</p>
+    <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 2×0.1 + GenRank 쇼핑 거리 및 쇼핑 명소 3위·92.6963점(정규화 0.94, 지난주 4위 → 3위 (▲1))×1 + 변동 0.10×0.05 = 1.143점</p>
+    <p class="stop-links"><a href="./place/광장시장/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5701,126.9997" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+  </div>
+</li><li class="tl-stop tl-stop--ai">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">3</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">오후</span><h3>N서울타워</h3></div>
+    <p class="stop-meta">전망대 · 서울 용산 · 남산 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="관광 명소 1위 (지난주 1위) — GenRank.com 2026-53 에디션">GenRank 관광 명소 1위 · 116.1471점</a><a class="ssg-chip ssg-chip--muted" href="./place/n서울타워/">N서울타워 페이지</a></div></p>
+    <p class="leg-main">광장시장에서 대중교통 13분 · 차량 9분 · 3.1km</p>
+    <p class="stop-note">케이블카·전망대</p>
+    <p class="stop-caution"><b>주의</b> 주말 케이블카·전망대 대기 30분 이상 · 유모차는 접어야 함</p>
+    <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 2×0.1 + GenRank 관광 명소 1위·116.1471점(정규화 1.00, 지난주 1위 → 1위 (변동 없음))×1 + 변동 0.00×0.05 = 1.200점</p>
+    <p class="stop-links"><a href="./place/n서울타워/">장소 페이지</a> <a href="https://map.naver.com/p/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5512,126.9882" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+  </div>
+</li></ol>
+</section>
+<p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 조건을 바꾸면 자바스크립트가 지도와 타임라인을 다시 그립니다.</p></div>
 
           <div class="panel-foot">
             <div class="share-row">
@@ -111,6 +254,65 @@
             </p>
           </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <section id="ssg-home" class="ssg-home" aria-label="측정 주 2026-53 정적 리포트"><div class="ssg-block">
+  <h2 class="ssg-h2">이번 주 데이터 발견 4건 — 이 서비스가 아니면 알 수 없던 사실</h2>
+  <p class="ssg-sub">GenRank 2026-53 API v2 스냅샷과 6개 대표 출발지 좌표로 계산한 값 · <a href="./findings/">전체 리포트</a> · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션</a></p>
+  <div class="ssg-block">
+  <h3 class="ssg-h3">1. GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</h3>
+  <p class="ssg-stat">서울역 90% · 수원역·판교역 0%</p>
+  <p class="ssg-p">같은 GenRank 2026-53 순위라도 출발지에 따라 30분 안에 닿는 곳이 0%~90%로 갈립니다. 수원역·판교역에서는 30분 안에 닿는 곳이 0곳이고, 가장 많은 서울역에서도 10곳 중 9곳만 30분 안에 들어옵니다. GenRank 순위만 보고 &#39;주말에 여기 가자&#39;고 정하면 출발지 이동을 놓치기 쉽다는 근거입니다.</p>
+  <p class="ssg-small"><b>계산식</b> 이동 시간 = 앱 추정식(대중교통 5 + 2.7×도로km, 도로km = 직선km×1.32, 직선 0.9km 미만은 도보 14분/km). 30분 이하인 장소 수 ÷ 표본 장소 수.</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 이 앱 장소 카탈로그에 좌표·장소 ID(placeId)로 실제 매칭된 서울 장소 10곳(중복 제거) · 측정 주 <b>2026-53</b></p>
+  <p class="ssg-small"><a href="./findings/#reach-30min">전체 리포트에서 표·근거 보기 →</a></p>
+</div><div class="ssg-block">
+  <h3 class="ssg-h3">2. 서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</h3>
+  <p class="ssg-stat">평균 58.9분 · 21.3km 차이</p>
+  <p class="ssg-p">같은 출발지에서 &#39;아이랑 · 유치·초등저&#39; 프로필로 비교하면, 서울 인기 코스(경복궁 → 광장시장 → N서울타워)는 평균 82.7분·25.1km, 내 동네 동선은 평균 23.8분·3.8km입니다. 출발지가 인기 코스 권역과 가까운 서울역은 차이가 18분이지만, 가장 먼 수원역은 135분까지 벌어집니다.</p>
+  <p class="ssg-small"><b>계산식</b> 각 출발지의 buildResult 결과에서 서울 인기 코스(ai.totalMinutes·totalKm)와 내 동네 동선(route.totalMinutes·totalKm)의 6곳 산술평균(소수 1자리 반올림). 이동 시간은 앱 추정식(대중교통 5 + 2.7×도로km, 도보 14분/km).</p>
+  <p class="ssg-small"><b>표본</b> 대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) × 아이랑·유치·초등저 프로필 × 측정 주 2026-53 스냅샷 · 측정 주 <b>2026-53</b></p>
+  <p class="ssg-small"><a href="./findings/#course-time-gap">전체 리포트에서 표·근거 보기 →</a></p>
+</div><div class="ssg-block">
+  <h3 class="ssg-h3">3. GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</h3>
+  <p class="ssg-stat">11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</p>
+  <p class="ssg-p">내 동네 동선 코스는 출발지 반경 3km(직선) 안 장소만 후보로 씁니다. GenRank 2026-53 상위 20위권 명소 11곳 중 어느 대표 출발지의 반경 3km 안에라도 들어오는 곳은 5곳(45%)뿐이고, 상도동·홍대입구·판교역·수원역에서는 0곳입니다. 상도동에서 가장 가까운 상위 20위 명소는 여의도 더현대 서울(3.1km)이며 반경 밖입니다. GenRank 인기 명소를 따라가는 대신 동네 반경 안에서 동선을 짜는 이유입니다.</p>
+  <p class="ssg-small"><b>계산식</b> 직선거리 Haversine ≤ 3km(카탈로그 routeMaxKm). 6개 대표 출발지 각각에 대해 계산하고 반경 안에 든 장소의 합집합 수 ÷ 표본 장소 수.</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 20(순위 행 60개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 11곳(중복 제거) × 6개 대표 출발지 · 측정 주 <b>2026-53</b></p>
+  <p class="ssg-small"><a href="./findings/#radius-3km">전체 리포트에서 표·근거 보기 →</a></p>
+</div><div class="ssg-block">
+  <h3 class="ssg-h3">4. GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</h3>
+  <p class="ssg-stat">15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</p>
+  <p class="ssg-p">프로필 적합도만 보면 다른 곳이 뽑혔을 3칸이 GenRank 2026-53 순위·점수·변동을 가중한 뒤 바뀌었습니다. 아이랑 · 유치·초등저 (5~9세) 오후: 적합도만 보면 국립중앙박물관 어린이박물관 → GenRank 가중 N서울타워(1.200점 vs 0.455점). 아이랑 · 초등고+ (10세+) 점심: 적합도만 보면 노량진 수산시장 → GenRank 가중 여의도 더현대 서울(0.719점 vs 0.300점). 커플 오전: 적합도만 보면 덕수궁 돌담길 → GenRank 가중 청계천(0.333점 vs 0.300점). 또 이번 주 상위 10위권 매칭 10곳 중 8곳의 순위가 지난주와 달라져, 주간 스냅샷을 갱신하면 이 선택도 함께 갱신됩니다.</p>
+  <p class="ssg-small"><b>계산식</b> 서울 인기 코스 가중 점수 = 0.1×프로필 적합도 + 1.0×(GenRank 점수 ÷ 카테고리 1위 점수) + 0.05×변동 가중(클램프(−1,1, (지난주 순위 − 이번 주 순위) ÷ 10)). 가중 선택이 적합도 최고 후보와 다르면 &#39;바뀐 칸&#39;.</p>
+  <p class="ssg-small"><b>표본</b> 프로필 5종(아이랑 유아·유치·초등저·초등고+, 커플, 친구) × 오전·점심·오후 3칸 = 15칸 × GenRank 2026-53 스냅샷 + 카탈로그 장소 52곳 · 측정 주 <b>2026-53</b></p>
+  <p class="ssg-small"><a href="./findings/#genrank-weight-flips">전체 리포트에서 표·근거 보기 →</a></p>
+</div>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">기본 조건 코스 요약 — 상도동 출발 · 아이랑 · 유치·초등저 (5~9세)</h2>
+  <table class="ssg-table">
+    <thead><tr><th>코스</th><th>경유지</th><th>이동</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ssg-pill ssg-pill--route">내 동네 동선</span></td><td>보라매공원 → 보라매공원 카페거리 → 보라매안전체험관</td><td>4.6km · 27분</td></tr>
+      <tr><td><span class="ssg-pill ssg-pill--ai">서울 인기 코스</span></td><td>경복궁 → 광장시장 → N서울타워</td><td>18km · 1시간 3분</td></tr>
+    </tbody>
+  </table>
+  <p class="ssg-small">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정). · <a href="./compare/sangdo/family-young/">이 조건 전체 비교 페이지</a> · <a href="./compare/sangdo/family-young/course.ics" download>캘린더(.ics)</a></p>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">GenRank 2026-53 API에 실제 매칭된 장소 24곳</h2>
+  <p class="ssg-sub">순위·점수·지난주 변동은 GenRank.com API v2 응답 값 그대로이며, 누르면 장소별 상세 페이지(원문 /ko-kr/e/&#123;slug&#125; 링크 포함)로 갑니다.</p>
+  <div class="ssg-cards"><a class="ssg-card" href="./place/사육신역사공원/"><b>사육신역사공원</b><span>GenRank 문화 이벤트 42위 · 22.9417점 · 지난주 39위</span></a><a class="ssg-card" href="./place/여의도-더현대-서울/"><b>여의도 더현대 서울</b><span>GenRank 쇼핑 8위 · 61.6854점 · 지난주 7위</span></a><a class="ssg-card" href="./place/타임스퀘어-영등포/"><b>타임스퀘어 영등포</b><span>GenRank 쇼핑 46위 · 19.7464점 · 지난주 38위</span></a><a class="ssg-card" href="./place/주렁주렁-동물원-영등포점/"><b>주렁주렁 동물원 영등포점</b><span>GenRank 엔터 30위 · 24.0152점 · 지난주 26위</span></a><a class="ssg-card" href="./place/여의도-한강공원/"><b>여의도 한강공원</b><span>GenRank 문화 이벤트 26위 · 27.9611점 · 지난주 18위</span></a><a class="ssg-card" href="./place/청계천/"><b>청계천</b><span>GenRank 관광 명소 38위 · 21.2963점 · 지난주 24위</span></a><a class="ssg-card" href="./place/경복궁/"><b>경복궁</b><span>GenRank 박물관·문화 5위 · 72.2578점 · 지난주 6위</span></a><a class="ssg-card" href="./place/명동/"><b>명동</b><span>GenRank 쇼핑 2위 · 95.5231점 · 지난주 1위</span></a><a class="ssg-card" href="./place/남대문시장/"><b>남대문시장</b><span>GenRank 쇼핑 10위 · 58.1085점 · 지난주 12위</span></a><a class="ssg-card" href="./place/광장시장/"><b>광장시장</b><span>GenRank 쇼핑 3위 · 92.6963점 · 지난주 4위</span></a><a class="ssg-card" href="./place/국립중앙박물관-어린이박물관/"><b>국립중앙박물관 어린이박물관</b><span>GenRank 박물관·문화 14위 · 33.7739점 · 지난주 12위</span></a><a class="ssg-card" href="./place/국립중앙박물관/"><b>국립중앙박물관</b><span>GenRank 박물관·문화 1위 · 204.5363점 · 지난주 1위</span></a><a class="ssg-card" href="./place/n서울타워/"><b>N서울타워</b><span>GenRank 관광 명소 1위 · 116.1471점 · 지난주 1위</span></a><a class="ssg-card" href="./place/이촌한강공원/"><b>이촌한강공원</b><span>GenRank 문화 이벤트 23위 · 32.6331점 · 지난주 20위</span></a><a class="ssg-card" href="./place/반포한강공원/"><b>반포한강공원</b><span>GenRank 관광 명소 35위 · 22.1956점 · 지난주 38위</span></a><a class="ssg-card" href="./place/신세계백화점-강남점/"><b>신세계백화점 강남점</b><span>GenRank 쇼핑 1위 · 98.8506점 · 지난주 2위</span></a><a class="ssg-card" href="./place/신사동-가로수길/"><b>신사동 가로수길</b><span>GenRank 쇼핑 26위 · 33.1531점 · 지난주 22위</span></a><a class="ssg-card" href="./place/홍대/"><b>홍대</b><span>GenRank 쇼핑 32위 · 28.172점 · 지난주 27위</span></a><a class="ssg-card" href="./place/망원시장/"><b>망원시장</b><span>GenRank 쇼핑 36위 · 24.7931점 · 지난주 43위</span></a><a class="ssg-card" href="./place/수원화성/"><b>수원화성</b><span>GenRank 박물관·문화 42위 · 13.5597점 · 지난주 45위</span></a><a class="ssg-card" href="./place/스타필드-수원/"><b>스타필드 수원</b><span>GenRank 쇼핑 43위 · 20.8995점 · 지난주 41위</span></a><a class="ssg-card" href="./place/롯데월드-어드벤처/"><b>롯데월드 어드벤처</b><span>GenRank 엔터 4위 · 74.6287점 · 지난주 6위</span></a><a class="ssg-card" href="./place/롯데월드몰/"><b>롯데월드몰</b><span>GenRank 쇼핑 7위 · 63.4153점 · 지난주 9위</span></a><a class="ssg-card" href="./place/서울숲/"><b>서울숲</b><span>GenRank 관광 명소 2위 · 78.4099점 · 지난주 3위</span></a></div>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">출발지 6곳 × 동행·연령 5종 — 코스 비교 페이지 30개</h2>
+  <p class="ssg-sub">각 페이지에 이동 비교표·코스 타임라인·GenRank 가중 선택 근거·.ics·길찾기 링크가 정적으로 들어 있습니다.</p>
+  <h3 class="ssg-h3">상도동 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/sangdo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>3.8km·19분 vs 12km·51분</span></a><a class="ssg-card" href="./compare/sangdo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.6km·27분 vs 18km·1시간 3분</span></a><a class="ssg-card" href="./compare/sangdo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>3.6km·20분 vs 12km·46분</span></a><a class="ssg-card" href="./compare/sangdo/couple/"><b>커플</b><span>3.6km·20분 vs 16km·58분</span></a><a class="ssg-card" href="./compare/sangdo/friends/"><b>친구</b><span>2.3km·20분 vs 10km·48분</span></a></div><h3 class="ssg-h3">서울역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/seoul/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.0km·23분 vs 4.4km·30분</span></a><a class="ssg-card" href="./compare/seoul/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.9km·24분 vs 10km·42분</span></a><a class="ssg-card" href="./compare/seoul/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·24분 vs 11km·45분</span></a><a class="ssg-card" href="./compare/seoul/couple/"><b>커플</b><span>2.9km·24분 vs 8.1km·37분</span></a><a class="ssg-card" href="./compare/seoul/friends/"><b>친구</b><span>2.9km·24분 vs 7.3km·40분</span></a></div><h3 class="ssg-h3">강남역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/gangnam/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.3km·28분 vs 15km·58분</span></a><a class="ssg-card" href="./compare/gangnam/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.3km·28분 vs 20km·1시간 9분</span></a><a class="ssg-card" href="./compare/gangnam/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.3km·28분 vs 14km·52분</span></a><a class="ssg-card" href="./compare/gangnam/couple/"><b>커플</b><span>4.3km·28분 vs 18km·1시간 4분</span></a><a class="ssg-card" href="./compare/gangnam/friends/"><b>친구</b><span>4.3km·28분 vs 17km·1시간 7분</span></a></div><h3 class="ssg-h3">홍대입구 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/hongdae/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.5km·27분 vs 8.7km·42분</span></a><a class="ssg-card" href="./compare/hongdae/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.2km·24분 vs 13km·50분</span></a><a class="ssg-card" href="./compare/hongdae/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.2km·24분 vs 15km·55분</span></a><a class="ssg-card" href="./compare/hongdae/couple/"><b>커플</b><span>2.2km·24분 vs 12km·48분</span></a><a class="ssg-card" href="./compare/hongdae/friends/"><b>친구</b><span>2.2km·24분 vs 2.2km·24분</span></a></div><h3 class="ssg-h3">판교역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/pangyo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>5.0km·28분 vs 32km·1시간 45분</span></a><a class="ssg-card" href="./compare/pangyo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.4km·19분 vs 38km·1시간 56분</span></a><a class="ssg-card" href="./compare/pangyo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.4km·19분 vs 31km·1시간 39분</span></a><a class="ssg-card" href="./compare/pangyo/couple/"><b>커플</b><span>4.7km·23분 vs 36km·1시간 51분</span></a><a class="ssg-card" href="./compare/pangyo/friends/"><b>친구</b><span>4.7km·23분 vs 34km·1시간 53분</span></a></div><h3 class="ssg-h3">수원역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/suwon/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.1km·21분 vs 47km·2시간 24분</span></a><a class="ssg-card" href="./compare/suwon/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.1km·21분 vs 52km·2시간 36분</span></a><a class="ssg-card" href="./compare/suwon/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·18분 vs 45km·2시간 16분</span></a><a class="ssg-card" href="./compare/suwon/couple/"><b>커플</b><span>2.9km·18분 vs 50km·2시간 31분</span></a><a class="ssg-card" href="./compare/suwon/friends/"><b>친구</b><span>2.9km·18분 vs 46km·2시간 23분</span></a></div>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">GenRank.com 출처 — 측정 주 2026-53</h2>
+  <div class="ssg-links"><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 관광 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 쇼핑 거리 및 쇼핑 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 박물관 및 문화 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 엔터테인먼트 시설 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 문화 이벤트 에디션</a></div>
+  <p class="ssg-small">측정 주 2026-53 (주 시작 2026-12-27) · 수집 2026-12-28 08:54 KST · API v2 · 방법론 7.3 · <a href="./findings/">데이터 발견 전체 리포트</a></p>
+</div></section>
         </aside>
       </div>
 

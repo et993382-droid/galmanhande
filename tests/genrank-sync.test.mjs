@@ -290,9 +290,19 @@ test('① 순위 스왑: 관광 명소 1·2위(N서울타워 ↔ 국립중앙박
     ].sort(),
   );
 
+  // v2: GenRank 순위·점수가 서울 인기 코스 후보 선택의 입력이 된다.
+  // 관광 1↔2위 스왑(점수도 함께 교체) 후에는 국립중앙박물관이 문화 1위 + 관광 1위가 되어 young 오후로 선택된다.
   const res = buildResult({ snapshot: snap, catalog: CATALOG, departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' });
-  const tower = res.ai.stops.find((s) => s.placeId === 'nseoultower');
-  assert.equal(tower.genrank[0].rank, museumTravelBefore);
+  const museum = res.ai.stops.find((s) => s.placeId === 'national-museum');
+  assert.ok(museum, '스왑 후 국립중앙박물관이 young 오후로 선택');
+  assert.equal(museum.genrank.find((g) => g.categoryKey === 'places-travel-attractions').rank, towerBefore);
+  // N서울타워의 배지 자체는 순위를 따라 2위로 내려가고, 선택은 점수가 높은 곳으로 바뀐다
+  assert.deepEqual(genrankBadges(snap, place('nseoultower')).map((b) => [b.categoryKey, b.rank]), [
+    ['places-travel-attractions', museumTravelBefore],
+  ]);
+  const afternoonSlot = res.ai.selection.slots.find((s) => s.slotKey === 'afternoon');
+  assert.equal(afternoonSlot.chosen.placeId, 'national-museum');
+  assert.equal(afternoonSlot.genrankFlip, true);
 });
 
 /* ─────────────────────────────────────────────────────────────
@@ -335,9 +345,17 @@ test('② 신규 장소 1위 진입: 기존 장소 배지는 한 칸씩 밀리�
   assert.equal(travel.rankings.length, 50);
   assert.equal(travel.rankings[0].slug, '신규-랜드마크');
 
+  // v2: 신규 장소(점수 999.9)가 관광 1위로 들어오면 기존 관광 점수의 정규화 값이 작아져,
+  // 문화 1위인 국립중앙박물관(정규화 1.0)이 young 오후로 선택되고 배지도 한 칸 밀린 순위를 단다.
+  const museumTravelBefore = rank('national-museum', 'places-travel-attractions');
   const res = buildResult({ snapshot: snap, catalog: CATALOG, departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' });
-  const tower = res.ai.stops.find((s) => s.placeId === 'nseoultower');
-  assert.equal(tower.genrank.find((g) => g.categoryKey === 'places-travel-attractions').rank, towerBefore + 1);
+  const museum = res.ai.stops.find((s) => s.placeId === 'national-museum');
+  assert.ok(museum, '신규 1위 진입 후 young 오후 = 국립중앙박물관');
+  assert.equal(
+    museum.genrank.find((g) => g.categoryKey === 'places-travel-attractions').rank,
+    museumTravelBefore + 1,
+  );
+  assert.equal(res.ai.stops.some((s) => s.placeId === 'nseoultower'), false);
 });
 
 /* ─────────────────────────────────────────────────────────────
@@ -358,11 +376,17 @@ test('③ 순위권 이탈: 광장시장이 shopping top 50에서 빠지면 배�
   assert.equal(genrankBadges(snap, place('shinsegae-gangnam'))[0].rank, afterDrop('shinsegae-gangnam'));
   assert.equal(genrankBadges(snap, place('myeongdong'))[0].rank, afterDrop('myeongdong'));
 
-  // 상도동 서울 인기 코스(광장시장 포함)에서 광장시장만 배지가 없고 나머지는 정확
+  // v2: 광장시장이 쇼핑 순위권(top 50)에서 빠지면 GenRank 정규화 점수가 0이 되어
+  // young 점심 선택이 명동(정규화 0.966)으로 바뀐다. 순위권 밖 장소는 배지가 없다.
+  assert.deepEqual(genrankBadges(snap, place('gwangjang-market')), []);
   const res = buildResult({ snapshot: snap, catalog: CATALOG, departureId: 'sangdo', companionId: 'family', mode: 'both', age: 'young' });
-  const gwangjang = res.ai.stops.find((s) => s.placeId === 'gwangjang-market');
-  assert.equal(gwangjang.name, '광장시장');
-  assert.deepEqual(gwangjang.genrank, []);
+  assert.equal(res.ai.stops.some((s) => s.placeId === 'gwangjang-market'), false);
+  const lunchSlot = res.ai.selection.slots.find((s) => s.slotKey === 'lunch');
+  assert.equal(lunchSlot.chosen.placeId, 'myeongdong');
+  assert.equal(lunchSlot.fitOnly.placeId, 'gwangjang-market');
+  assert.equal(lunchSlot.genrankFlip, true);
+  const myeongdong = res.ai.stops.find((s) => s.placeId === 'myeongdong');
+  assert.equal(myeongdong.genrank[0].rank, afterDrop('myeongdong'));
   const tower = res.ai.stops.find((s) => s.placeId === 'nseoultower');
   assert.equal(tower.genrank[0].rank, rank('nseoultower', 'places-travel-attractions'));
 });
