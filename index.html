@@ -32,10 +32,10 @@
             type="button"
             class="demo-tag"
             id="api-badge"
-            data-source="snapshot"
+            data-source="live"
             title="데이터 출처 보기"
           >
-            스냅샷
+            라이브 API
           </button>
         </div>
       </header>
@@ -70,6 +70,12 @@
           </label>
         </div>
 
+        <p class="source-strip" id="source-strip" aria-label="순위 데이터 출처">
+          <span>출처: <a id="source-link" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="GenRank.com 2026-53주 주간 순위 에디션 새 창으로 열기">GenRank.com</a></span>
+          <span class="source-strip-dot" aria-hidden="true">·</span>
+          <span id="source-strip-week">측정 주 2026-53</span>
+        </p>
+
         <main class="map-pane" aria-label="코스 지도">
           <div id="map" class="map" role="region" aria-label="출발지와 코스 장소를 표시한 지도"></div>
           <div class="map-overlay map-summary" id="map-summary" aria-live="polite"></div>
@@ -99,7 +105,7 @@
               <div id="data-note-body"></div>
             </details>
             <p class="source-line">
-              <span id="foot-week">측정 주: 2026-52</span> · 출처: GenRank.com
+              <span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com
             </p>
           </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>

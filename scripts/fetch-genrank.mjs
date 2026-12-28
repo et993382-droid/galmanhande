@@ -157,6 +157,7 @@ export function diffCatalogBadges(prev, next, catalog) {
       if (!ref?.categoryKey || !placeId) continue;
       const b = before.get(ref.categoryKey)?.get(placeId) ?? null;
       const a = after.get(ref.categoryKey)?.get(placeId) ?? null;
+      if (!a && !b) continue; // 이전과 이번 모두 top 50 밖 — 배지 변동 없음
       if (!a) {
         changes.push({ placeKey, place: place.name, categoryKey: ref.categoryKey, before: b?.rank ?? null, after: null, kind: 'dropped' });
       } else if (!b) {

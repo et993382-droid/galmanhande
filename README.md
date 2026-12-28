@@ -32,7 +32,7 @@
 
 - **이모지 0개**, 랜딩페이지형 히어로·경고 박스·과장 배너 없음. 흰 바탕 · `1px #E5E7EB` 헤어라인 · 8~12px 라운드.
 - **데스크톱(≥960px)**: 좌측 고정 패널(392px) + 우측 전체 화면 지도(`100vh - header`).
-- **모바일(<960px)**: 슬림 조건 바(54px) → 지도(약 36vh) → 시트형 경로 타임라인.
+- **모바일(<960px)**: 슬림 조건 바(54px) → 출처 스트립(`출처: GenRank.com · 측정 주 2026-53`, 25px) → 지도(약 36vh) → 시트형 경로 타임라인. 조건 바와 출처 스트립까지가 첫 화면(390×844) 안에 들어옵니다.
 - **조건 바**: `출발`(누르면 출발지 선택 시트: 동네·역 검색 · 내 위치 · 대표 6곳 빠른 선택) · `동행`(아이랑·커플·친구) · `연령`(아이랑일 때 유아/유치·초등저/초등고+).
 - **출발지 선택 시트**: 검색어를 넣으면 내장 목록(주요 서울·수도권 역·동네·장소 약 280곳, 네트워크 불필요)에서 즉시 찾고, 없으면 OpenStreetMap Nominatim 공개 검색으로 폴백합니다. `내 위치` 버튼은 브라우저 위치 권한을 요청하고, 거부·타임아웃·미지원이면 시트 안에 한 줄 안내만 보여 주고 기존 출발지를 그대로 둡니다.
 - **직접 고른 출발지 기준 안내**: 6개 대표 출발지에서 직선 3km 안이면 그 권역(zone)을 그대로 쓰고, 6개 권역 밖이면 가장 가까운 권역 장소(20km 이내)를 기준으로 조합을 고른 뒤 **선택한 출발지 기준으로 이동 거리·시간을 다시 계산**합니다. 결과 맨 위 파란 안내 박스에 어떤 기준으로 계산했는지 표시합니다. 수도권 장소 데이터 밖(부산·제주·해외 등)이면 `서울·수도권 장소 데이터만 지원합니다` 안내와 함께 가까운 출발지 버튼 2개를 제안합니다.
@@ -41,7 +41,8 @@
   각 구간에 **대중교통/차량 예상 시간 · 도로 거리 · 환승 횟수**(가까우면 `도보 N분 · N.Nkm`), 장소마다 **연령대·동행 한 줄 이유**와 **주의 메모**(주말 주차 대기, 유모차 계단·경사, 점심 웨이팅, 사전 예약 등).
 - **내 동네 동선 코스 길이**: 3곳(오전·점심·오후)이 예산 안에 들면 3곳 알찬 코스, 안 들면 가까운 2곳 반나절 코스(`오전→점심` 또는 `점심→오후` 등)로 표시됩니다.
 - **비교 문구**: 같은 출발지 기준으로 `내 동네 동선 코스가 이동 N분 · Nkm 짧습니다`를 보여 주고, 출발지가 인기 코스 권역과 같아 차이가 0이면 `두 코스의 이동 거리·시간이 같습니다`로 표시합니다.
-- **출처 배지**: 오른쪽 위에 `라이브 API`(GenRank.com API로 받은 순위) 또는 `스냅샷`(공개 페이지에서 옮긴 순위)을 항상 표시합니다. 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각·측정 주를 보여 줍니다.
+- **출처 배지·출처 스트립**: 오른쪽 위에 `라이브 API`(GenRank.com API로 받은 순위) 또는 `스냅샷`(공개 페이지에서 옮긴 순위)을 항상 표시합니다. 조건 바 바로 아래 한 줄 `출처: GenRank.com · 측정 주 2026-53`이 모바일 첫 화면에서도 바로 보이고, `GenRank.com`은 해당 주차 카테고리 에디션(`/ko-kr/w/2026-53/c/places-travel-attractions`)으로 새 창에서 열립니다. 배지를 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각·측정 주·카테고리별 에디션 링크를 보여 줍니다.
+- **GenRank.com 원문 링크**: 타임라인 장소의 `GenRank ○○ N위` 배지는 그 주차 카테고리 에디션(`/ko-kr/w/{measuredWeek}/c/{categoryKey}`, 예: `/ko-kr/w/2026-53/c/places-shopping`)으로, `GenRank.com` 링크는 장소(브랜드) 페이지(`/ko-kr/e/{slug}`)로 이동합니다. 모두 `target="_blank" rel="noopener noreferrer"`로 새 창에서 열리며, 지도 핀 팝업·`데이터 안내`에도 같은 링크가 있습니다.
 - **지도**: Leaflet + OpenStreetMap(키 없음). 출발지(딥차콘) · 내 동네 동선(파랑 실선·번호 핀) · 서울 인기 코스(오렌지브라운 점선·번호 핀). 핀 팝업에서 네이버지도·카카오맵·구글맵 열기. 상단 요약 카드와 하단 범례로 현재 보기 상태 표시.
 - **공유**: 조건 URL(`?from=sangdo&with=family&mode=both&age=young`, 직접 고른 출발지는 `?from=custom&lat=37.51270&lng=127.09730&label=잠실역&...`), 1080×1350 요약 카드 PNG, 텍스트 복사. OG 이미지·파비콘도 같은 스타일.
 
@@ -51,7 +52,7 @@
 
 | 구분 | 내용 | 출처 |
 |---|---|---|
-| **실제 공개 값** | GenRank.com 주간 순위 5개 카테고리 top 50 — `관광 명소`, `쇼핑 거리 및 쇼핑 명소`, `박물관 및 문화 명소`, `엔터테인먼트 시설`, `문화 이벤트`. 저장된 스냅샷은 2026-52주(에디션 2026-12-20), 각 행의 `slug`는 GenRank.com 장소 페이지(`/ko-kr/e/<slug>`)의 안정적인 장소 ID | `src/data/genrank-snapshot.json` (공개 페이지 스냅샷 또는 `npm run fetch:genrank` API 갱신) |
+| **실제 공개 값** | GenRank.com 주간 순위 5개 카테고리 top 50 — `관광 명소`, `쇼핑 거리 및 쇼핑 명소`, `박물관 및 문화 명소`, `엔터테인먼트 시설`, `문화 이벤트`. 저장된 스냅샷은 API v2로 받은 **2026-53주**(주 시작 2026-12-27, 수집 2026-12-28 08:54 KST, `apiConnected: true` · `collectionMethod: "api"`), 각 행의 `slug`는 GenRank.com 장소 페이지(`/ko-kr/e/<slug>`)의 안정적인 장소 ID | `src/data/genrank-snapshot.json` (`npm run fetch:genrank` API 갱신) |
 | **예시·추정 값** | 장소 좌표(근사치), 직선거리의 도로 거리 환산(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도 | `src/data/catalog.json` · `src/lib/geo.js` |
 | **서울 인기 명소 코스** | 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 한 권역 안의 실제 하루 동선(오전·점심·오후)으로 엮은 프로필별 예시 | `catalog.json > aiCourses` |
 | **출발지 검색 인덱스** | 주요 서울·수도권 역·동네·랜드마크 232곳의 근사 좌표(2026-12-28 OpenStreetMap Nominatim으로 확인·일부 보정) — 네트워크 없이 즉시 검색 | `src/data/departure-index.json` |
@@ -59,7 +60,7 @@
 | **GenRank API** | `npm run fetch:genrank`(스냅샷 갱신) 또는 `npm run dev`/`preview`의 로컬 프록시(`/__genrank/*`)로 API v2 `/categories/{key}/rankings?language=ko` 사용 — [5장](#5-genrank-api-연동--라이브-api--스냅샷) | `scripts/fetch-genrank.mjs` · `scripts/genrank-live-proxy.mjs` · `src/lib/genrank.js` |
 
 - 장소 카드·지도 핀·요약 카드의 **`GenRank ○○ N위` 배지**는 순위 번호가 아니라 **장소 ID(`placeId` = GenRank 장소 slug)**로 현재 순위표를 찾아 붙입니다. 순위가 뒤바뀌거나 새 장소가 들어와도 배지가 따라가고, 순위권(top 50) 밖으로 빠진 장소는 배지가 사라집니다(테스트로 검증).
-- 화면 오른쪽 위에는 **`라이브 API`**(API 응답으로 만든 순위) 또는 **`스냅샷`**(공개 페이지에서 옮긴 순위)이 항상 표시되고, 패널 하단에는 **`측정 주: 2026-52 · 출처: GenRank.com`** 이 표시됩니다.
+- 화면 오른쪽 위에는 **`라이브 API`**(API 응답으로 만든 순위) 또는 **`스냅샷`**(공개 페이지에서 옮긴 순위)이 항상 표시되고, 조건 바 바로 아래에 **`출처: GenRank.com · 측정 주 2026-53`** 스트립(모바일 첫 화면 노출), 패널 하단에는 **`측정 주: 2026-53 · 출처: GenRank.com`** 줄이 표시됩니다.
 - **서울 인기 명소 코스 구성(프로필별)**: 유아(0~4세) `덕수궁 돌담길 → 명동 → 남산골 한옥마을`(도심권) · 유치·초등저 `경복궁 → 광장시장 → N서울타워`(도심·남산권) · 초등고+ `국립중앙박물관 → 여의도 더현대 서울 → 여의도 한강공원`(용산·여의도권) · 커플 `청계천 → 광장시장 → N서울타워`(도심·남산권) · 친구 `경의선 숲길 → 연남동 → 홍대`(홍대권). 종일 머무는 테마파크를 오전 한 칸에 넣고 다른 권역으로 이동하는 식의 비현실적 조합은 넣지 않으며, 코스 안 연속 구간은 도로 8km 이하·코스 내 총 이동 10km 이하입니다. 출발지를 고르지 않으므로 모든 출발지에서 같은 코스를 보여 줍니다.
 - **아이 연령대 규칙**: 장소마다 허용 프로필(`profiles.toddler/young/older/...`)과 한 줄 이유(`note`)를 두고, `아이랑`은 연령대에 맞는 장소만 후보로 남깁니다. 유아 코스에는 수유실·유모차 메모가 있는 실내/평지 공원 위주 장소가, 초등고+에는 시장·전시·체험형 장소가 들어갑니다.
 - **내 동네 동선 선택 규칙**: `출발지 zone` + 반경 3km(직선) 안의 후보 중 프로필에 맞는 오전·점심·오후 장소를 이어, `총 도로 이동거리 1.5~5.5km · 총 이동시간 15~28분`(카탈로그 `routeBudget`) 안에 드는 2~3곳 조합만 후보로 남기고, `총 도로 이동거리 − 0.55 × 프로필 적합도(fit) 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고릅니다.
@@ -78,8 +79,8 @@ npm install
 npm run dev        # 로컬 개발 서버 (Vite, .env에 GENRANK_API_KEY가 있으면 라이브 API)
 npm run build      # 프로덕션 빌드 → docs/ 폴더에 생성 (키 미사용)
 npm run preview    # 빌드 결과 미리보기 (http://localhost:4173, 라이브 프록시 포함)
-npm test           # 자기점검 90조합 + 커스텀 출발지 점검 + 단위 테스트 56건(node --test)
-npm run test:unit  # 단위 테스트만: 순위 스왑·신규 1위·순위권 이탈·API 폴백·중복/누락 ID 방어 + 출발지 검색·커스텀 출발지·URL·Nominatim·GPS
+npm test           # 자기점검 90조합 + 커스텀 출발지 점검 + 단위 테스트 59건(node --test)
+npm run test:unit  # 단위 테스트만: 순위 스왑·신규 1위·순위권 이탈·API 폴백·중복/누락 ID 방어 + GenRank 링크·출처·editionUrlPattern + 출발지 검색·커스텀 출발지·URL·Nominatim·GPS
 ```
 
 요구 환경: Node.js 20.19+ / 22.12+ (Vite 7). Pretendard 폰트(CDN)와 OpenStreetMap 타일, 그리고 내장 목록에 없는 검색어를 입력했을 때만 OpenStreetMap Nominatim을 외부에서 불러옵니다.
@@ -87,8 +88,8 @@ npm run test:unit  # 단위 테스트만: 순위 스왑·신규 1위·순위권 
 ### 폴더 구조
 
 ```
-index.html                     앱 셸 (지도 + 타임라인 시트, 출발지 선택 시트, 메타·OG 태그)
-src/main.js                    조건 바·탭·타임라인 렌더·URL 동기화·공유·출처 배지/라이브 갱신·출발지 검색/GPS 시트
+index.html                     앱 셸 (지도 + 타임라인 시트, 출발지 선택 시트, 상단 출처 스트립, 메타·OG 태그)
+src/main.js                    조건 바·탭·타임라인 렌더·GenRank 링크·URL 동기화·공유·출처 배지/스트립/라이브 갱신·출발지 검색/GPS 시트
 src/lib/course.js              서울 인기 명소 / 내 동네 권역 동선 코스 생성, 프로필·GenRank 배지, 커스텀 출발지 기준 안내
 src/lib/departure.js           커스텀 출발지 해석(3km 권역 유지·가까운 권역 장소 매칭·지원 범위 밖), 라벨·좌표 검증
 src/lib/departure-search.js    내장 출발지 검색(프리셋·장소·역/동네 인덱스, 점수순)
@@ -99,7 +100,7 @@ src/lib/geo.js                 Haversine·도로 거리 환산·대중교통/차
 src/lib/format.js              거리·시간·구간 표기
 src/lib/map.js                 Leaflet 지도 컨트롤러 (경로·핀·팝업)
 src/lib/share-card.js          Canvas 요약 카드 (1080×1350 PNG)
-src/data/genrank-snapshot.json GenRank 주간 순위 5개 카테고리 top 50 (2026-52 스냅샷 + 장소 slug)
+src/data/genrank-snapshot.json GenRank 주간 순위 5개 카테고리 top 50 (2026-53 API v2 스냅샷 · apiConnected: true · 장소 slug)
 src/data/catalog.json          출발지·프로필·AI 추천 코스·장소(좌표·프로필·주의 메모·zone·genrank placeId)
 src/data/departure-index.json  내장 출발지 검색 인덱스 (주요 서울·수도권 역·동네·랜드마크 232곳 근사 좌표)
 scripts/fetch-genrank.mjs      GenRank API v2 → 스냅샷 갱신 스크립트 (--dry-run, --week=)
@@ -121,13 +122,20 @@ GenRank.com API v2(<https://www.genrank.com/api/v2/docs.md>)를 실제로 사용
 
 | 모드 | 언제 | 어떻게 | 오른쪽 위 배지 |
 |---|---|---|---|
-| **라이브 API (로컬)** | `npm run dev` / `npm run preview` + `.env`의 `GENRANK_API_KEY` | Vite 서버의 `/__genrank/*` 프록시가 5개 카테고리(`GET /api/v2/categories/{key}/rankings?language=ko&limit=50`)를 대신 호출 → 앱이 받은 순위로 배지를 다시 연결 (프록시 5분 캐시, `GenRank API로 지금 다시 불러오기`는 캐시 건너뛰기) | `라이브 API` |
-| **라이브 API (스냅샷 갱신)** | `npm run fetch:genrank` → `npm test && npm run build` | 같은 API를 호출해 `src/data/genrank-snapshot.json`을 API 응답으로 교체(`meta.apiConnected: true`, `collectionMethod: "api"`). 빌드된 `docs/`에 실려 정적 배포에서도 API로 받은 순위를 보여 줌 | `라이브 API` |
-| **스냅샷 (폴백)** | 키 없음 · API 실패 · 정적 배포에 API로 갱신한 스냅샷이 없을 때 | 저장된 `genrank-snapshot.json`(2026-52, 공개 페이지에서 옮김, `apiConnected: false`)을 그대로 사용. API가 실패해도 앱은 그대로 동작 | `스냅샷` |
+| **라이브 API (배포본)** | 기본 브랜치의 `docs/` 빌드 (API로 받은 스냅샷 포함) | `npm run fetch:genrank`로 API v2에서 받아 `src/data/genrank-snapshot.json`에 저장한 순위(`meta.apiConnected: true`, `collectionMethod: "api"`, 현재 2026-53). 빌드된 `docs/`에 실려 정적 배포에서도 별도 서버·키 없이 API로 받은 순위를 보여 줌 | `라이브 API` |
+| **라이브 API (로컬)** | `npm run dev` / `npm run preview` + `.env`의 `GENRANK_API_KEY` | Vite 서버의 `/__genrank/*` 프록시가 5개 카테고리(`GET /api/v2/categories/{key}/rankings?language=ko&limit=50`)를 대신 호출 → 앱이 지금 API 순위로 배지를 다시 연결 (프록시 5분 캐시, `GenRank API로 지금 다시 불러오기`는 캐시 건너뛰기) | `라이브 API` |
+| **스냅샷 (폴백)** | API 없이 공개 페이지에서 옮긴 스냅샷(`apiConnected: false`)만 있을 때 · API 호출이 실패했을 때 | 저장된 `genrank-snapshot.json`을 그대로 사용. 현재 저장된 스냅샷은 API v2로 받은 2026-53(`apiConnected: true`)이라 정적 배포에서도 `라이브 API`로 표시되며, API가 실패해도 앱은 그대로 동작 | `스냅샷` |
 
 - 정적 배포(`docs/`)에서는 프록시 힌트가 없어 `/__genrank` 요청 자체를 하지 않습니다(콘솔 404 없음). `npm run dev`/`preview`에서만 프록시가 켜지고, 키가 없으면 역시 요청 없이 스냅샷으로 동작합니다.
 - 라이브 호출이 일부 카테고리에서 실패하면 주(週)가 섞이지 않도록 **전체를 스냅샷으로 폴백**하고, `데이터 안내`에 실패 이유를 표시합니다.
-- 배지를 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각(KST)·측정 주를 볼 수 있습니다.
+- 배지를 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각(KST)·측정 주·카테고리별 에디션 링크를 볼 수 있습니다.
+
+### GenRank.com 원문 링크 — `editionUrlPattern` 주차 라벨
+
+- 카테고리 에디션 영구 주소는 **주차 라벨**을 씁니다: `https://www.genrank.com/ko-kr/w/{measuredWeek}/c/{categoryKey}` (예: `2026-53` → <https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions>).
+- 이전 `editionUrlPattern`은 주 시작 날짜 `weekStart`(`2026-12-27`)를 넣어 404가 났습니다. 지금은 `measuredWeek` 패턴만 쓰며, `src/lib/genrank.js`의 `editionUrl(week, categoryKey)` · `editionUrlFor(snapshot, categoryKey)` · `entityUrl(slug)`가 링크를 만듭니다(장소(브랜드) 페이지는 `/ko-kr/e/{slug}`).
+- 타임라인 배지·지도 핀 팝업 배지 → 카테고리 에디션, 장소 카드의 `GenRank.com` 링크 → 장소(브랜드) 페이지. 모두 `target="_blank" rel="noopener noreferrer"`.
+- 순위권(top 50) 밖으로 빠져 배지가 없는 장소도 GenRank 참조가 있으면 장소 페이지 링크는 남습니다(예: 덕수궁 돌담길).
 
 ### 장소 ↔ 순위는 순위 번호가 아니라 장소 ID로 연결
 
@@ -157,7 +165,7 @@ GenRank.com API v2(<https://www.genrank.com/api/v2/docs.md>)를 실제로 사용
 - **한도**: 사이트에서 발급한 키 10건/분 · 100건/일 · 1,000건/월. 공모전 개발 트랙 등록 계정은 결과 발표일(2027-01-19)까지 30건/분 · 1,000건/일 · 10,000건/월(일요일 KST은 분·일 한도 기본값).
   - `fetch:genrank` 1회 = 5건(기본 6.5초 간격). 앱 로드 1회(라이브) = 5건(프록시 5분 캐시, 상태 확인은 API를 부르지 않음). 정적 배포 방문자는 API를 부르지 않아 한도를 쓰지 않습니다.
 - `npm run dev -- --host`처럼 LAN에 열면 프록시도 함께 열립니다. 공용 네트워크·공개 터널에 노출하지 마세요.
-- 출처 표기: 화면 하단 `측정 주: … · 출처: GenRank.com` (공모전 예선 기준).
+- 출처 표기: 조건 바 바로 아래 스트립 `출처: GenRank.com · 측정 주: 2026-53`(모바일 첫 화면 노출) + 패널 하단 `측정 주: … · 출처: GenRank.com` (공모전 예선 기준).
 
 ---
 
@@ -191,4 +199,4 @@ GenRank.com API v2(<https://www.genrank.com/api/v2/docs.md>)를 실제로 사용
 
 MIT License — [`LICENSE`](./LICENSE).
 
-순위 데이터 출처: **GenRank.com** (GenRank.com API v2 · 측정 주 2026-52 스냅샷). 지도 데이터 © OpenStreetMap contributors. 글꼴 Pretendard (SIL Open Font License).
+순위 데이터 출처: **GenRank.com** (GenRank.com API v2 · 측정 주 2026-53 스냅샷). 지도 데이터 © OpenStreetMap contributors. 글꼴 Pretendard (SIL Open Font License).

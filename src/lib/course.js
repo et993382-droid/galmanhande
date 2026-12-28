@@ -8,7 +8,7 @@
 
 import { haversineKm, estimateLeg, round1 } from './geo.js';
 import { formatKm, formatMinutes, mapLinks } from './format.js';
-import { genrankBadges } from './genrank.js';
+import { genrankBadges, normalizePlaceId } from './genrank.js';
 import {
   CUSTOM_DEPARTURE_ID,
   normalizeCustom,
@@ -84,6 +84,8 @@ function makeStop({
     note: profile.note ?? null,
     caution: place.caution ?? null,
     genrank: genrankBadges(snapshot, place),
+    // GenRank 장소(브랜드) 페이지(/ko-kr/e/{slug}) 링크용 slug — 순위권(top 50) 밖이어도 참조가 있으면 남긴다.
+    genrankSlug: (place.genrank ?? []).map((r) => normalizePlaceId(r?.placeId)).find(Boolean) ?? null,
     leg,
     transitHint: transitHint ?? null,
     fromLabel,

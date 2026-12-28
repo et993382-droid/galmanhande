@@ -207,6 +207,38 @@ a {
   border-radius: 4px;
 }
 
+/* ── 출처 스트립 (조건 바 바로 아래 · 모바일 첫 화면에서도 보임) ── */
+.source-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.source-strip a {
+  color: var(--blue-deep);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.source-strip a:hover {
+  border-bottom-color: var(--blue-deep);
+}
+.source-strip a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.source-strip-dot {
+  color: #cbd5e1;
+}
+
 /* ── 지도 ───────────────────────────────── */
 .map-pane {
   position: relative;
@@ -612,6 +644,19 @@ a {
   white-space: nowrap;
   vertical-align: 1px;
 }
+a.badge-rank {
+  color: var(--blue-deep);
+  border-color: #bfdbfe;
+  background: var(--blue-soft);
+  text-decoration: none;
+}
+a.badge-rank:hover {
+  border-color: var(--blue);
+}
+a.badge-rank:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
 .stop-note {
   margin: 4px 0 0;
   font-size: 12px;
@@ -837,6 +882,12 @@ a {
 }
 .g-pop-links a {
   color: var(--blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.g-pop-meta .g-pop-gr {
+  color: var(--blue-deep);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1138,7 +1189,7 @@ a {
     display: grid;
     flex: 0 0 auto;
     grid-template-columns: 392px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     height: calc(100vh - 56px);
     overflow: hidden;
   }
@@ -1149,9 +1200,15 @@ a {
     border-bottom: 1px solid var(--line);
     padding: 6px 4px 6px 8px;
   }
-  .panel {
+  .source-strip {
     grid-column: 1;
     grid-row: 2;
+    padding: 5px 16px;
+    border-right: 1px solid var(--line);
+  }
+  .panel {
+    grid-column: 1;
+    grid-row: 3;
     margin-top: 0;
     border-top: none;
     border-right: 1px solid var(--line);
@@ -1174,7 +1231,7 @@ a {
   }
   .map-pane {
     grid-column: 2;
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     height: auto;
     min-height: 0;
     max-height: none;
