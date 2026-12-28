@@ -55,6 +55,7 @@ import {
   GENRANK_ORIGIN,
   isLiveApiSnapshot,
 } from './lib/genrank.js';
+import { buildEvidence, renderEvidenceHtml, ESTIMATE_BADGE_TEXT } from './lib/evidence.js';
 import './styles.css';
 
 const RANK_SHORT = {
@@ -82,6 +83,10 @@ const state = {
   findings: null,
   recent: null,
   recentUpdate: null,
+  evidence: null,
+  // 3종 상태 UI(v4): empty(빈 결과) · slow(느린 응답) · error(요청 실패)
+  uiState: 'ready',
+  slowTimer: null,
   // 출발지 선택 시트 상태
   depPanel: {
     open: false,
@@ -329,7 +334,9 @@ function renderDepStatus() {
     return;
   }
   if (nom.status === 'loading') {
-    el.textContent = 'OpenStreetMap에서 더 찾는 중…';
+    el.textContent = state.depPanel.slow
+      ? 'OpenStreetMap 검색이 느립니다 — 응답을 기다리는 중… (최대 6초, 기다리지 않으려면 다시 시도)'
+      : 'OpenStreetMap에서 더 찾는 중…';
     el.dataset.tone = 'muted';
     return;
   }
@@ -447,8 +454,18 @@ function runLocalDepartureSearch(query) {
 async function runNominatimSearch(query) {
   const seq = ++depSearchSeq;
   state.depPanel.nominatim = { status: 'loading', results: [], reason: null };
+  state.depPanel.slow = false;
   renderDepResults();
+  // ② 느린 응답: 600ms 넘게 기다리면 시트 안 상태 문구를 '느립니다' 안내로 바ꝩ다.
+  window.clearTimeout(state.depPanel.slowTimer);
+  state.depPanel.slowTimer = window.setTimeout(() => {
+    if (seq !== depSearchSeq) return;
+    state.depPanel.slow = true;
+    renderDepStatus();
+  }, SLOW_RESPONSE_DELAY_MS);
   const out = await nominatimSearch.search(query);
+  window.clearTimeout(state.depPanel.slowTimer);
+  state.depPanel.slow = false;
   if (seq !== depSearchSeq) return;
   if (normalizeQuery(state.depPanel.query) !== normalizeQuery(query)) return;
   if (out.ok) {
@@ -561,22 +578,61 @@ function badgeTitle(g) {
   return parts.join(' · ');
 }
 
+function genrankBrandHref(stop) {
+  return entityUrl(stop.genrankSlug ?? stop.genrank?.[0]?.placeId);
+}
+
+/**
+ * 장소 데이터 바로 옆에 붙는 인라인 GenRank.com 원문 링크 (v4 최우선).
+ * - slug가 있으면 장소 원문 페이지(/ko-kr/e/{slug}), 없으면 해당 카테고리 주간 순위표(edition)로 연결.
+ * - 순위권 밖 장소도 '↗ GenRank 순위표' 링크를 남긴다.
+ */
+function inlineGrLink(stop, week, { compact = false } = {}) {
+  const g = stop.genrankSignal ?? stop.genrank?.[0] ?? null;
+  const slug = stop.genrankSlug ?? g?.placeId ?? null;
+  const entityHref = slug ? entityUrl(slug) : null;
+  const editionHref = editionUrl(week, g?.categoryKey ?? 'places-travel-attractions');
+  const href = entityHref ?? editionHref;
+  if (!href) return '';
+  const kind = entityHref ? 'entity' : 'edition';
+  const label = entityHref
+    ? g
+      ? `↗ GenRank ${RANK_SHORT[g.categoryKey] ?? g.categoryName} ${g.rank}위`
+      : '↗ GenRank 장소 페이지'
+    : `↗ GenRank ${week ?? ''} 순위표`;
+  const title = entityHref
+    ? `${stop.name} — GenRank.com 원문 장소 페이지${
+        g
+          ? ` · ${g.categoryName ?? RANK_SHORT[g.categoryKey] ?? ''} ${g.rank}위 (${g.score}점, 지난주 ${
+              Number.isFinite(g.previousRank) ? `${g.previousRank}위` : '-'
+            })`
+          : ''
+      }`
+    : `${stop.name} — GenRank.com ${week ?? ''} 주간 순위표`;
+  return `<a class="gr-link gr-link--${kind}${compact ? ' gr-link--compact' : ''}" data-gr-inline="${kind}" href="${escapeHtml(
+    href,
+  )}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
+}
+
 function badgesHtml(stop, week) {
-  return (stop.genrank ?? [])
+  const items = stop.genrank ?? [];
+  if (items.length === 0) return inlineGrLink(stop, week, { compact: true });
+  return items
     .slice(0, 2)
     .map((g) => {
       const label = `GenRank ${RANK_SHORT[g.categoryKey] ?? g.categoryName} ${g.rank}위`;
-      const href = editionUrl(week, g.categoryKey);
+      // 장소 ID(slug) 원문 페이지를 최우선으로 연결하고, slug가 없을 때만 카테고리 순위표로 연결한다.
+      const entityHref = entityUrl(stop.genrankSlug ?? g.placeId);
+      const fallbackHref = editionUrl(week, g.categoryKey);
+      const href = entityHref ?? fallbackHref;
       if (!href) return `<span class="badge-rank">${escapeHtml(label)}</span>`;
-      return `<a class="badge-rank" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(
-        `${badgeTitle(g)} — GenRank.com ${week} 에디션에서 보기`,
-      )}">${escapeHtml(label)}</a>`;
+      const kind = entityHref ? 'entity' : 'edition';
+      const text = entityHref ? `↗ ${label}` : label;
+      return `<a class="badge-rank" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-gr-inline="${kind}" title="${escapeHtml(
+        `${badgeTitle(g)} — ${entityHref ? `GenRank.com 장소 원문 페이지 (/ko-kr/e/${stop.genrankSlug ?? g.placeId})` : `GenRank.com ${week} 에디션에서 보기`}`,
+      )}">${escapeHtml(text)}</a>`;
     })
     .join('');
-}
-
-function genrankBrandHref(stop) {
-  return entityUrl(stop.genrankSlug ?? stop.genrank?.[0]?.placeId);
 }
 
 function timelineHtml(course, res) {
@@ -612,6 +668,7 @@ function timelineHtml(course, res) {
           <div class="stop-head">
             <span class="stop-slot">${escapeHtml(stop.slot)}</span>
             <h3>${escapeHtml(stop.name)}</h3>
+            ${inlineGrLink(stop, week)}
           </div>
           <p class="stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)} ${badgesHtml(stop, week)}</p>
           ${stop.note ? `<p class="stop-note">${escapeHtml(stop.note)}</p>` : ''}
@@ -787,8 +844,26 @@ function courseHtml(course, res) {
     </section>`;
 }
 
+function compareStopsHtml(course, week, tone) {
+  return `<ol class="cmp-stops cmp-stops--${tone}" aria-label="${tone === 'ai' ? '서울 인기 코스' : '내 동네 동선'} 장소">${course.stops
+    .map((stop, i) => {
+      const g = stop.genrankSignal ?? stop.genrank?.[0] ?? null;
+      const diff = g && Number.isFinite(g.previousRank) ? g.previousRank - g.rank : null;
+      const score = g
+        ? `<span class="cmp-stop-score">${escapeHtml(String(g.score))}점 ${
+            diff === null ? '' : diff > 0 ? `▲${diff}` : diff < 0 ? `▼${Math.abs(diff)}` : '· 유지'
+          }</span>`
+        : '<span class="cmp-stop-score cmp-stop-score--out">순위권 밖</span>';
+      return `<li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">${i + 1}</span><span class="cmp-stop-name">${escapeHtml(
+        stop.name,
+      )}</span>${inlineGrLink(stop, week, { compact: true })}${score}</li>`;
+    })
+    .join('')}</ol>`;
+}
+
 function compareHtml(res) {
   const c = res.compare;
+  const week = res.week ?? res.meta?.measuredWeek ?? null;
   const same = c.kmDiff === 0 && c.minutesDiff === 0;
   const note = same
     ? '지금 출발지가 바로 서울 인기 코스 권역이라 두 코스의 이동 거리·시간이 같습니다.'
@@ -797,18 +872,33 @@ function compareHtml(res) {
         ${escapeHtml(formatMinutes(c.roundTripMinutesDiff))} 차이 (추정).${
           c.minutesDiff < 10 ? ' 출발지가 인기 코스 권역과 가까우면 차이가 작아집니다.' : ''
         }`;
+  const ev = state.evidence;
+  const flipLine = ev
+    ? `<p class="compare-gr">GenRank ${escapeHtml(String(week))} 실측 지표로 서울 인기 코스 <b>${ev.slotCount}칸 중 ${ev.flipCount}칸</b> 선택 변경 · Top 10 <b>${ev.top10Count}곳 중 ${ev.moverCount}곳</b> 순위 변동 — <a href="#fold-evidence">지표 근거 보기</a></p>`
+    : '';
   return `
-    <section class="compare" aria-label="이동 비교">
-      <div class="compare-row">
+    <section class="compare compare--v4" aria-label="이동 비교">
+      <div class="compare-head">
+        <span class="compare-kicker">같은 출발지 기준 · 두 코스 비교</span>
+        <span class="est-badge" data-est="move-model">이동 시간·거리 추정 · 직선×1.32 → 도로km · 대중교통 5+2.7×도로km</span>
+      </div>
+      <div class="compare-row compare-row--route">
         <span class="course-key course-key--route" aria-hidden="true"></span>
-        <span class="cmp-name">내 동네 동선</span>
+        <span class="cmp-name">내 동네 동선 <small>${res.route.stops.length}곳</small></span>
         <span class="cmp-val">${escapeHtml(res.route.totalKmLabel)} · ${escapeHtml(res.route.totalTimeLabel)}</span>
       </div>
-      <div class="compare-row">
+      ${compareStopsHtml(res.route, week, 'route')}
+      ${
+        res.ai
+          ? `<div class="compare-row compare-row--ai">
         <span class="course-key course-key--ai" aria-hidden="true"></span>
-        <span class="cmp-name">서울 인기 코스</span>
+        <span class="cmp-name">서울 인기 코스 <small>${res.ai.stops.length}곳</small></span>
         <span class="cmp-val">${escapeHtml(res.ai.totalKmLabel)} · ${escapeHtml(res.ai.totalTimeLabel)}</span>
       </div>
+      ${compareStopsHtml(res.ai, week, 'ai')}`
+          : ''
+      }
+      ${flipLine}
       <p class="compare-note">${note}</p>
     </section>`;
 }
@@ -840,25 +930,55 @@ function receiptSectionHtml(res) {
     currentIndex: bs?.index ?? null,
     currentLevel: bs?.level ?? null,
   });
-  return `<div class="receipt-wrap" data-receipt-wrap="1">${renderReceiptHtml(receipt, { interactive: true })}${tableHtml}</div>`;
+  const summary = `왕복 ${receipt.stolen.roundTripMinutesLabel}${bs ? ` · 맹점 ${bs.index}` : ''}`;
+  return `<details class="fold fold--receipt" id="fold-receipt">
+  <summary><span class="fold-kicker">주말 시간 도둑 영수증</span><b>${escapeHtml(summary)}</b><span class="fold-cta">자세히</span></summary>
+  <div class="fold-body receipt-wrap" data-receipt-wrap="1">${renderReceiptHtml(receipt, { interactive: true })}${tableHtml}</div>
+</details>`;
+}
+
+function evidenceFoldHtml() {
+  const ev = state.evidence;
+  if (!ev) return '';
+  return `<details class="fold fold--evidence" id="fold-evidence">
+  <summary><span class="fold-kicker">GenRank 지표 근거</span><b>${ev.slotCount}칸 중 ${ev.flipCount}칸 선택 변경 · Top 10 ${ev.top10Count}곳 중 ${ev.moverCount}곳 순위 변동</b><span class="fold-cta">자세히</span></summary>
+  <div class="fold-body">${renderEvidenceHtml(ev, { top10Open: false })}</div>
+</details>`;
 }
 
 function renderResult(res) {
   const el = $('result');
   const note = departureNoteHtml(res);
   const actions = actionBarHtml(res);
+  // GenRank 지표 근거(선택한 조건 기준)를 먼저 계산해 비교 카드와 접힘 패널이 같은 값을 쓴다.
+  try {
+    state.evidence = buildEvidence({
+      snapshot: state.snapshot,
+      catalog,
+      departureId: state.selection.departureId,
+      companionId: state.selection.companionId,
+      age: state.selection.age,
+      custom: state.selection.custom,
+    });
+  } catch (err) {
+    console.warn('[evidence]', err);
+    state.evidence = null;
+  }
   const receipt = receiptSectionHtml(res);
-  const disclaimer =
-    '<p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다.</p>';
+  const evidence = evidenceFoldHtml();
+  const disclaimer = `<p class="result-note"><span class="est-badge" data-est="move-model">${escapeHtml(
+    ESTIMATE_BADGE_TEXT,
+  )}</span> 이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 장소 순위·점수·순위 변동은 GenRank.com API v2 실측값입니다.</p>`;
   if (res.mode === 'route') {
-    el.innerHTML = `${actions}${note}${receipt}${courseHtml(res.route, res)}${disclaimer}`;
+    el.innerHTML = `${note}${actions}${evidence}${receipt}${courseHtml(res.route, res)}${disclaimer}`;
   } else if (res.mode === 'ai') {
-    el.innerHTML = `${actions}${note}${receipt}${res.ai ? courseHtml(res.ai, res) : ''}${disclaimer}`;
+    el.innerHTML = `${note}${actions}${evidence}${receipt}${res.ai ? courseHtml(res.ai, res) : ''}${disclaimer}`;
   } else {
     el.innerHTML = `
-      ${actions}
       ${note}
       ${compareHtml(res)}
+      ${actions}
+      ${evidence}
       ${receipt}
       ${courseHtml(res.route, res)}
       ${res.ai ? courseHtml(res.ai, res) : ''}
@@ -901,6 +1021,93 @@ function renderMapOverlay(res) {
   $('map-legend').innerHTML = legend.join('');
 }
 
+/* ── 3종 상태 UI (v4) ────────────────────────
+ * ① 빈 결과: `.state-panel.state-empty` — 검색·조건에 맞는 곳이 없을 때 안내 + 다른 출발지 제안 + 다시 시도
+ * ② 느린 응답: `.state-panel.state-slow` — 600ms 넘게 걸리면 로딩 인디케이터, 8초 타임아웃이면 스냅샷으로 계속 안내
+ * ③ 요청 실패: `.state-panel.state-error` + #fallback-banner — 에러 배너 + 다시 시도 + 지난 수집본 스냅샷 폴백
+ */
+export const SLOW_RESPONSE_DELAY_MS = 600;
+
+export function showSlowState(text = '최신 순위를 불러오는 중입니다… 잠시만 기다려 주세요.') {
+  const el = $('state-slow');
+  if (!el) return;
+  const label = $('state-slow-text');
+  if (label) label.textContent = text;
+  el.hidden = false;
+  state.uiState = 'slow';
+}
+
+export function hideSlowState() {
+  const el = $('state-slow');
+  if (el) el.hidden = true;
+  if (state.uiState === 'slow') state.uiState = 'ready';
+}
+
+function beginSlowWatch(text) {
+  window.clearTimeout(state.slowTimer);
+  state.slowTimer = window.setTimeout(
+    () => showSlowState(text ?? 'GenRank API 주간 순위를 불러오는 중입니다… 응답이 없으면 8초 뒤 저장된 스냅샷으로 계속 보여 드립니다.'),
+    SLOW_RESPONSE_DELAY_MS,
+  );
+}
+
+function endSlowWatch() {
+  window.clearTimeout(state.slowTimer);
+  state.slowTimer = null;
+  hideSlowState();
+}
+
+/** 상태 UI 시연·검증용 — `demoState('empty' | 'slow' | 'error' | 'ready')`. */
+function demoState(kind) {
+  window.clearTimeout(state.slowTimer);
+  if (kind === 'slow') {
+    showSlowState('GenRank API 주간 순위를 불러오는 중입니다… (느린 응답 상태 — 8초 뒤 저장된 스냅샷으로 계속)');
+    return state.uiState;
+  }
+  hideSlowState();
+  if (kind === 'empty') {
+    state.uiState = 'empty';
+    renderEmptyState({
+      code: 'NO_CANDIDATE',
+      message: '선택한 조건에 맞는 권역 안 장소를 찾지 못했습니다. 다른 출발지나 동행을 골라 주세요.',
+    });
+  } else if (kind === 'error') {
+    state.uiState = 'error';
+    showFallbackBanner(
+      `요청 실패 — 실시간 API를 불러오지 못해 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷으로 보여 드립니다.`,
+    );
+    renderError({ code: 'REQUEST_FAILED', message: '요청에 실패했습니다 (시연). 다시 시도해 주세요.' });
+  } else {
+    state.uiState = 'ready';
+    hideFallbackBanner();
+    generate();
+  }
+  return state.uiState;
+}
+
+function renderEmptyState(err) {
+  const buttons = catalog.departures
+    .map(
+      (d) =>
+        `<button type="button" class="btn-line" data-preset="${escapeHtml(d.id)}">${escapeHtml(d.name)}으로 바꾸기</button>`,
+    )
+    .join('');
+  $('result').innerHTML = `
+    <div class="state-panel state-empty notice-panel" id="state-empty" role="status" data-state="empty">
+      <h3>조건에 맞는 코스가 없습니다</h3>
+      <p>${escapeHtml(err?.message ?? '다른 동네나 동행을 골라 주세요.')}</p>
+      <p class="error-fallback">검색·필터(출발지·동행·연령)를 바꾸면 바로 다시 계산합니다. 지난 수집본 ${escapeHtml(
+        state.snapshot?.meta?.measuredWeek ?? '2026-53',
+      )} 스냅샷 기준입니다.</p>
+      <div class="notice-actions">${buttons}<button type="button" class="btn-line" id="btn-retry">다시 시도</button></div>
+    </div>`;
+  $('result')
+    .querySelectorAll('[data-preset]')
+    .forEach((btn) => btn.addEventListener('click', () => setSelection({ from: btn.dataset.preset })));
+  $('btn-retry')?.addEventListener('click', () => generate());
+  mapController?.render(null);
+}
+
 function renderError(err) {
   if (err?.code === 'OUT_OF_RANGE') {
     const buttons = (err.suggestions ?? [])
@@ -912,7 +1119,7 @@ function renderError(err) {
       )
       .join('');
     $('result').innerHTML = `
-      <div class="notice-panel" role="status">
+      <div class="notice-panel state-panel state-empty" id="state-empty" role="status" data-state="empty">
         <h3>서울·수도권 장소 데이터만 지원합니다</h3>
         <p>${escapeHtml(err.message)}</p>
         <div class="notice-actions">${buttons}</div>
@@ -922,8 +1129,14 @@ function renderError(err) {
       .forEach((btn) => btn.addEventListener('click', () => setSelection({ from: btn.dataset.preset })));
     return;
   }
+  if (err?.code === 'NO_CANDIDATE' || err?.code === 'NO_DATA') {
+    state.uiState = 'empty';
+    renderEmptyState(err);
+    return;
+  }
+  state.uiState = 'error';
   $('result').innerHTML = `
-    <div class="error-panel" role="alert">
+    <div class="state-panel state-error error-panel" id="state-error" role="alert" data-state="error">
       <h3>코스를 만들지 못했습니다</h3>
       <p>${escapeHtml(err?.message ?? '잠시 후 다시 시도해 주세요.')}</p>
       <p class="error-fallback">지난 수집본 ${escapeHtml(state.snapshot?.meta?.measuredWeek ?? '2026-53')} 스냅샷 기준입니다. '<b>다시 시도</b>'를 누르면 같은 조건으로 다시 계산합니다.</p>
@@ -1113,6 +1326,8 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
     badge.textContent = '불러오는 중';
     badge.dataset.source = 'loading';
   }
+  // ② 느린 응답: 600ms 넘게 걸리면 로딩 인디케이터를 띄우고, 8초 타임아웃이면 스냅샷으로 계속 안내한다.
+  beginSlowWatch('GenRank API 주간 순위를 불러오는 중입니다… 응답이 없으면 8초 뒤 저장된 스냅샷으로 계속 보여 드립니다.');
   try {
     const out = await loadGenrankSnapshot({
       staticSnapshot: snapshot,
@@ -1138,8 +1353,11 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
       renderFindings();
       renderRecentStrip();
       if (out.attempted) {
+        const timedOut = /timeout/.test(out.reason ?? '');
         showFallbackBanner(
-          `실시간 API를 불러오지 못해 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷 기준으로 보여 드립니다.`,
+          timedOut
+            ? `응답이 느려(8초 시간 초과) 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷으로 계속 보여 드립니다 — 다시 시도해 보세요.`
+            : `요청 실패 — 실시간 API를 불러오지 못해 지난 수집본 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 스냅샷 기준으로 보여 드립니다.`,
         );
       } else if (/^(live-unavailable|network|invalid-live|invalid-live-payload)/.test(out.reason ?? '')) {
         // 프록시는 available:true라고 했는데 상태 확인·응답이 실패한 경우도 API 실패로 알린다.
@@ -1167,6 +1385,7 @@ async function refreshLiveRanks({ silent = false, fresh = false } = {}) {
     return out;
   } finally {
     state.refreshing = false;
+    endSlowWatch();
   }
 }
 
@@ -1351,10 +1570,22 @@ function init() {
     else generate();
   });
 
-  // 출처 배지를 누르면 데이터 안내를 펼쳐 보여준다.
+  // ② 느린 응답 안내의 '저장 스냅샷으로 보기' 버튼 — 기다리지 않고 지금 스냅샷으로 계속한다.
+  $('btn-slow-cancel')?.addEventListener('click', () => {
+    endSlowWatch();
+    toast(`측정 주 ${state.snapshot?.meta?.measuredWeek ?? '2026-53'} 저장 스냅샷으로 계속 보여 드립니다.`);
+    generate();
+  });
+
+  // 출처 배지를 누르면 데이터 안내를 펼쳐 보여준다(접힌 상위 패널도 함께 연다).
   $('api-badge').addEventListener('click', () => {
     const details = document.querySelector('details.data-note');
     if (!details) return;
+    let parent = details.parentElement?.closest('details');
+    while (parent) {
+      parent.open = true;
+      parent = parent.parentElement?.closest('details');
+    }
     details.open = true;
     details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
@@ -1407,6 +1638,9 @@ function init() {
     getIcs: () => buildCourseIcs({ result: state.result, date: new Date(), pageUrl: window.location.href }),
     showFallbackBanner: (msg) => showFallbackBanner(msg),
     hideFallbackBanner: () => hideFallbackBanner(),
+    getEvidence: () => state.evidence,
+    getUiState: () => state.uiState,
+    demoState: (kind) => demoState(kind),
     modes: MODES,
   };
 

@@ -2734,3 +2734,456 @@ h1.hero-line {
   }
 }
 
+
+/* ── v4: 장소 옆 인라인 GenRank.com 원문 링크 · 슬림 첫 화면 · 3종 상태 UI · 지표 근거 ── */
+.gr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--blue-deep);
+  background: var(--blue-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.gr-link:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+.gr-link:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.gr-link--edition {
+  color: #7c2d12;
+  background: var(--ai-soft);
+  border-color: #fed7aa;
+}
+.gr-link--compact {
+  padding: 0 5px;
+  font-size: 10px;
+}
+.place-entity-link {
+  font-weight: 800;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #93c5fd;
+  text-underline-offset: 2px;
+}
+.place-entity-link:hover {
+  color: var(--blue-deep);
+}
+.est-badge {
+  display: inline-block;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+/* 첫 화면 비교 결과 카드 (v4) */
+.compare--v4 {
+  gap: 5px;
+  margin: 10px 0 12px;
+}
+.compare-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.compare-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.compare-gr {
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.compare-gr b {
+  color: var(--ink);
+}
+.compare-gr a {
+  color: var(--blue-deep);
+  font-weight: 800;
+  text-decoration: none;
+}
+.cmp-stops {
+  list-style: none;
+  margin: 0 0 2px;
+  padding: 0 0 0 2px;
+  display: grid;
+  gap: 2px;
+}
+.cmp-stop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.cmp-stop-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--blue);
+  border-radius: 50%;
+}
+.cmp-stops--ai .cmp-stop-num {
+  background: var(--ai);
+}
+.cmp-stop-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmp-stop-score {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cmp-stop-score--out {
+  color: #9ca3af;
+}
+.compare-row small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* 접힘 패널 (영수증 · GenRank 지표 근거 · 상태 안내 · 정기 알림) */
+.fold {
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::before {
+  content: '▸';
+  flex: none;
+  font-size: 10px;
+  color: var(--muted);
+}
+.fold[open] > summary::before {
+  content: '▾';
+}
+.fold-kicker {
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--blue-deep);
+  background: var(--blue-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 4px;
+}
+.fold > summary b {
+  font-weight: 800;
+  color: var(--ink);
+}
+.fold-cta {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.fold-body {
+  padding: 4px 10px 10px;
+  border-top: 1px solid var(--line);
+}
+.fold--receipt .receipt-wrap {
+  margin: 10px 0 6px;
+}
+.fold--inner {
+  margin: 6px 0;
+  background: var(--surface);
+  border-color: var(--line);
+}
+.fold--inner > summary {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 8px;
+}
+.fold--inner .ssg-table-wrap {
+  background: #fff;
+}
+.fold--states > summary,
+.fold--more > summary {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.fold--more .hero-sub {
+  margin: 8px 0 6px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.fold--more .utility-bar {
+  margin-top: 8px;
+}
+.ssg-fold {
+  margin: 10px 0;
+  background: var(--surface);
+}
+.ssg-fold > summary {
+  font-size: 12px;
+  padding: 9px 10px;
+}
+.ssg-fold > .ssg-block {
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* 3종 상태 UI */
+.state-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  border-radius: 8px;
+}
+.state-slow {
+  color: #1e40af;
+  background: var(--blue-soft);
+  border: 1px solid #bfdbfe;
+}
+.state-slow[hidden] {
+  display: none !important;
+}
+.state-slow .btn-line {
+  margin-left: auto;
+  flex: none;
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+.spinner {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #bfdbfe;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: gr-spin 0.8s linear infinite;
+}
+@keyframes gr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.state-empty {
+  border-color: #bfdbfe;
+  background: var(--blue-soft);
+}
+.state-error {
+  border-color: #fed7aa;
+  background: var(--ai-soft);
+}
+.state-list {
+  margin: 6px 0 2px;
+  padding-left: 16px;
+  display: grid;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.state-list code {
+  font-size: 10px;
+  padding: 0 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.state-list b {
+  color: var(--ink);
+}
+
+/* GenRank 지표 근거 (evidence) */
+.evidence {
+  margin: 4px 0 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.evidence code {
+  font-size: 10.5px;
+  padding: 0 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.evidence-lead {
+  margin: 0 0 4px;
+}
+.evidence-stat {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.evidence-stat b {
+  color: var(--ai-deep);
+}
+.ev-table td,
+.ev-table th {
+  vertical-align: top;
+}
+.ev-row--flip td {
+  background: #fff7ed;
+}
+.ev-flip-tag {
+  display: inline-block;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--ai);
+  border-radius: 3px;
+}
+.ev-flip-block {
+  margin: 6px 0;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.ev-sub {
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ev-flips {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ev-dir--up {
+  color: #b91c1c;
+}
+.ev-dir--down {
+  color: #1d4ed8;
+}
+.ev-dir--same {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ev-top10 {
+  margin-top: 6px;
+}
+.ev-top10 > details > summary a {
+  color: var(--blue-deep);
+  font-weight: 800;
+  text-decoration: none;
+}
+.ssg-stop-name {
+  font-weight: 800;
+}
+
+/* 모바일 390×844: 슬림 첫 화면 — 지도 높이 축소 · 비교 카드 밀도 */
+@media (max-width: 480px) {
+  .hero-strip {
+    padding: 6px 12px;
+  }
+  .hero-line {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .map-pane {
+    height: 24vh;
+    min-height: 176px;
+    max-height: 220px;
+  }
+  /* 모바일 첫 화면 지도: 같은 수치는 바로 아래 비교 카드에 있으므로 요약 오버레이는 숨겨 경로가 잘 보이게 */
+  .map-summary {
+    display: none;
+  }
+  .map-note {
+    bottom: 34px;
+    font-size: 9px;
+  }
+  .compare--v4 {
+    margin: 8px 0 10px;
+    padding: 10px 10px 9px;
+    gap: 4px;
+  }
+  .compare-note {
+    font-size: 11.5px;
+    line-height: 1.5;
+    padding-top: 6px;
+  }
+  .action-bar {
+    margin: 6px 0 2px;
+  }
+  .fold {
+    margin: 6px 0;
+  }
+  .fold > summary {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .cmp-stop {
+    font-size: 11.5px;
+  }
+  .gr-link {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
+  .state-panel {
+    margin: 6px 10px 0;
+    font-size: 11px;
+  }
+}

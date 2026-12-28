@@ -6,7 +6,7 @@
     <title>갈만한데 — 출발지 기준 주말 나들이 동선 비교</title>
     <meta
       name="description"
-      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도·경로 타임라인·이동 거리/시간으로 나란히 비교합니다."
+      content="출발지만 고르면 내 동네 동선과 GenRank.com API v2 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스를 비교합니다. 각 장소 옆 GenRank.com 원문 링크로 순위·점수·지난주 변동을 바로 확인하세요."
     />
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/" />
@@ -22,7 +22,7 @@
     <meta property="og:title" content="갈만한데 — 서울 인기 명소 코스 vs 내 동네 권역 동선 코스" />
     <meta
       property="og:description"
-      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교합니다."
+      content="출발지 고르면 주말 코스 두 개를 한눈에 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교하고, 장소 옆 GenRank.com 원문 링크로 순위를 확인합니다."
     />
     <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <meta property="og:image:width" content="1200" />
@@ -35,8 +35,8 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <script type="module" crossorigin src="./assets/index-DbEx6fOb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BQeuViOl.css">
+    <script type="module" crossorigin src="./assets/index-BTEGsAuo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DC1EF8Gm.css">
   </head>
   <body>
     <div id="app">
@@ -59,25 +59,13 @@
         </div>
       </header>
 
+      <!-- ① 한 줄 핵심 가치 — 모바일 390×844 첫 화면 맨 위 -->
       <section class="hero-strip" id="hero-strip" aria-label="서비스 소개">
-        <h1 class="hero-line">금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교</h1>
-        <p class="hero-sub">
-          출발 동네를 고르면 GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은
-          출발지 기준으로 이동 거리·시간까지 비교합니다.
-        </p>
+        <h1 class="hero-line">출발지 고르면 주말 코스 두 개, 한눈에 비교</h1>
       </section>
 
-      <div class="signal-strip" id="signal-strip">
-        <div class="signal-recent" id="signal-recent" aria-live="polite">
-          <span class="signal-label">측정 주 2026-53 업데이트</span>
-          <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
-          <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
-        </div>
-        <div class="signal-findings" id="signal-findings"><span class="signal-label">이번 주 데이터 발견</span><a class="signal-finding signal-paradox" href="./findings/#paradox"><span class="signal-paradox-tag">역설</span><span class="signal-finding-stat">강남역 0곳 ↔ 수원역 10곳</span></a><a class="signal-finding" href="./findings/#reach-30min"><span class="signal-finding-title">GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</span><span class="signal-finding-stat">서울역 90% · 수원역·판교역 0%</span></a><a class="signal-finding" href="./findings/#course-time-gap"><span class="signal-finding-title">서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</span><span class="signal-finding-stat">평균 58.9분 · 21.3km 차이</span></a><a class="signal-finding" href="./findings/#radius-3km"><span class="signal-finding-title">GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</span><span class="signal-finding-stat">11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</span></a><a class="signal-finding" href="./findings/#genrank-weight-flips"><span class="signal-finding-title">GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</span><span class="signal-finding-stat">15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</span></a><a class="signal-more" href="./findings/">전체 리포트</a></div>
-      </div>
-
       <div class="fallback-banner" id="fallback-banner" role="status" aria-live="polite" hidden>
-        <span id="fallback-text">지난 수집본 2026-53 기준으로 보여 드립니다.</span>
+        <span id="fallback-text">지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.</span>
         <button type="button" class="btn-line" id="btn-fallback-retry">다시 시도</button>
       </div>
       <noscript>
@@ -89,6 +77,7 @@
       </noscript>
 
       <div class="layout">
+        <!-- ② 출발지 선택/검색 — 첫 화면 바로 아래 -->
         <div class="cond-bar" role="group" aria-label="조건 선택">
           <div class="cond cond--departure">
             <span class="cond-label">출발</span>
@@ -124,6 +113,13 @@
           <span id="source-strip-week">측정 주 2026-53</span>
         </p>
 
+        <!-- ② 느린 응답 상태 인디케이터 (600ms 후 표시 · 8초 타임아웃) -->
+        <div class="state-panel state-slow" id="state-slow" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="state-slow-text">GenRank API 주간 순위를 불러오는 중입니다…</span>
+          <button type="button" class="btn-line" id="btn-slow-cancel">저장 스냅샷으로 보기</button>
+        </div>
+
         <main class="map-pane" aria-label="코스 지도">
           <noscript>
             <div class="noscript-map">지도는 JavaScript를 켜면 표시됩니다. 아래 코스 타임라인·정적 리포트에서 같은 장소와 이동 시간을 볼 수 있습니다.</div>
@@ -143,7 +139,17 @@
             <button type="button" role="tab" data-mode="both" aria-selected="false">둘 다 보기</button>
           </div>
 
-          <div id="result" class="result" aria-live="polite"><div class="action-bar" aria-label="이 코스로 바로 하기">
+          <!-- ③ 비교 결과 카드 (첫 화면) · 아래에 GenRank 지표 근거/영수증 접힘 · 코스 타임라인 -->
+          <div id="result" class="result" aria-live="polite"><section class="compare compare--v4" aria-label="이동 비교">
+  <div class="compare-head"><span class="compare-kicker">같은 출발지 기준 · 두 코스 비교</span><span class="est-badge" data-est="move-model">이동 시간·거리 추정 · 직선×1.32 → 도로km · 대중교통 5+2.7×도로km</span></div>
+  <div class="compare-row compare-row--route"><span class="course-key course-key--route"></span><span class="cmp-name">내 동네 동선 <small>3곳</small></span><span class="cmp-val">4.6km · 27분</span></div>
+  <ol class="cmp-stops cmp-stops--route" aria-label="내 동네 동선 장소"><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">1</span><span class="cmp-stop-name">보라매공원</span><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a><span class="cmp-stop-score cmp-stop-score--out">순위권 밖</span></li><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">2</span><span class="cmp-stop-name">보라매공원 카페거리</span><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 카페거리 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a><span class="cmp-stop-score cmp-stop-score--out">순위권 밖</span></li><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">3</span><span class="cmp-stop-name">보라매안전체험관</span><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매안전체험관 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a><span class="cmp-stop-score cmp-stop-score--out">순위권 밖</span></li></ol>
+  <div class="compare-row compare-row--ai"><span class="course-key course-key--ai"></span><span class="cmp-name">서울 인기 코스 <small>3곳</small></span><span class="cmp-val">18km · 1시간 3분</span></div>
+  <ol class="cmp-stops cmp-stops--ai" aria-label="서울 인기 코스 장소"><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">1</span><span class="cmp-stop-name">경복궁</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer" title="경복궁 — GenRank.com 원문 장소 페이지 · 관광 명소 8위 (54.8114점, 지난주 7위)">↗ GenRank 관광 명소 8위</a><span class="cmp-stop-score">54.8114점 ▼1</span></li><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">2</span><span class="cmp-stop-name">광장시장</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer" title="광장시장 — GenRank.com 원문 장소 페이지 · 쇼핑 거리 및 쇼핑 명소 3위 (92.6963점, 지난주 4위)">↗ GenRank 쇼핑 3위</a><span class="cmp-stop-score">92.6963점 ▲1</span></li><li class="cmp-stop"><span class="cmp-stop-num" aria-hidden="true">3</span><span class="cmp-stop-name">N서울타워</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer" title="N서울타워 — GenRank.com 원문 장소 페이지 · 관광 명소 1위 (116.1471점, 지난주 1위)">↗ GenRank 관광 명소 1위</a><span class="cmp-stop-score">116.1471점 · 유지</span></li></ol>
+  <p class="compare-gr">GenRank 2026-53 실측 지표로 서울 인기 코스 <b>3칸 중 1칸</b> 선택 변경 · Top 10 <b>50곳 중 38곳</b> 순위 변동 — <a href="#fold-evidence">지표 근거 보기</a></p>
+  <p class="compare-note">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정).</p>
+</section>
+<div class="action-bar" aria-label="이 코스로 바로 하기">
   <a class="action-btn action-btn--primary" href="./calendar/sangdo-family-young.ics" download="galmanhande-sangdo-family-young-2027-01-02.ics">캘린더에 추가 (.ics)</a>
   <span class="action-group"><span>출발지 → 보라매공원 길찾기</span>
     <a href="https://map.naver.com/p/directions/126.948,37.5028,%EC%83%81%EB%8F%84%EB%8F%99/126.9217,37.4949,%EB%B3%B4%EB%9D%BC%EB%A7%A4%EA%B3%B5%EC%9B%90/-/transit" target="_blank" rel="noopener noreferrer">네이버지도</a>
@@ -152,12 +158,602 @@
   </span>
   <a class="action-btn" href="https://et993382-droid.github.io/galmanhande/?from=sangdo&amp;with=family&amp;mode=both&amp;age=young">동행에게 보낼 링크</a>
 </div>
-<section class="compare" aria-label="이동 비교">
-  <div class="compare-row"><span class="course-key course-key--route"></span><span class="cmp-name">내 동네 동선</span><span class="cmp-val">4.6km · 27분</span></div>
-  <div class="compare-row"><span class="course-key course-key--ai"></span><span class="cmp-name">서울 인기 코스</span><span class="cmp-val">18km · 1시간 3분</span></div>
-  <p class="compare-note">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정).</p>
-</section>
-<div class="receipt-wrap" data-receipt-wrap="1"><section class="receipt-card" id="time-theft-receipt" data-receipt="time-theft" data-week="2026-53" aria-label="주말 시간 도둑 영수증">
+<details class="fold fold--evidence" id="fold-evidence">
+  <summary><span class="fold-kicker">GenRank 지표 근거</span><b>3칸 중 1칸 선택 변경 · Top 10 50곳 중 38곳 순위 변동</b><span class="fold-cta">자세히</span></summary>
+  <div class="fold-body"><div class="evidence" data-evidence="genrank-v2" data-week="2026-53">
+  <p class="evidence-lead"><b>GenRank API v2 실측 필드</b> <code>rank</code> · <code>score</code> · <code>previousRank</code> → 서울 인기 코스 선택 점수 <code>0.1×적합도 + 1.0×정규화 점수 + 0.05×변동 가중</code>. <span class="est-badge" data-est="move-model">추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km</span> <span class="ssg-small">(이동 시간·거리는 GenRank 값이 아니라 앱 추정 모델입니다)</span></p>
+  <p class="evidence-stat">상도동 출발 · 아이랑 · 유치·초등저 (5~9세) — 서울 인기 코스 <b>3칸</b> 중 <b>1칸</b>이 GenRank 가중으로 선택 변경 · 카테고리별 Top 10 <b>50곳</b> 중 <b>38곳</b> 순위 변동</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table ev-table--slots">
+    <thead><tr><th>칸</th><th>GenRank 가중 선택 (점수 계산)</th><th>GenRank 실측값</th><th>적합도만 볼 때</th></tr></thead>
+    <tbody><tr>
+  <td data-label="칸"><b>오전</b></td>
+  <td data-label="GenRank 가중 선택"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/gyeongbokgung" target="_blank" rel="noopener noreferrer" title="↗ GenRank 관광 명소 8위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 관광 명소 8위</a><br><span class="ssg-small">0.1×적합도 3 + 1.0×정규화 0.472 + 0.05×변동 -0.10 = <b>0.767점</b></span></td>
+  <td data-label="GenRank 실측값">관광 명소 <b>8위</b> · <span class="receipt-num">54.8114점</span> · 지난주 7위 → 이번 주 8위 (▼1)<br><span class="ssg-small">2위 청계천 0.333점 (관광 명소 38위)</span></td>
+  <td data-label="적합도만 볼 때">경복궁 <span class="ssg-small">(적합도 3)</span></td>
+</tr><tr>
+  <td data-label="칸"><b>점심</b></td>
+  <td data-label="GenRank 가중 선택"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/gwangjang-market" target="_blank" rel="noopener noreferrer" title="↗ GenRank 쇼핑 3위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 쇼핑 3위</a><br><span class="ssg-small">0.1×적합도 2 + 1.0×정규화 0.938 + 0.05×변동 0.10 = <b>1.143점</b></span></td>
+  <td data-label="GenRank 실측값">쇼핑 <b>3위</b> · <span class="receipt-num">92.6963점</span> · 지난주 4위 → 이번 주 3위 (▲1)<br><span class="ssg-small">2위 명동 1.061점 (쇼핑 2위)</span></td>
+  <td data-label="적합도만 볼 때">광장시장 <span class="ssg-small">(적합도 2)</span></td>
+</tr><tr class="ev-row--flip">
+  <td data-label="칸"><b>오후</b> <span class="ev-flip-tag">선택 변경</span></td>
+  <td data-label="GenRank 가중 선택"><b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/nseoultower" target="_blank" rel="noopener noreferrer" title="↗ GenRank 관광 명소 1위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 관광 명소 1위</a><br><span class="ssg-small">0.1×적합도 2 + 1.0×정규화 1.000 + 0.05×변동 0.00 = <b>1.200점</b></span></td>
+  <td data-label="GenRank 실측값">관광 명소 <b>1위</b> · <span class="receipt-num">116.1471점</span> · 지난주 1위 → 이번 주 1위 (변동 없음)<br><span class="ssg-small">2위 국립중앙박물관 1.200점 (박물관·문화 1위)</span></td>
+  <td data-label="적합도만 볼 때">국립중앙박물관 어린이박물관 <span class="ssg-small">(적합도 3)</span> → GenRank 가중으로 변경</td>
+</tr></tbody>
+  </table></div>
+  <div class="ev-flip-block"><p class="ev-sub">GenRank 가중이 바꾼 칸 — 이 선택(1/3칸)</p><ul class="ev-flips"><li><b>오후</b> 적합도만 보면 <span>국립중앙박물관 어린이박물관</span> → GenRank 가중 <b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ 관광 명소 1위</a> <span class="ssg-small">관광 명소 1위 · 116.1471점 · 지난주 1위 → 이번 주 1위 (변동 없음)</span></li></ul></div>
+  <details class="fold fold--inner" data-evidence-movers="1">
+  <summary>이번 주 순위 변동 — 카테고리별 Top 10 50곳 중 <b>38곳</b> (previousRank → rank)</summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>장소</th><th>카테고리</th><th>지난주 → 이번 주</th><th>변동</th><th>점수</th></tr></thead>
+    <tbody><tr>
+  <td data-label="장소"><b>서울대공원 동물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EB%8C%80%EA%B3%B5%EC%9B%90-%EB%8F%99%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 8위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">4위 → 8위</td>
+  <td data-label="변동"><b>▼4</b></td>
+  <td data-label="점수"><span class="receipt-num">64.341</span></td>
+</tr><tr>
+  <td data-label="장소"><b>스타필드 코엑스몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%BD%94%EC%97%91%EC%8A%A4%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 5위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">8위 → 5위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">65.6827</span></td>
+</tr><tr>
+  <td data-label="장소"><b>평창 송어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8F%89%EC%B0%BD-%EC%86%A1%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 6위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">9위 → 6위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">79.2397</span></td>
+</tr><tr>
+  <td data-label="장소"><b>오션월드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%85%98%EC%9B%94%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 10위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">13위 → 10위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">60.6977</span></td>
+</tr><tr>
+  <td data-label="장소"><b>코엑스 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 3위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">5위 → 3위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">80.8593</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드 어드벤처</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 4위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">6위 → 4위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">74.6287</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 5위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">3위 → 5위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">72.443</span></td>
+</tr><tr>
+  <td data-label="장소"><b>로마 콜로세움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-%EC%BD%9C%EB%A1%9C%EC%84%B8%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 7위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">55.3136</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 7위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">63.4153</span></td>
+</tr><tr>
+  <td data-label="장소"><b>바티칸 미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%94%ED%8B%B0%EC%B9%B8-%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 7위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">59.9346</span></td>
+</tr><tr>
+  <td data-label="장소"><b>아쿠아플라넷 제주</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%95%84%EC%BF%A0%EC%95%84%ED%94%8C%EB%9D%BC%EB%84%B7-%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 7위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">65.4023</span></td>
+</tr><tr>
+  <td data-label="장소"><b>리움미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 9위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">7위 → 9위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">52.5095</span></td>
+</tr><tr>
+  <td data-label="장소"><b>파리</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%A6%AC" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 9위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">11위 → 9위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">58.9069</span></td>
+</tr><tr>
+  <td data-label="장소"><b>낙산공원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 10위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">8위 → 10위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">53.6915</span></td>
+</tr><tr>
+  <td data-label="장소"><b>남대문시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 10위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">12위 → 10위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">58.1085</span></td>
+</tr><tr>
+  <td data-label="장소"><b>해운대 빛축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%95%B4%EC%9A%B4%EB%8C%80-%EB%B9%9B%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 10위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">8위 → 10위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">54.3395</span></td>
+</tr><tr>
+  <td data-label="장소"><b>신세계백화점 강남점</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 1위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">2위 → 1위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">98.8506</span></td>
+</tr><tr>
+  <td data-label="장소"><b>명동</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 2위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">1위 → 2위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">95.5231</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울숲</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 2위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">3위 → 2위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">78.4099</span></td>
+</tr><tr>
+  <td data-label="장소"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 3위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">4위 → 3위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">92.6963</span></td>
+</tr><tr>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 3위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">2위 → 3위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">76.6234</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울 빛초롱 축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8-%EB%B9%9B%EC%B4%88%EB%A1%B1-%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 4위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">5위 → 4위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">82.313</span></td>
+</tr><tr>
+  <td data-label="장소"><b>에펠탑</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%ED%8E%A0%ED%83%91" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 4위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">5위 → 4위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">74.5278</span></td>
+</tr><tr>
+  <td data-label="장소"><b>여주 프리미엄 아울렛</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%A3%BC-%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84-%EC%95%84%EC%9A%B8%EB%A0%9B" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 4위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">3위 → 4위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">82.4993</span></td>
+</tr><tr>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 5위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">6위 → 5위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">72.2578</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울식물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9D%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 5위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">4위 → 5위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">73.3051</span></td>
+</tr><tr>
+  <td data-label="장소"><b>전주국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A0%84%EC%A3%BC%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 5위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">4위 → 5위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">80.4632</span></td>
+</tr><tr>
+  <td data-label="장소"><b>국립과천과학관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B3%BC%EC%B2%9C%EA%B3%BC%ED%95%99%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 6위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">5위 → 6위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">67.0222</span></td>
+</tr><tr>
+  <td data-label="장소"><b>도쿄 디즈니씨</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8F%84%EC%BF%84-%EB%94%94%EC%A6%88%EB%8B%88%EC%94%A8" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 6위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">7위 → 6위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">70.3722</span></td>
+</tr><tr>
+  <td data-label="장소"><b>런던</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%9F%B0%EB%8D%98" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 6위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">5위 → 6위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">65.6316</span></td>
+</tr><tr>
+  <td data-label="장소"><b>Oktoberfest in Munich</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/oktoberfest-in-munich-2" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 7위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">6위 → 7위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">67.3702</span></td>
+</tr><tr>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 8위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">54.8114</span></td>
+</tr><tr>
+  <td data-label="장소"><b>부천국제판타스틱영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%B2%9C%EA%B5%AD%EC%A0%9C%ED%8C%90%ED%83%80%EC%8A%A4%ED%8B%B1%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 8위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">65.5216</span></td>
+</tr><tr>
+  <td data-label="장소"><b>여의도 더현대 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 8위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">61.6854</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롤링홀</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%A4%EB%A7%81%ED%99%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 9위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">8위 → 9위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">61.5619</span></td>
+</tr><tr>
+  <td data-label="장소"><b>부산불꽃축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EB%B6%88%EA%BD%83%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 9위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">10위 → 9위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">56.4926</span></td>
+</tr><tr>
+  <td data-label="장소"><b>타지마할</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%A7%80%EB%A7%88%ED%95%A0" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 9위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">10위 → 9위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">54.0697</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울시립미술관 본관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%AF%B8%EC%88%A0%EA%B4%80-%EB%B3%B8%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 10위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">11위 → 10위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">51.3749</span></td>
+</tr></tbody>
+  </table></div>
+</details>
+  <div class="ev-top10" data-evidence-top10="1"><details class="fold fold--inner">
+  <summary>관광 명소 Top 10 — 1위 N서울타워 <b>116.1471점</b> · 순위 변동 8곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">116.1471</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>서울숲</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">78.4099</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">76.6234</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>에펠탑</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%ED%8E%A0%ED%83%91" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">74.5278</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>서울식물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9D%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">73.3051</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>별마당 도서관 (Starfield Library)</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B3%84%EB%A7%88%EB%8B%B9-%EB%8F%84%EC%84%9C%EA%B4%80-starfield-library" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">68.9416</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>로마 콜로세움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-%EC%BD%9C%EB%A1%9C%EC%84%B8%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">55.3136</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.8114</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>타지마할</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%A7%80%EB%A7%88%ED%95%A0" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.0697</span></td>
+  <td data-label="지난주">10위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>낙산공원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">53.6915</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>쇼핑 Top 10 — 1위 신세계백화점 강남점 <b>98.8506점</b> · 순위 변동 10곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>신세계백화점 강남점</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">98.8506</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>명동</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.5231</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">92.6963</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>여주 프리미엄 아울렛</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%A3%BC-%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84-%EC%95%84%EC%9A%B8%EB%A0%9B" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">82.4993</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>스타필드 코엑스몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%BD%94%EC%97%91%EC%8A%A4%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.6827</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>런던</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%9F%B0%EB%8D%98" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.6316</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>롯데월드몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">63.4153</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>여의도 더현대 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">61.6854</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>파리</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%A6%AC" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">58.9069</span></td>
+  <td data-label="지난주">11위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>남대문시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">58.1085</span></td>
+  <td data-label="지난주">12위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>박물관·문화 Top 10 — 1위 국립중앙박물관 <b>204.5363점</b> · 순위 변동 5곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">204.5363</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>루브르 박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A3%A8%EB%B8%8C%EB%A5%B4-%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">102.247</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>국립현대미술관 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.218</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>국립경주박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B2%BD%EC%A3%BC%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">87.2705</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">72.2578</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>국립과천과학관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B3%BC%EC%B2%9C%EA%B3%BC%ED%95%99%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">67.0222</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>바티칸 미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%94%ED%8B%B0%EC%B9%B8-%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">59.9346</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>대영박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8C%80%EC%98%81%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">53.0438</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>리움미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">52.5095</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>서울시립미술관 본관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%AF%B8%EC%88%A0%EA%B4%80-%EB%B3%B8%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">51.3749</span></td>
+  <td data-label="지난주">11위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>엔터 Top 10 — 1위 에버랜드 <b>109.0783점</b> · 순위 변동 8곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>에버랜드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">109.0783</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>캐리비안베이</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BA%90%EB%A6%AC%EB%B9%84%EC%95%88%EB%B2%A0%EC%9D%B4" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.4316</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>코엑스 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">80.8593</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>롯데월드 어드벤처</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">74.6287</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>롯데월드 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">72.443</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>도쿄 디즈니씨</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8F%84%EC%BF%84-%EB%94%94%EC%A6%88%EB%8B%88%EC%94%A8" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">70.3722</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>아쿠아플라넷 제주</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%95%84%EC%BF%A0%EC%95%84%ED%94%8C%EB%9D%BC%EB%84%B7-%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.4023</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>서울대공원 동물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EB%8C%80%EA%B3%B5%EC%9B%90-%EB%8F%99%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">64.341</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼4</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>롤링홀</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%A4%EB%A7%81%ED%99%80" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">61.5619</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>오션월드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%85%98%EC%9B%94%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">60.6977</span></td>
+  <td data-label="지난주">13위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>문화 이벤트 Top 10 — 1위 화천 산천어축제 <b>111.6783점</b> · 순위 변동 7곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>화천 산천어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%B2%9C-%EC%82%B0%EC%B2%9C%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">111.6783</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>진해군항제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A7%84%ED%95%B4%EA%B5%B0%ED%95%AD%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">92.2803</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>부산국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">91.5989</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>서울 빛초롱 축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8-%EB%B9%9B%EC%B4%88%EB%A1%B1-%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">82.313</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>전주국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A0%84%EC%A3%BC%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">80.4632</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>평창 송어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8F%89%EC%B0%BD-%EC%86%A1%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">79.2397</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>Oktoberfest in Munich</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/oktoberfest-in-munich-2" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">67.3702</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>부천국제판타스틱영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%B2%9C%EA%B5%AD%EC%A0%9C%ED%8C%90%ED%83%80%EC%8A%A4%ED%8B%B1%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.5216</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>부산불꽃축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EB%B6%88%EA%BD%83%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">56.4926</span></td>
+  <td data-label="지난주">10위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>해운대 빛축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%95%B4%EC%9A%B4%EB%8C%80-%EB%B9%9B%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.3395</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr></tbody>
+  </table></div>
+</details></div>
+</div></div>
+</details>
+<details class="fold fold--receipt" id="fold-receipt">
+  <summary><span class="fold-kicker">주말 시간 도둑 영수증</span><b>왕복 1시간 12분 · 맹점 41.4</b><span class="fold-cta">자세히</span></summary>
+  <div class="fold-body receipt-wrap" data-receipt-wrap="1"><section class="receipt-card" id="time-theft-receipt" data-receipt="time-theft" data-week="2026-53" aria-label="주말 시간 도둑 영수증">
   <div class="receipt-edge receipt-edge--top" aria-hidden="true"></div>
   <header class="receipt-head">
     <p class="receipt-brand">GALMANHANDE · WEEKEND RECEIPT</p>
@@ -168,12 +764,12 @@
   <div class="receipt-block receipt-block--ai">
     <p class="receipt-block-head"><span>서울 인기 코스 (AI 추천)</span><b class="receipt-num">18km · 1시간 3분</b></p>
     <p class="receipt-stops">경복궁 → 광장시장 → N서울타워</p>
-    <p class="receipt-sub">대중교통 기준 · 환승 1회</p>
+    <p class="receipt-sub">대중교통 기준(추정) · 환승 1회</p>
   </div>
   <div class="receipt-block receipt-block--route">
     <p class="receipt-block-head"><span>내 동네 동선</span><b class="receipt-num">4.6km · 27분</b></p>
     <p class="receipt-stops">보라매공원 → 보라매공원 카페거리 → 보라매안전체험관</p>
-    <p class="receipt-sub">대중교통 기준 · 환승 없음</p>
+    <p class="receipt-sub">대중교통 기준(추정) · 환승 없음</p>
   </div>
   <div class="receipt-tear receipt-tear--double" aria-hidden="true"></div>
   <div class="receipt-total">
@@ -190,12 +786,12 @@
   <div class="receipt-tear" aria-hidden="true"></div>
   <div class="receipt-basis">
     <p class="receipt-basis-title">GenRank 순위 근거 · 측정 주 2026-53</p>
-    <ul><li><b>경복궁</b><span>박물관·문화 5위 · 72.2578점 · 지난주 6위 (▲1)</span></li><li><b>광장시장</b><span>쇼핑 3위 · 92.6963점 · 지난주 4위 (▲1)</span></li><li><b>N서울타워</b><span>관광 명소 1위 · 116.1471점 · 지난주 1위 (변동 없음)</span></li></ul>
+    <ul><li><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 5위</a><span>박물관·문화 5위 · 72.2578점 · 지난주 6위 (▲1)</span></li><li><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 3위</a><span>쇼핑 3위 · 92.6963점 · 지난주 4위 (▲1)</span></li><li><b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 1위</a><span>관광 명소 1위 · 116.1471점 · 지난주 1위 (변동 없음)</span></li></ul>
   </div>
   <div class="receipt-tear" aria-hidden="true"></div>
   <footer class="receipt-foot">
     <p class="receipt-verdict">서울 인기 코스(AI 추천)를 그대로 따르면 내 동네 동선보다 왕복 1시간 12분 · 26.6km를 더 씁니다 (추정).</p>
-    <p class="receipt-small">이동 시간·거리는 직선거리 기반 추정치 · 출처 GenRank.com API v2 · 측정 주 2026-53</p>
+    <p class="receipt-small"><span class="est-badge" data-est="move-model">추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km</span> 이동 시간·거리는 추정치 · 순위는 GenRank.com API v2 실측값 · 측정 주 2026-53</p>
     
   </footer>
   <div class="receipt-edge receipt-edge--bottom" aria-hidden="true"></div>
@@ -245,6 +841,7 @@
   <p class="bs-formula">AI 출발지 맹점 지수 = 100 × clamp(0.40 × min(1, 왕복 추가시간 ÷ 180분) + 0.25 × min(1, 왕복 추가거리 ÷ 80km) + 0.15 × min(1, 환승 차이 ÷ 4회) + 0.20 × (1 − 서울 인기 코스 장소 중 대중교통 30분 내 도달 비율), 0, 1)</p>
   <p class="bs-formula">가장 높은 곳 수원역 92.5 · 가장 낮은 곳 서울역 12.4 — 출발지만 바꿔도 같은 GenRank 측정 주 2026-53 스냅샷과 이동 추정식으로 계산한 값입니다.</p>
 </details></div>
+</details>
 <section class="course course--route" aria-label="내 동네 권역 동선 코스">
   <header class="course-head">
     <div class="course-title-row"><span class="course-key course-key--route" aria-hidden="true"></span><h2>내 동네 권역 동선 코스</h2></div>
@@ -256,9 +853,9 @@
   <ol class="timeline timeline--route"><li class="tl-stop tl-stop--route">
   <span class="tl-dot tl-dot--num" aria-hidden="true">1</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">오전</span><h3>보라매공원</h3></div>
-    <p class="stop-meta">공원 · 서울 동작 · 보라매 </p>
-    <p class="leg-main">상도동에서 대중교통 14분 · 차량 9분 · 3.3km</p>
+    <div class="stop-head"><span class="stop-slot">오전</span><h3>보라매공원</h3><a class="gr-link gr-link--edition" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div>
+    <p class="stop-meta">공원 · 서울 동작 · 보라매 <div class="ssg-badges"><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div></p>
+    <p class="leg-main">상도동에서 대중교통 14분 · 차량 9분 · 3.3km <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">놀이터·잔디밭</p>
     <p class="stop-caution"><b>주의</b> 주차장 유료 · 주말 오전 여유</p>
     
@@ -267,9 +864,9 @@
 </li><li class="tl-stop tl-stop--route">
   <span class="tl-dot tl-dot--num" aria-hidden="true">2</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">점심</span><h3>보라매공원 카페거리</h3></div>
-    <p class="stop-meta">카페·식당가 · 서울 동작 · 보라매공원 앞(보라매로5길) </p>
-    <p class="leg-main">보라매공원에서 도보 5분 · 0.5km</p>
+    <div class="stop-head"><span class="stop-slot">점심</span><h3>보라매공원 카페거리</h3><a class="gr-link gr-link--edition" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 카페거리 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div>
+    <p class="stop-meta">카페·식당가 · 서울 동작 · 보라매공원 앞(보라매로5길) <div class="ssg-badges"><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매공원 카페거리 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div></p>
+    <p class="leg-main">보라매공원에서 도보 5분 · 0.5km <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">공원 놀이 후 점심 먹기 좋은 식당·카페</p>
     <p class="stop-caution"><b>주의</b> 주말 점심 12시 전후 붐빔 · 공원 주차장 유료</p>
     
@@ -278,9 +875,9 @@
 </li><li class="tl-stop tl-stop--route">
   <span class="tl-dot tl-dot--num" aria-hidden="true">3</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">오후</span><h3>보라매안전체험관</h3></div>
-    <p class="stop-meta">안전체험관 · 서울 동작 · 보라매공원 서쪽 </p>
-    <p class="leg-main">보라매공원 카페거리에서 도보 8분 · 0.8km</p>
+    <div class="stop-head"><span class="stop-slot">오후</span><h3>보라매안전체험관</h3><a class="gr-link gr-link--edition" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매안전체험관 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div>
+    <p class="stop-meta">안전체험관 · 서울 동작 · 보라매공원 서쪽 <div class="ssg-badges"><a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="보라매안전체험관 — GenRank.com 2026-53 주간 순위표">↗ GenRank 2026-53 순위표</a></div></p>
+    <p class="leg-main">보라매공원 카페거리에서 도보 8분 · 0.8km <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">실내 안전 체험(화재·지진·교통), 무료·예약제</p>
     <p class="stop-caution"><b>주의</b> 화~일 10:00~17:00 · 월 휴무 · 온라인 사전 예약</p>
     
@@ -299,60 +896,705 @@
   <ol class="timeline timeline--ai"><li class="tl-stop tl-stop--ai">
   <span class="tl-dot tl-dot--num" aria-hidden="true">1</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">오전</span><h3>경복궁</h3></div>
-    <p class="stop-meta">궁궐·유적 · 서울 종로 · 경복궁역 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer" title="박물관 및 문화 명소 5위 (지난주 6위) — GenRank.com 2026-53 에디션">GenRank 박물관·문화 5위 · 72.2578점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="관광 명소 8위 (지난주 7위) — GenRank.com 2026-53 에디션">GenRank 관광 명소 8위 · 54.8114점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a></div></p>
-    <p class="leg-main">상도동에서 대중교통 37분 · 차량 25분 · 12km · 환승 1회</p>
+    <div class="stop-head"><span class="stop-slot">오전</span><h3>경복궁</h3><a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer" title="경복궁 — GenRank.com 원문 장소 페이지 · 관광 명소 8위 (54.8114점, 지난주 7위)">↗ GenRank 관광 명소 8위</a></div>
+    <p class="stop-meta">궁궐·유적 · 서울 종로 · 경복궁역 <div class="ssg-badges"><a class="ssg-badge ssg-badge--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer" title="박물관 및 문화 명소 5위 (지난주 6위) — GenRank.com 장소 원문 (/ko-kr/e/경복궁)">↗ GenRank 박물관·문화 5위 · 72.2578점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a><a class="ssg-badge ssg-badge--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer" title="관광 명소 8위 (지난주 7위) — GenRank.com 장소 원문 (/ko-kr/e/경복궁)">↗ GenRank 관광 명소 8위 · 54.8114점</a><a class="ssg-chip ssg-chip--muted" href="./place/경복궁/">경복궁 페이지</a></div></p>
+    <p class="leg-main">상도동에서 대중교통 37분 · 차량 25분 · 12km · 환승 1회 <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">수문장 교대식·궁궐 마당 체험</p>
     <p class="stop-caution"><b>주의</b> 화요일 휴무 · 주말 오전 입장 대기 · 한복 착용 시 무료 입장</p>
     <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 3×0.1 + GenRank 관광 명소 8위·54.8114점(정규화 0.47, 지난주 7위 → 8위 (▼1))×1 + 변동 -0.10×0.05 = 0.767점</p>
-    <p class="stop-links"><a href="./place/경복궁/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5796,126.977" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+    <p class="stop-links"><a href="./place/경복궁/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5796,126.977" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">GenRank.com 원문 ↗</a></p>
   </div>
 </li><li class="tl-stop tl-stop--ai">
   <span class="tl-dot tl-dot--num" aria-hidden="true">2</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">점심</span><h3>광장시장</h3></div>
-    <p class="stop-meta">전통시장 · 서울 종로 · 종로5가역 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer" title="쇼핑 거리 및 쇼핑 명소 3위 (지난주 4위) — GenRank.com 2026-53 에디션">GenRank 쇼핑 3위 · 92.6963점</a><a class="ssg-chip ssg-chip--muted" href="./place/광장시장/">광장시장 페이지</a></div></p>
-    <p class="leg-main">경복궁에서 대중교통 13분 · 차량 9분 · 3.0km</p>
+    <div class="stop-head"><span class="stop-slot">점심</span><h3>광장시장</h3><a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer" title="광장시장 — GenRank.com 원문 장소 페이지 · 쇼핑 거리 및 쇼핑 명소 3위 (92.6963점, 지난주 4위)">↗ GenRank 쇼핑 3위</a></div>
+    <p class="stop-meta">전통시장 · 서울 종로 · 종로5가역 <div class="ssg-badges"><a class="ssg-badge ssg-badge--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer" title="쇼핑 거리 및 쇼핑 명소 3위 (지난주 4위) — GenRank.com 장소 원문 (/ko-kr/e/광장시장)">↗ GenRank 쇼핑 3위 · 92.6963점</a><a class="ssg-chip ssg-chip--muted" href="./place/광장시장/">광장시장 페이지</a></div></p>
+    <p class="leg-main">경복궁에서 대중교통 13분 · 차량 9분 · 3.0km <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">빈대떡·육회 등 먹거리</p>
     <p class="stop-caution"><b>주의</b> 주말 점심 웨이팅 20~30분 · 유모차 진입 불편</p>
     <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 2×0.1 + GenRank 쇼핑 거리 및 쇼핑 명소 3위·92.6963점(정규화 0.94, 지난주 4위 → 3위 (▲1))×1 + 변동 0.10×0.05 = 1.143점</p>
-    <p class="stop-links"><a href="./place/광장시장/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5701,126.9997" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+    <p class="stop-links"><a href="./place/광장시장/">장소 페이지</a> <a href="https://map.naver.com/p/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5701,126.9997" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">GenRank.com 원문 ↗</a></p>
   </div>
 </li><li class="tl-stop tl-stop--ai">
   <span class="tl-dot tl-dot--num" aria-hidden="true">3</span>
   <div class="tl-text">
-    <div class="stop-head"><span class="stop-slot">오후</span><h3>N서울타워</h3></div>
-    <p class="stop-meta">전망대 · 서울 용산 · 남산 <div class="ssg-badges"><a class="ssg-badge" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer" title="관광 명소 1위 (지난주 1위) — GenRank.com 2026-53 에디션">GenRank 관광 명소 1위 · 116.1471점</a><a class="ssg-chip ssg-chip--muted" href="./place/n서울타워/">N서울타워 페이지</a></div></p>
-    <p class="leg-main">광장시장에서 대중교통 13분 · 차량 9분 · 3.1km</p>
+    <div class="stop-head"><span class="stop-slot">오후</span><h3>N서울타워</h3><a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer" title="N서울타워 — GenRank.com 원문 장소 페이지 · 관광 명소 1위 (116.1471점, 지난주 1위)">↗ GenRank 관광 명소 1위</a></div>
+    <p class="stop-meta">전망대 · 서울 용산 · 남산 <div class="ssg-badges"><a class="ssg-badge ssg-badge--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer" title="관광 명소 1위 (지난주 1위) — GenRank.com 장소 원문 (/ko-kr/e/n서울타워)">↗ GenRank 관광 명소 1위 · 116.1471점</a><a class="ssg-chip ssg-chip--muted" href="./place/n서울타워/">N서울타워 페이지</a></div></p>
+    <p class="leg-main">광장시장에서 대중교통 13분 · 차량 9분 · 3.1km <span class="est-badge" data-est="move-model">추정</span></p>
     <p class="stop-note">케이블카·전망대</p>
     <p class="stop-caution"><b>주의</b> 주말 케이블카·전망대 대기 30분 이상 · 유모차는 접어야 함</p>
     <p class="stop-reason">후보 3곳 중 GenRank 가중 1위 — 적합도 2×0.1 + GenRank 관광 명소 1위·116.1471점(정규화 1.00, 지난주 1위 → 1위 (변동 없음))×1 + 변동 0.00×0.05 = 1.200점</p>
-    <p class="stop-links"><a href="./place/n서울타워/">장소 페이지</a> <a href="https://map.naver.com/p/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5512,126.9882" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">GenRank.com</a></p>
+    <p class="stop-links"><a href="./place/n서울타워/">장소 페이지</a> <a href="https://map.naver.com/p/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">네이버지도</a> <a href="https://map.kakao.com/link/search/N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener">카카오맵</a> <a href="https://www.google.com/maps/search/?api=1&amp;query=37.5512,126.9882" target="_blank" rel="noopener">구글맵</a> <a href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">GenRank.com 원문 ↗</a></p>
   </div>
 </li></ol>
 </section>
-<p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 조건을 바꾸면 자바스크립트가 지도와 타임라인을 다시 그립니다.</p></div>
+<p class="result-note"><span class="est-badge" data-est="move-model">추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km</span> 이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 장소 순위·점수는 GenRank.com API v2 실측값입니다. 조건을 바꾸면 자바스크립트가 지도와 타임라인을 다시 그립니다.</p></div>
 
           <div class="panel-foot">
-            <div class="utility-bar" aria-label="정기 알림 받기">
-              <a class="utility-link" id="link-weekly-ics" href="./galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a>
-              <a class="utility-link" id="link-rss" href="./feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a>
-            </div>
-            <div class="share-row">
-              <button type="button" class="btn-line" id="btn-copy-link">링크 복사</button>
-              <button type="button" class="btn-line" id="btn-save-card">요약 카드 PNG</button>
-              <button type="button" class="btn-line" id="btn-copy-text">텍스트 복사</button>
-            </div>
-            <details class="data-note">
-              <summary>데이터 안내</summary>
-              <div id="data-note-body"></div>
+            <!-- 3종 상태 UI 안내 (접힘) -->
+            <details class="fold fold--states" id="state-note">
+              <summary>상태 안내 — 빈 결과 · 느린 응답 · 요청 실패</summary>
+              <ul class="state-list">
+                <li id="state-empty-note">
+                  <b>① 빈 결과</b> <code>.state-panel.state-empty</code> — 출발지 검색·조건(출발지·동행·연령)에 맞는 코스가 없으면
+                  <code>#state-empty</code> 패널에 “조건에 맞는 코스가 없습니다” 안내 + 다른 출발지 제안 버튼 + <b>다시 시도</b>를 보여 줍니다.
+                </li>
+                <li id="state-slow-note">
+                  <b>② 느린 응답</b> <code>.state-panel.state-slow</code> — GenRank API·지도 검색이 600ms 넘게 걸리면
+                  <code>#state-slow</code> 로딩 인디케이터(“불러오는 중…”)를 띄우고, 8초 타임아웃이면 “응답이 느려 저장 스냅샷으로 계속” 안내합니다.
+                </li>
+                <li id="state-error-note">
+                  <b>③ 요청 실패</b> <code>.state-panel.state-error</code> + <code>#fallback-banner</code> — API·지도 타일·검색 요청이 실패하면
+                  에러 배너 <code>#state-error</code> + <b>다시 시도</b> 버튼 + 지난 수집본 2026-53 스냅샷 폴백을 보여 줍니다.
+                </li>
+              </ul>
             </details>
-            <p class="source-line">
-              <span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com
-            </p>
+
+            <!-- 정기 알림·공유·데이터 안내·서비스 소개 (첫 화면 아래 접힘) -->
+            <details class="fold fold--more" id="more-fold">
+              <summary>정기 알림 · 공유 · 데이터 안내 · 서비스 소개</summary>
+              <p class="hero-sub" id="hero-sub">
+                금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. 출발 동네를 고르면 GenRank 주간
+                순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은 출발지 기준으로 이동 거리·시간까지 비교합니다.
+              </p>
+              <div class="utility-bar" aria-label="정기 알림 받기">
+                <a class="utility-link" id="link-weekly-ics" href="./galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a>
+                <a class="utility-link" id="link-rss" href="./feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a>
+              </div>
+              <div class="share-row">
+                <button type="button" class="btn-line" id="btn-copy-link">링크 복사</button>
+                <button type="button" class="btn-line" id="btn-save-card">요약 카드 PNG</button>
+                <button type="button" class="btn-line" id="btn-copy-text">텍스트 복사</button>
+              </div>
+              <details class="data-note">
+                <summary>데이터 안내</summary>
+                <div id="data-note-body"></div>
+              </details>
+              <p class="source-line">
+                <span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com
+              </p>
+            </details>
           </div>
+
+          <!-- 최근 코스·데이터 발견 칩 스트립 (첫 화면 아래로 이동) -->
+          <div class="signal-strip" id="signal-strip">
+            <div class="signal-recent" id="signal-recent" aria-live="polite">
+              <span class="signal-label">측정 주 2026-53 업데이트</span>
+              <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
+              <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
+            </div>
+            <div class="signal-findings" id="signal-findings"><span class="signal-label">이번 주 데이터 발견</span><a class="signal-finding signal-paradox" href="./findings/#paradox"><span class="signal-paradox-tag">역설</span><span class="signal-finding-stat">강남역 0곳 ↔ 수원역 10곳</span></a><a class="signal-finding" href="./findings/#reach-30min"><span class="signal-finding-title">GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</span><span class="signal-finding-stat">서울역 90% · 수원역·판교역 0%</span></a><a class="signal-finding" href="./findings/#course-time-gap"><span class="signal-finding-title">서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</span><span class="signal-finding-stat">평균 58.9분 · 21.3km 차이</span></a><a class="signal-finding" href="./findings/#radius-3km"><span class="signal-finding-title">GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</span><span class="signal-finding-stat">11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</span></a><a class="signal-finding" href="./findings/#genrank-weight-flips"><span class="signal-finding-title">GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</span><span class="signal-finding-stat">15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</span></a><a class="signal-more" href="./findings/">전체 리포트</a></div>
+          </div>
+
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
-          <section id="ssg-home" class="ssg-home" aria-label="측정 주 2026-53 정적 리포트"><div class="ssg-block" id="ssg-paradox">
+          <section id="ssg-home" class="ssg-home" aria-label="측정 주 2026-53 정적 리포트"><div class="ssg-block" id="gr-evidence-home">
+  <h2 class="ssg-h2">GenRank 2026-53 실측 지표 — 이번 주 순위가 코스를 바꾼 방법</h2>
+  <p class="ssg-sub">금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank.com API v2 실측 <code>rank</code>·<code>score</code>·<code>previousRank</code>·카테고리별 Top 10을 코스 선택에 넣었습니다. · <a href="./findings/#genrank-evidence">지표 근거 전체 리포트</a></p>
+  <div class="evidence" data-evidence="genrank-v2" data-week="2026-53">
+  <p class="evidence-lead"><b>GenRank API v2 실측 필드</b> <code>rank</code> · <code>score</code> · <code>previousRank</code> → 서울 인기 코스 선택 점수 <code>0.1×적합도 + 1.0×정규화 점수 + 0.05×변동 가중</code>. <span class="est-badge" data-est="move-model">추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km</span> <span class="ssg-small">(이동 시간·거리는 GenRank 값이 아니라 앱 추정 모델입니다)</span></p>
+  <p class="evidence-stat">상도동 출발 · 아이랑 · 유치·초등저 (5~9세) — 서울 인기 코스 <b>3칸</b> 중 <b>1칸</b>이 GenRank 가중으로 선택 변경 · 카테고리별 Top 10 <b>50곳</b> 중 <b>38곳</b> 순위 변동</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table ev-table--slots">
+    <thead><tr><th>칸</th><th>GenRank 가중 선택 (점수 계산)</th><th>GenRank 실측값</th><th>적합도만 볼 때</th></tr></thead>
+    <tbody><tr>
+  <td data-label="칸"><b>오전</b></td>
+  <td data-label="GenRank 가중 선택"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/gyeongbokgung" target="_blank" rel="noopener noreferrer" title="↗ GenRank 관광 명소 8위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 관광 명소 8위</a><br><span class="ssg-small">0.1×적합도 3 + 1.0×정규화 0.472 + 0.05×변동 -0.10 = <b>0.767점</b></span></td>
+  <td data-label="GenRank 실측값">관광 명소 <b>8위</b> · <span class="receipt-num">54.8114점</span> · 지난주 7위 → 이번 주 8위 (▼1)<br><span class="ssg-small">2위 청계천 0.333점 (관광 명소 38위)</span></td>
+  <td data-label="적합도만 볼 때">경복궁 <span class="ssg-small">(적합도 3)</span></td>
+</tr><tr>
+  <td data-label="칸"><b>점심</b></td>
+  <td data-label="GenRank 가중 선택"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/gwangjang-market" target="_blank" rel="noopener noreferrer" title="↗ GenRank 쇼핑 3위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 쇼핑 3위</a><br><span class="ssg-small">0.1×적합도 2 + 1.0×정규화 0.938 + 0.05×변동 0.10 = <b>1.143점</b></span></td>
+  <td data-label="GenRank 실측값">쇼핑 <b>3위</b> · <span class="receipt-num">92.6963점</span> · 지난주 4위 → 이번 주 3위 (▲1)<br><span class="ssg-small">2위 명동 1.061점 (쇼핑 2위)</span></td>
+  <td data-label="적합도만 볼 때">광장시장 <span class="ssg-small">(적합도 2)</span></td>
+</tr><tr class="ev-row--flip">
+  <td data-label="칸"><b>오후</b> <span class="ev-flip-tag">선택 변경</span></td>
+  <td data-label="GenRank 가중 선택"><b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/nseoultower" target="_blank" rel="noopener noreferrer" title="↗ GenRank 관광 명소 1위 — GenRank.com 원문 장소 페이지 새 창으로 열기">↗ GenRank 관광 명소 1위</a><br><span class="ssg-small">0.1×적합도 2 + 1.0×정규화 1.000 + 0.05×변동 0.00 = <b>1.200점</b></span></td>
+  <td data-label="GenRank 실측값">관광 명소 <b>1위</b> · <span class="receipt-num">116.1471점</span> · 지난주 1위 → 이번 주 1위 (변동 없음)<br><span class="ssg-small">2위 국립중앙박물관 1.200점 (박물관·문화 1위)</span></td>
+  <td data-label="적합도만 볼 때">국립중앙박물관 어린이박물관 <span class="ssg-small">(적합도 3)</span> → GenRank 가중으로 변경</td>
+</tr></tbody>
+  </table></div>
+  <div class="ev-flip-block"><p class="ev-sub">GenRank 가중이 바꾼 칸 — 이 선택(1/3칸)</p><ul class="ev-flips"><li><b>오후</b> 적합도만 보면 <span>국립중앙박물관 어린이박물관</span> → GenRank 가중 <b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ 관광 명소 1위</a> <span class="ssg-small">관광 명소 1위 · 116.1471점 · 지난주 1위 → 이번 주 1위 (변동 없음)</span></li></ul></div>
+  <details class="fold fold--inner" data-evidence-movers="1">
+  <summary>이번 주 순위 변동 — 카테고리별 Top 10 50곳 중 <b>38곳</b> (previousRank → rank)</summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>장소</th><th>카테고리</th><th>지난주 → 이번 주</th><th>변동</th><th>점수</th></tr></thead>
+    <tbody><tr>
+  <td data-label="장소"><b>서울대공원 동물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EB%8C%80%EA%B3%B5%EC%9B%90-%EB%8F%99%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 8위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">4위 → 8위</td>
+  <td data-label="변동"><b>▼4</b></td>
+  <td data-label="점수"><span class="receipt-num">64.341</span></td>
+</tr><tr>
+  <td data-label="장소"><b>스타필드 코엑스몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%BD%94%EC%97%91%EC%8A%A4%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 5위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">8위 → 5위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">65.6827</span></td>
+</tr><tr>
+  <td data-label="장소"><b>평창 송어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8F%89%EC%B0%BD-%EC%86%A1%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 6위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">9위 → 6위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">79.2397</span></td>
+</tr><tr>
+  <td data-label="장소"><b>오션월드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%85%98%EC%9B%94%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 10위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">13위 → 10위</td>
+  <td data-label="변동"><b>▲3</b></td>
+  <td data-label="점수"><span class="receipt-num">60.6977</span></td>
+</tr><tr>
+  <td data-label="장소"><b>코엑스 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 3위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">5위 → 3위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">80.8593</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드 어드벤처</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 4위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">6위 → 4위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">74.6287</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 5위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">3위 → 5위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">72.443</span></td>
+</tr><tr>
+  <td data-label="장소"><b>로마 콜로세움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-%EC%BD%9C%EB%A1%9C%EC%84%B8%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 7위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">55.3136</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롯데월드몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 7위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">63.4153</span></td>
+</tr><tr>
+  <td data-label="장소"><b>바티칸 미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%94%ED%8B%B0%EC%B9%B8-%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 7위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">59.9346</span></td>
+</tr><tr>
+  <td data-label="장소"><b>아쿠아플라넷 제주</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%95%84%EC%BF%A0%EC%95%84%ED%94%8C%EB%9D%BC%EB%84%B7-%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 7위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">9위 → 7위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">65.4023</span></td>
+</tr><tr>
+  <td data-label="장소"><b>리움미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 9위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">7위 → 9위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">52.5095</span></td>
+</tr><tr>
+  <td data-label="장소"><b>파리</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%A6%AC" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 9위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">11위 → 9위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">58.9069</span></td>
+</tr><tr>
+  <td data-label="장소"><b>낙산공원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 10위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">8위 → 10위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">53.6915</span></td>
+</tr><tr>
+  <td data-label="장소"><b>남대문시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 10위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">12위 → 10위</td>
+  <td data-label="변동"><b>▲2</b></td>
+  <td data-label="점수"><span class="receipt-num">58.1085</span></td>
+</tr><tr>
+  <td data-label="장소"><b>해운대 빛축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%95%B4%EC%9A%B4%EB%8C%80-%EB%B9%9B%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 10위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">8위 → 10위</td>
+  <td data-label="변동"><b>▼2</b></td>
+  <td data-label="점수"><span class="receipt-num">54.3395</span></td>
+</tr><tr>
+  <td data-label="장소"><b>신세계백화점 강남점</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 1위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">2위 → 1위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">98.8506</span></td>
+</tr><tr>
+  <td data-label="장소"><b>명동</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 2위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">1위 → 2위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">95.5231</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울숲</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 2위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">3위 → 2위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">78.4099</span></td>
+</tr><tr>
+  <td data-label="장소"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 3위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">4위 → 3위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">92.6963</span></td>
+</tr><tr>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 3위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">2위 → 3위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">76.6234</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울 빛초롱 축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8-%EB%B9%9B%EC%B4%88%EB%A1%B1-%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 4위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">5위 → 4위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">82.313</span></td>
+</tr><tr>
+  <td data-label="장소"><b>에펠탑</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%ED%8E%A0%ED%83%91" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 4위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">5위 → 4위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">74.5278</span></td>
+</tr><tr>
+  <td data-label="장소"><b>여주 프리미엄 아울렛</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%A3%BC-%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84-%EC%95%84%EC%9A%B8%EB%A0%9B" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 4위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">3위 → 4위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">82.4993</span></td>
+</tr><tr>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 5위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">6위 → 5위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">72.2578</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울식물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9D%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 5위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">4위 → 5위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">73.3051</span></td>
+</tr><tr>
+  <td data-label="장소"><b>전주국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A0%84%EC%A3%BC%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 5위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">4위 → 5위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">80.4632</span></td>
+</tr><tr>
+  <td data-label="장소"><b>국립과천과학관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B3%BC%EC%B2%9C%EA%B3%BC%ED%95%99%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 6위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">5위 → 6위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">67.0222</span></td>
+</tr><tr>
+  <td data-label="장소"><b>도쿄 디즈니씨</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8F%84%EC%BF%84-%EB%94%94%EC%A6%88%EB%8B%88%EC%94%A8" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 6위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">7위 → 6위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">70.3722</span></td>
+</tr><tr>
+  <td data-label="장소"><b>런던</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%9F%B0%EB%8D%98" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 6위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">5위 → 6위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">65.6316</span></td>
+</tr><tr>
+  <td data-label="장소"><b>Oktoberfest in Munich</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/oktoberfest-in-munich-2" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 7위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">6위 → 7위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">67.3702</span></td>
+</tr><tr>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 8위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">54.8114</span></td>
+</tr><tr>
+  <td data-label="장소"><b>부천국제판타스틱영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%B2%9C%EA%B5%AD%EC%A0%9C%ED%8C%90%ED%83%80%EC%8A%A4%ED%8B%B1%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 8위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">65.5216</span></td>
+</tr><tr>
+  <td data-label="장소"><b>여의도 더현대 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 쇼핑 8위</a></td>
+  <td data-label="카테고리">쇼핑</td>
+  <td data-label="지난주 → 이번 주">7위 → 8위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">61.6854</span></td>
+</tr><tr>
+  <td data-label="장소"><b>롤링홀</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%A4%EB%A7%81%ED%99%80" target="_blank" rel="noopener noreferrer">↗ GenRank 엔터 9위</a></td>
+  <td data-label="카테고리">엔터</td>
+  <td data-label="지난주 → 이번 주">8위 → 9위</td>
+  <td data-label="변동"><b>▼1</b></td>
+  <td data-label="점수"><span class="receipt-num">61.5619</span></td>
+</tr><tr>
+  <td data-label="장소"><b>부산불꽃축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EB%B6%88%EA%BD%83%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 문화 이벤트 9위</a></td>
+  <td data-label="카테고리">문화 이벤트</td>
+  <td data-label="지난주 → 이번 주">10위 → 9위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">56.4926</span></td>
+</tr><tr>
+  <td data-label="장소"><b>타지마할</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%A7%80%EB%A7%88%ED%95%A0" target="_blank" rel="noopener noreferrer">↗ GenRank 관광 명소 9위</a></td>
+  <td data-label="카테고리">관광 명소</td>
+  <td data-label="지난주 → 이번 주">10위 → 9위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">54.0697</span></td>
+</tr><tr>
+  <td data-label="장소"><b>서울시립미술관 본관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%AF%B8%EC%88%A0%EA%B4%80-%EB%B3%B8%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 박물관·문화 10위</a></td>
+  <td data-label="카테고리">박물관·문화</td>
+  <td data-label="지난주 → 이번 주">11위 → 10위</td>
+  <td data-label="변동"><b>▲1</b></td>
+  <td data-label="점수"><span class="receipt-num">51.3749</span></td>
+</tr></tbody>
+  </table></div>
+</details>
+  <div class="ev-top10" data-evidence-top10="1"><details class="fold fold--inner">
+  <summary>관광 명소 Top 10 — 1위 N서울타워 <b>116.1471점</b> · 순위 변동 8곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>N서울타워</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">116.1471</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>서울숲</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">78.4099</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">76.6234</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>에펠탑</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%ED%8E%A0%ED%83%91" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">74.5278</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>서울식물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9D%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">73.3051</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>별마당 도서관 (Starfield Library)</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B3%84%EB%A7%88%EB%8B%B9-%EB%8F%84%EC%84%9C%EA%B4%80-starfield-library" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">68.9416</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>로마 콜로세움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EB%A7%88-%EC%BD%9C%EB%A1%9C%EC%84%B8%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">55.3136</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.8114</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>타지마할</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%A7%80%EB%A7%88%ED%95%A0" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.0697</span></td>
+  <td data-label="지난주">10위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>낙산공원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%99%EC%82%B0%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">53.6915</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>쇼핑 Top 10 — 1위 신세계백화점 강남점 <b>98.8506점</b> · 순위 변동 10곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>신세계백화점 강남점</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">98.8506</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>명동</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.5231</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>광장시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">92.6963</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>여주 프리미엄 아울렛</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%A3%BC-%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84-%EC%95%84%EC%9A%B8%EB%A0%9B" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">82.4993</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>스타필드 코엑스몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%BD%94%EC%97%91%EC%8A%A4%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.6827</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>런던</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%9F%B0%EB%8D%98" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.6316</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>롯데월드몰</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">63.4153</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>여의도 더현대 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">61.6854</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>파리</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8C%8C%EB%A6%AC" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">58.9069</span></td>
+  <td data-label="지난주">11위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>남대문시장</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">58.1085</span></td>
+  <td data-label="지난주">12위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>박물관·문화 Top 10 — 1위 국립중앙박물관 <b>204.5363점</b> · 순위 변동 5곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>국립중앙박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">204.5363</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>루브르 박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A3%A8%EB%B8%8C%EB%A5%B4-%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">102.247</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>국립현대미술관 서울</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.218</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>국립경주박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B2%BD%EC%A3%BC%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">87.2705</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>경복궁</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">72.2578</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>국립과천과학관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EA%B3%BC%EC%B2%9C%EA%B3%BC%ED%95%99%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">67.0222</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>바티칸 미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%94%ED%8B%B0%EC%B9%B8-%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">59.9346</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>대영박물관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8C%80%EC%98%81%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">53.0438</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>리움미술관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A6%AC%EC%9B%80%EB%AF%B8%EC%88%A0%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">52.5095</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>서울시립미술관 본관</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%AF%B8%EC%88%A0%EA%B4%80-%EB%B3%B8%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">51.3749</span></td>
+  <td data-label="지난주">11위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>엔터 Top 10 — 1위 에버랜드 <b>109.0783점</b> · 순위 변동 8곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>에버랜드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">109.0783</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>캐리비안베이</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BA%90%EB%A6%AC%EB%B9%84%EC%95%88%EB%B2%A0%EC%9D%B4" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">95.4316</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>코엑스 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%BD%94%EC%97%91%EC%8A%A4-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">80.8593</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>롯데월드 어드벤처</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">74.6287</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>롯데월드 아쿠아리움</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%95%84%EC%BF%A0%EC%95%84%EB%A6%AC%EC%9B%80" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">72.443</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>도쿄 디즈니씨</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%8F%84%EC%BF%84-%EB%94%94%EC%A6%88%EB%8B%88%EC%94%A8" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">70.3722</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>아쿠아플라넷 제주</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%95%84%EC%BF%A0%EC%95%84%ED%94%8C%EB%9D%BC%EB%84%B7-%EC%A0%9C%EC%A3%BC" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.4023</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲2</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>서울대공원 동물원</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EB%8C%80%EA%B3%B5%EC%9B%90-%EB%8F%99%EB%AC%BC%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">64.341</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼4</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>롤링홀</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%A4%EB%A7%81%ED%99%80" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">61.5619</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>오션월드</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%85%98%EC%9B%94%EB%93%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">60.6977</span></td>
+  <td data-label="지난주">13위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr></tbody>
+  </table></div>
+</details><details class="fold fold--inner">
+  <summary>문화 이벤트 Top 10 — 1위 화천 산천어축제 <b>111.6783점</b> · 순위 변동 7곳 · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 에디션 ↗</a></summary>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide ev-table">
+    <thead><tr><th>순위</th><th>장소 (GenRank.com 원문 링크)</th><th>점수</th><th>지난주</th><th>변동</th></tr></thead>
+    <tbody><tr>
+  <td data-label="순위"><b>1</b></td>
+  <td data-label="장소"><b>화천 산천어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%99%94%EC%B2%9C-%EC%82%B0%EC%B2%9C%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 1위</a></td>
+  <td data-label="점수"><span class="receipt-num">111.6783</span></td>
+  <td data-label="지난주">1위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>2</b></td>
+  <td data-label="장소"><b>진해군항제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A7%84%ED%95%B4%EA%B5%B0%ED%95%AD%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 2위</a></td>
+  <td data-label="점수"><span class="receipt-num">92.2803</span></td>
+  <td data-label="지난주">2위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>3</b></td>
+  <td data-label="장소"><b>부산국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 3위</a></td>
+  <td data-label="점수"><span class="receipt-num">91.5989</span></td>
+  <td data-label="지난주">3위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--same">변동 없음</b></td>
+</tr><tr>
+  <td data-label="순위"><b>4</b></td>
+  <td data-label="장소"><b>서울 빛초롱 축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8-%EB%B9%9B%EC%B4%88%EB%A1%B1-%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 4위</a></td>
+  <td data-label="점수"><span class="receipt-num">82.313</span></td>
+  <td data-label="지난주">5위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>5</b></td>
+  <td data-label="장소"><b>전주국제영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A0%84%EC%A3%BC%EA%B5%AD%EC%A0%9C%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 5위</a></td>
+  <td data-label="점수"><span class="receipt-num">80.4632</span></td>
+  <td data-label="지난주">4위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>6</b></td>
+  <td data-label="장소"><b>평창 송어축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%8F%89%EC%B0%BD-%EC%86%A1%EC%96%B4%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 6위</a></td>
+  <td data-label="점수"><span class="receipt-num">79.2397</span></td>
+  <td data-label="지난주">9위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲3</b></td>
+</tr><tr>
+  <td data-label="순위"><b>7</b></td>
+  <td data-label="장소"><b>Oktoberfest in Munich</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/oktoberfest-in-munich-2" target="_blank" rel="noopener noreferrer">↗ GenRank 7위</a></td>
+  <td data-label="점수"><span class="receipt-num">67.3702</span></td>
+  <td data-label="지난주">6위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>8</b></td>
+  <td data-label="장소"><b>부천국제판타스틱영화제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%B2%9C%EA%B5%AD%EC%A0%9C%ED%8C%90%ED%83%80%EC%8A%A4%ED%8B%B1%EC%98%81%ED%99%94%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 8위</a></td>
+  <td data-label="점수"><span class="receipt-num">65.5216</span></td>
+  <td data-label="지난주">7위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>9</b></td>
+  <td data-label="장소"><b>부산불꽃축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B6%80%EC%82%B0%EB%B6%88%EA%BD%83%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 9위</a></td>
+  <td data-label="점수"><span class="receipt-num">56.4926</span></td>
+  <td data-label="지난주">10위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--up">▲1</b></td>
+</tr><tr>
+  <td data-label="순위"><b>10</b></td>
+  <td data-label="장소"><b>해운대 빛축제</b> <a class="gr-link gr-link--entity" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%95%B4%EC%9A%B4%EB%8C%80-%EB%B9%9B%EC%B6%95%EC%A0%9C" target="_blank" rel="noopener noreferrer">↗ GenRank 10위</a></td>
+  <td data-label="점수"><span class="receipt-num">54.3395</span></td>
+  <td data-label="지난주">8위</td>
+  <td data-label="변동"><b class="ev-dir ev-dir--down">▼2</b></td>
+</tr></tbody>
+  </table></div>
+</details></div>
+</div>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">기본 조건 코스 요약 — 상도동 출발 · 아이랑 · 유치·초등저 (5~9세)</h2>
+  <table class="ssg-table">
+    <thead><tr><th>코스</th><th>경유지 (GenRank.com 원문 링크)</th><th>이동 <span class="est-badge" data-est="move-model">추정</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="ssg-pill ssg-pill--route">내 동네 동선</span></td><td>보라매공원 <a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">↗ 순위표</a> → 보라매공원 카페거리 <a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">↗ 순위표</a> → 보라매안전체험관 <a class="gr-link gr-link--edition gr-link--compact" data-gr-inline="edition" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">↗ 순위표</a></td><td>4.6km · 27분</td></tr>
+      <tr><td><span class="ssg-pill ssg-pill--ai">서울 인기 코스</span></td><td><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">경복궁</a> <a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ 관광 명소 8위</a> → <a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">광장시장</a> <a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ 쇼핑 3위</a> → <a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">N서울타워</a> <a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ 관광 명소 1위</a></td><td>18km · 1시간 3분</td></tr>
+    </tbody>
+  </table>
+  <p class="ssg-small">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정). · <a href="./compare/sangdo/family-young/">이 조건 전체 비교 페이지</a> · <a href="./compare/sangdo/family-young/course.ics" download>캘린더(.ics)</a> · <a href="./findings/">데이터 발견 전체 리포트</a></p>
+</div>
+<details class="fold ssg-fold" id="home-fold-findings">
+  <summary>이번 주 데이터 발견 4건 · 역설 2가지 펼치기</summary>
+  <div class="ssg-block" id="ssg-paradox">
   <h2 class="ssg-h2">이번 주의 역설 — 2가지</h2>
   <p class="ssg-sub">GenRank 2026-53 스냅샷과 같은 이동 추정식으로 계산한 실제 값 · <a href="./findings/#paradox">계산식·표 전체 보기</a></p>
   <div class="paradox-mini">
@@ -397,8 +1639,10 @@
   <p class="ssg-small"><a href="./findings/#genrank-weight-flips">전체 리포트에서 표·근거 보기 →</a></p>
 </div>
 </div>
-<div class="ssg-block">
-  <h2 class="ssg-h2">주말 시간 도둑 영수증 · AI 출발지 맹점 지수</h2>
+</details>
+<details class="fold ssg-fold" id="home-fold-blindspot">
+  <summary>주말 시간 도둑 영수증 · AI 출발지 맹점 지수 표 펼치기</summary>
+  <div class="ssg-block">
   <p class="ssg-sub">같은 출발지에서 서울 인기 코스(AI 추천)와 내 동네 동선을 비교한 값을 영수증 한 장으로 정리합니다. 맹점 지수는 0~100이며 높을수록 AI 추천 코스가 내 동네와 멀다는 뜻입니다.</p>
   <p class="ssg-small"><b>산식</b> AI 출발지 맹점 지수 = 100 × clamp(0.40 × min(1, 왕복 추가시간 ÷ 180분) + 0.25 × min(1, 왕복 추가거리 ÷ 80km) + 0.15 × min(1, 환승 차이 ÷ 4회) + 0.20 × (1 − 서울 인기 코스 장소 중 대중교통 30분 내 도달 비율), 0, 1)</p>
   <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
@@ -406,33 +1650,25 @@
     <tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="맹점 지수">41.4 (보통)</td><td data-label="왕복 도둑맞은 시간">1시간 12분</td><td data-label="추가 거리(왕복)">26.6km</td><td data-label="30분 내 도달">1/3곳</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="맹점 지수">12.4 (낮음)</td><td data-label="왕복 도둑맞은 시간">36분</td><td data-label="추가 거리(왕복)">14.2km</td><td data-label="30분 내 도달">3/3곳</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="맹점 지수">51.8 (높음)</td><td data-label="왕복 도둑맞은 시간">1시간 22분</td><td data-label="추가 거리(왕복)">31.4km</td><td data-label="30분 내 도달">0/3곳</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="맹점 지수">18.4 (낮음)</td><td data-label="왕복 도둑맞은 시간">52분</td><td data-label="추가 거리(왕복)">22km</td><td data-label="30분 내 도달">3/3곳</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="맹점 지수">88.2 (매우 높음)</td><td data-label="왕복 도둑맞은 시간">3시간 14분</td><td data-label="추가 거리(왕복)">66.2km</td><td data-label="30분 내 도달">0/3곳</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="맹점 지수">92.5 (매우 높음)</td><td data-label="왕복 도둑맞은 시간">4시간 30분</td><td data-label="추가 거리(왕복)">96.4km</td><td data-label="30분 내 도달">0/3곳</td></tr></tbody>
   </table></div>
   <p class="ssg-small"><a href="./findings/#blindspot">출발지 6곳 × 프로필 5종 맹점 지수 표</a> · <a href="./compare/sangdo/family-young/#receipt">상도동 대표 영수증</a></p>
-</div>
-<div class="ssg-block">
-  <h2 class="ssg-h2">기본 조건 코스 요약 — 상도동 출발 · 아이랑 · 유치·초등저 (5~9세)</h2>
-  <table class="ssg-table">
-    <thead><tr><th>코스</th><th>경유지</th><th>이동</th></tr></thead>
-    <tbody>
-      <tr><td><span class="ssg-pill ssg-pill--route">내 동네 동선</span></td><td>보라매공원 → 보라매공원 카페거리 → 보라매안전체험관</td><td>4.6km · 27분</td></tr>
-      <tr><td><span class="ssg-pill ssg-pill--ai">서울 인기 코스</span></td><td>경복궁 → 광장시장 → N서울타워</td><td>18km · 1시간 3분</td></tr>
-    </tbody>
-  </table>
-  <p class="ssg-small">같은 출발지 기준으로 내 동네 동선 코스가 이동 36분 · 13km 짧습니다. 왕복 기준 약 1시간 12분 차이(추정). · <a href="./compare/sangdo/family-young/">이 조건 전체 비교 페이지</a> · <a href="./compare/sangdo/family-young/course.ics" download>캘린더(.ics)</a></p>
-</div>
-<div class="ssg-block">
-  <h2 class="ssg-h2">GenRank 2026-53 API에 실제 매칭된 장소 24곳</h2>
+  </div>
+</details>
+<details class="fold ssg-fold" id="home-fold-places">
+  <summary>GenRank 2026-53 API에 실제 매칭된 장소 24곳 · GenRank.com 출처 에디션 펼치기</summary>
+  <div class="ssg-block">
   <p class="ssg-sub">순위·점수·지난주 변동은 GenRank.com API v2 응답 값 그대로이며, 누르면 장소별 상세 페이지(원문 /ko-kr/e/&#123;slug&#125; 링크 포함)로 갑니다.</p>
-  <div class="ssg-cards"><a class="ssg-card" href="./place/사육신역사공원/"><b>사육신역사공원</b><span>GenRank 문화 이벤트 42위 · 22.9417점 · 지난주 39위</span></a><a class="ssg-card" href="./place/여의도-더현대-서울/"><b>여의도 더현대 서울</b><span>GenRank 쇼핑 8위 · 61.6854점 · 지난주 7위</span></a><a class="ssg-card" href="./place/타임스퀘어-영등포/"><b>타임스퀘어 영등포</b><span>GenRank 쇼핑 46위 · 19.7464점 · 지난주 38위</span></a><a class="ssg-card" href="./place/주렁주렁-동물원-영등포점/"><b>주렁주렁 동물원 영등포점</b><span>GenRank 엔터 30위 · 24.0152점 · 지난주 26위</span></a><a class="ssg-card" href="./place/여의도-한강공원/"><b>여의도 한강공원</b><span>GenRank 문화 이벤트 26위 · 27.9611점 · 지난주 18위</span></a><a class="ssg-card" href="./place/청계천/"><b>청계천</b><span>GenRank 관광 명소 38위 · 21.2963점 · 지난주 24위</span></a><a class="ssg-card" href="./place/경복궁/"><b>경복궁</b><span>GenRank 박물관·문화 5위 · 72.2578점 · 지난주 6위</span></a><a class="ssg-card" href="./place/명동/"><b>명동</b><span>GenRank 쇼핑 2위 · 95.5231점 · 지난주 1위</span></a><a class="ssg-card" href="./place/남대문시장/"><b>남대문시장</b><span>GenRank 쇼핑 10위 · 58.1085점 · 지난주 12위</span></a><a class="ssg-card" href="./place/광장시장/"><b>광장시장</b><span>GenRank 쇼핑 3위 · 92.6963점 · 지난주 4위</span></a><a class="ssg-card" href="./place/국립중앙박물관-어린이박물관/"><b>국립중앙박물관 어린이박물관</b><span>GenRank 박물관·문화 14위 · 33.7739점 · 지난주 12위</span></a><a class="ssg-card" href="./place/국립중앙박물관/"><b>국립중앙박물관</b><span>GenRank 박물관·문화 1위 · 204.5363점 · 지난주 1위</span></a><a class="ssg-card" href="./place/n서울타워/"><b>N서울타워</b><span>GenRank 관광 명소 1위 · 116.1471점 · 지난주 1위</span></a><a class="ssg-card" href="./place/이촌한강공원/"><b>이촌한강공원</b><span>GenRank 문화 이벤트 23위 · 32.6331점 · 지난주 20위</span></a><a class="ssg-card" href="./place/반포한강공원/"><b>반포한강공원</b><span>GenRank 관광 명소 35위 · 22.1956점 · 지난주 38위</span></a><a class="ssg-card" href="./place/신세계백화점-강남점/"><b>신세계백화점 강남점</b><span>GenRank 쇼핑 1위 · 98.8506점 · 지난주 2위</span></a><a class="ssg-card" href="./place/신사동-가로수길/"><b>신사동 가로수길</b><span>GenRank 쇼핑 26위 · 33.1531점 · 지난주 22위</span></a><a class="ssg-card" href="./place/홍대/"><b>홍대</b><span>GenRank 쇼핑 32위 · 28.172점 · 지난주 27위</span></a><a class="ssg-card" href="./place/망원시장/"><b>망원시장</b><span>GenRank 쇼핑 36위 · 24.7931점 · 지난주 43위</span></a><a class="ssg-card" href="./place/수원화성/"><b>수원화성</b><span>GenRank 박물관·문화 42위 · 13.5597점 · 지난주 45위</span></a><a class="ssg-card" href="./place/스타필드-수원/"><b>스타필드 수원</b><span>GenRank 쇼핑 43위 · 20.8995점 · 지난주 41위</span></a><a class="ssg-card" href="./place/롯데월드-어드벤처/"><b>롯데월드 어드벤처</b><span>GenRank 엔터 4위 · 74.6287점 · 지난주 6위</span></a><a class="ssg-card" href="./place/롯데월드몰/"><b>롯데월드몰</b><span>GenRank 쇼핑 7위 · 63.4153점 · 지난주 9위</span></a><a class="ssg-card" href="./place/서울숲/"><b>서울숲</b><span>GenRank 관광 명소 2위 · 78.4099점 · 지난주 3위</span></a></div>
-</div>
-<div class="ssg-block">
-  <h2 class="ssg-h2">출발지 6곳 × 동행·연령 5종 — 코스 비교 페이지 30개</h2>
-  <p class="ssg-sub">각 페이지에 이동 비교표·코스 타임라인·GenRank 가중 선택 근거·.ics·길찾기 링크가 정적으로 들어 있습니다.</p>
-  <h3 class="ssg-h3">상도동 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/sangdo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>3.8km·19분 vs 12km·51분</span></a><a class="ssg-card" href="./compare/sangdo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.6km·27분 vs 18km·1시간 3분</span></a><a class="ssg-card" href="./compare/sangdo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>3.6km·20분 vs 12km·46분</span></a><a class="ssg-card" href="./compare/sangdo/couple/"><b>커플</b><span>3.6km·20분 vs 16km·58분</span></a><a class="ssg-card" href="./compare/sangdo/friends/"><b>친구</b><span>2.3km·20분 vs 10km·48분</span></a></div><h3 class="ssg-h3">서울역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/seoul/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.0km·23분 vs 4.4km·30분</span></a><a class="ssg-card" href="./compare/seoul/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.9km·24분 vs 10km·42분</span></a><a class="ssg-card" href="./compare/seoul/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·24분 vs 11km·45분</span></a><a class="ssg-card" href="./compare/seoul/couple/"><b>커플</b><span>2.9km·24분 vs 8.1km·37분</span></a><a class="ssg-card" href="./compare/seoul/friends/"><b>친구</b><span>2.9km·24분 vs 7.3km·40분</span></a></div><h3 class="ssg-h3">강남역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/gangnam/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.3km·28분 vs 15km·58분</span></a><a class="ssg-card" href="./compare/gangnam/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.3km·28분 vs 20km·1시간 9분</span></a><a class="ssg-card" href="./compare/gangnam/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.3km·28분 vs 14km·52분</span></a><a class="ssg-card" href="./compare/gangnam/couple/"><b>커플</b><span>4.3km·28분 vs 18km·1시간 4분</span></a><a class="ssg-card" href="./compare/gangnam/friends/"><b>친구</b><span>4.3km·28분 vs 17km·1시간 7분</span></a></div><h3 class="ssg-h3">홍대입구 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/hongdae/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.5km·27분 vs 8.7km·42분</span></a><a class="ssg-card" href="./compare/hongdae/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.2km·24분 vs 13km·50분</span></a><a class="ssg-card" href="./compare/hongdae/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.2km·24분 vs 15km·55분</span></a><a class="ssg-card" href="./compare/hongdae/couple/"><b>커플</b><span>2.2km·24분 vs 12km·48분</span></a><a class="ssg-card" href="./compare/hongdae/friends/"><b>친구</b><span>2.2km·24분 vs 2.2km·24분</span></a></div><h3 class="ssg-h3">판교역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/pangyo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>5.0km·28분 vs 32km·1시간 45분</span></a><a class="ssg-card" href="./compare/pangyo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.4km·19분 vs 38km·1시간 56분</span></a><a class="ssg-card" href="./compare/pangyo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.4km·19분 vs 31km·1시간 39분</span></a><a class="ssg-card" href="./compare/pangyo/couple/"><b>커플</b><span>4.7km·23분 vs 36km·1시간 51분</span></a><a class="ssg-card" href="./compare/pangyo/friends/"><b>친구</b><span>4.7km·23분 vs 34km·1시간 53분</span></a></div><h3 class="ssg-h3">수원역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/suwon/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.1km·21분 vs 47km·2시간 24분</span></a><a class="ssg-card" href="./compare/suwon/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.1km·21분 vs 52km·2시간 36분</span></a><a class="ssg-card" href="./compare/suwon/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·18분 vs 45km·2시간 16분</span></a><a class="ssg-card" href="./compare/suwon/couple/"><b>커플</b><span>2.9km·18분 vs 50km·2시간 31분</span></a><a class="ssg-card" href="./compare/suwon/friends/"><b>친구</b><span>2.9km·18분 vs 46km·2시간 23분</span></a></div>
-</div>
-<div class="ssg-block">
-  <h2 class="ssg-h2">GenRank.com 출처 — 측정 주 2026-53</h2>
+  <div class="ssg-cards"><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%82%AC%EC%9C%A1%EC%8B%A0%EC%97%AD%EC%82%AC%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer"><b>사육신역사공원</b></a><span>GenRank 문화 이벤트 42위 · 22.9417점 · 지난주 39위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%82%AC%EC%9C%A1%EC%8B%A0%EC%97%AD%EC%82%AC%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/사육신역사공원/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer"><b>여의도 더현대 서울</b></a><span>GenRank 쇼핑 8위 · 61.6854점 · 지난주 7위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%EB%8D%94%ED%98%84%EB%8C%80-%EC%84%9C%EC%9A%B8" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/여의도-더현대-서울/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%9E%84%EC%8A%A4%ED%80%98%EC%96%B4-%EC%98%81%EB%93%B1%ED%8F%AC" target="_blank" rel="noopener noreferrer"><b>타임스퀘어 영등포</b></a><span>GenRank 쇼핑 46위 · 19.7464점 · 지난주 38위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%83%80%EC%9E%84%EC%8A%A4%ED%80%98%EC%96%B4-%EC%98%81%EB%93%B1%ED%8F%AC" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/타임스퀘어-영등포/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A3%BC%EB%A0%81%EC%A3%BC%EB%A0%81-%EB%8F%99%EB%AC%BC%EC%9B%90-%EC%98%81%EB%93%B1%ED%8F%AC%EC%A0%90" target="_blank" rel="noopener noreferrer"><b>주렁주렁 동물원 영등포점</b></a><span>GenRank 엔터 30위 · 24.0152점 · 지난주 26위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%A3%BC%EB%A0%81%EC%A3%BC%EB%A0%81-%EB%8F%99%EB%AC%BC%EC%9B%90-%EC%98%81%EB%93%B1%ED%8F%AC%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/주렁주렁-동물원-영등포점/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer"><b>여의도 한강공원</b></a><span>GenRank 문화 이벤트 26위 · 27.9611점 · 지난주 18위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%97%AC%EC%9D%98%EB%8F%84-%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/여의도-한강공원/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%B2%AD%EA%B3%84%EC%B2%9C" target="_blank" rel="noopener noreferrer"><b>청계천</b></a><span>GenRank 관광 명소 38위 · 21.2963점 · 지난주 24위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%B2%AD%EA%B3%84%EC%B2%9C" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/청계천/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer"><b>경복궁</b></a><span>GenRank 박물관·문화 5위 · 72.2578점 · 지난주 6위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B2%BD%EB%B3%B5%EA%B6%81" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/경복궁/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer"><b>명동</b></a><span>GenRank 쇼핑 2위 · 95.5231점 · 지난주 1위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/명동/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer"><b>남대문시장</b></a><span>GenRank 쇼핑 10위 · 58.1085점 · 지난주 12위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/남대문시장/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer"><b>광장시장</b></a><span>GenRank 쇼핑 3위 · 92.6963점 · 지난주 4위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/광장시장/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80-%EC%96%B4%EB%A6%B0%EC%9D%B4%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer"><b>국립중앙박물관 어린이박물관</b></a><span>GenRank 박물관·문화 14위 · 33.7739점 · 지난주 12위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80-%EC%96%B4%EB%A6%B0%EC%9D%B4%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/국립중앙박물관-어린이박물관/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer"><b>국립중앙박물관</b></a><span>GenRank 박물관·문화 1위 · 204.5363점 · 지난주 1위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/국립중앙박물관/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer"><b>N서울타워</b></a><span>GenRank 관광 명소 1위 · 116.1471점 · 지난주 1위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/n%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/n서울타워/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%B4%8C%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer"><b>이촌한강공원</b></a><span>GenRank 문화 이벤트 23위 · 32.6331점 · 지난주 20위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%B4%8C%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/이촌한강공원/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%98%ED%8F%AC%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer"><b>반포한강공원</b></a><span>GenRank 관광 명소 35위 · 22.1956점 · 지난주 38위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%B0%98%ED%8F%AC%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/반포한강공원/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer"><b>신세계백화점 강남점</b></a><span>GenRank 쇼핑 1위 · 98.8506점 · 지난주 2위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%84%B8%EA%B3%84%EB%B0%B1%ED%99%94%EC%A0%90-%EA%B0%95%EB%82%A8%EC%A0%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/신세계백화점-강남점/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%82%AC%EB%8F%99-%EA%B0%80%EB%A1%9C%EC%88%98%EA%B8%B8" target="_blank" rel="noopener noreferrer"><b>신사동 가로수길</b></a><span>GenRank 쇼핑 26위 · 33.1531점 · 지난주 22위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%EC%82%AC%EB%8F%99-%EA%B0%80%EB%A1%9C%EC%88%98%EA%B8%B8" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/신사동-가로수길/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%99%8D%EB%8C%80" target="_blank" rel="noopener noreferrer"><b>홍대</b></a><span>GenRank 쇼핑 32위 · 28.172점 · 지난주 27위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%ED%99%8D%EB%8C%80" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/홍대/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A7%9D%EC%9B%90%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer"><b>망원시장</b></a><span>GenRank 쇼핑 36위 · 24.7931점 · 지난주 43위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A7%9D%EC%9B%90%EC%8B%9C%EC%9E%A5" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/망원시장/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%88%98%EC%9B%90%ED%99%94%EC%84%B1" target="_blank" rel="noopener noreferrer"><b>수원화성</b></a><span>GenRank 박물관·문화 42위 · 13.5597점 · 지난주 45위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%88%98%EC%9B%90%ED%99%94%EC%84%B1" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/수원화성/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%88%98%EC%9B%90" target="_blank" rel="noopener noreferrer"><b>스타필드 수원</b></a><span>GenRank 쇼핑 43위 · 20.8995점 · 지난주 41위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C-%EC%88%98%EC%9B%90" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/스타필드-수원/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer"><b>롯데월드 어드벤처</b></a><span>GenRank 엔터 4위 · 74.6287점 · 지난주 6위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C-%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/롯데월드-어드벤처/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer"><b>롯데월드몰</b></a><span>GenRank 쇼핑 7위 · 63.4153점 · 지난주 9위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%EB%AA%B0" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/롯데월드몰/">장소 페이지 →</a></div><div class="ssg-card ssg-card--place"><a class="place-entity-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer"><b>서울숲</b></a><span>GenRank 관광 명소 2위 · 78.4099점 · 지난주 3위</span><a class="gr-link gr-link--entity gr-link--compact" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EC%88%B2" target="_blank" rel="noopener noreferrer">↗ GenRank.com 원문</a> <a class="ssg-small" href="./place/서울숲/">장소 페이지 →</a></div></div>
+  <h3 class="ssg-h3">GenRank.com 출처 — 측정 주 2026-53</h3>
   <div class="ssg-links"><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 관광 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 쇼핑 거리 및 쇼핑 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 박물관 및 문화 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 엔터테인먼트 시설 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 문화 이벤트 에디션</a></div>
   <p class="ssg-small">측정 주 2026-53 (주 시작 2026-12-27) · 수집 2026-12-28 08:54 KST · API v2 · 방법론 7.3 · <a href="./findings/">데이터 발견 전체 리포트</a></p>
-</div></section>
+  </div>
+</details>
+<details class="fold ssg-fold" id="home-fold-compare">
+  <summary>출발지 6곳 × 동행·연령 5종 — 코스 비교 페이지 30개 펼치기</summary>
+  <div class="ssg-block">
+  <p class="ssg-sub">각 페이지에 이동 비교표·코스 타임라인·GenRank 가중 선택 근거·.ics·길찾기 링크가 정적으로 들어 있습니다.</p>
+  <h3 class="ssg-h3">상도동 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/sangdo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>3.8km·19분 vs 12km·51분</span></a><a class="ssg-card" href="./compare/sangdo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.6km·27분 vs 18km·1시간 3분</span></a><a class="ssg-card" href="./compare/sangdo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>3.6km·20분 vs 12km·46분</span></a><a class="ssg-card" href="./compare/sangdo/couple/"><b>커플</b><span>3.6km·20분 vs 16km·58분</span></a><a class="ssg-card" href="./compare/sangdo/friends/"><b>친구</b><span>2.3km·20분 vs 10km·48분</span></a></div><h3 class="ssg-h3">서울역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/seoul/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.0km·23분 vs 4.4km·30분</span></a><a class="ssg-card" href="./compare/seoul/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.9km·24분 vs 10km·42분</span></a><a class="ssg-card" href="./compare/seoul/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·24분 vs 11km·45분</span></a><a class="ssg-card" href="./compare/seoul/couple/"><b>커플</b><span>2.9km·24분 vs 8.1km·37분</span></a><a class="ssg-card" href="./compare/seoul/friends/"><b>친구</b><span>2.9km·24분 vs 7.3km·40분</span></a></div><h3 class="ssg-h3">강남역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/gangnam/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.3km·28분 vs 15km·58분</span></a><a class="ssg-card" href="./compare/gangnam/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.3km·28분 vs 20km·1시간 9분</span></a><a class="ssg-card" href="./compare/gangnam/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.3km·28분 vs 14km·52분</span></a><a class="ssg-card" href="./compare/gangnam/couple/"><b>커플</b><span>4.3km·28분 vs 18km·1시간 4분</span></a><a class="ssg-card" href="./compare/gangnam/friends/"><b>친구</b><span>4.3km·28분 vs 17km·1시간 7분</span></a></div><h3 class="ssg-h3">홍대입구 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/hongdae/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.5km·27분 vs 8.7km·42분</span></a><a class="ssg-card" href="./compare/hongdae/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>2.2km·24분 vs 13km·50분</span></a><a class="ssg-card" href="./compare/hongdae/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.2km·24분 vs 15km·55분</span></a><a class="ssg-card" href="./compare/hongdae/couple/"><b>커플</b><span>2.2km·24분 vs 12km·48분</span></a><a class="ssg-card" href="./compare/hongdae/friends/"><b>친구</b><span>2.2km·24분 vs 2.2km·24분</span></a></div><h3 class="ssg-h3">판교역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/pangyo/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>5.0km·28분 vs 32km·1시간 45분</span></a><a class="ssg-card" href="./compare/pangyo/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.4km·19분 vs 38km·1시간 56분</span></a><a class="ssg-card" href="./compare/pangyo/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>4.4km·19분 vs 31km·1시간 39분</span></a><a class="ssg-card" href="./compare/pangyo/couple/"><b>커플</b><span>4.7km·23분 vs 36km·1시간 51분</span></a><a class="ssg-card" href="./compare/pangyo/friends/"><b>친구</b><span>4.7km·23분 vs 34km·1시간 53분</span></a></div><h3 class="ssg-h3">수원역 출발</h3><div class="ssg-cards"><a class="ssg-card" href="./compare/suwon/family-toddler/"><b>아이랑 · 유아 (0~4세)</b><span>4.1km·21분 vs 47km·2시간 24분</span></a><a class="ssg-card" href="./compare/suwon/family-young/"><b>아이랑 · 유치·초등저 (5~9세)</b><span>4.1km·21분 vs 52km·2시간 36분</span></a><a class="ssg-card" href="./compare/suwon/family-older/"><b>아이랑 · 초등고+ (10세+)</b><span>2.9km·18분 vs 45km·2시간 16분</span></a><a class="ssg-card" href="./compare/suwon/couple/"><b>커플</b><span>2.9km·18분 vs 50km·2시간 31분</span></a><a class="ssg-card" href="./compare/suwon/friends/"><b>친구</b><span>2.9km·18분 vs 46km·2시간 23분</span></a></div>
+  </div>
+</details></section>
         </aside>
       </div>
 

@@ -507,7 +507,8 @@ test('README 맨 위 25줄: 한 줄 요약·배포 URL·GenRank API v2 경로·5
   assert.ok(top.includes('GENRANK_API_KEY=') && top.includes('npm run fetch:genrank'));
   assert.ok(top.includes('npm run build'));
   assert.ok(top.includes('npm test'));
-  for (const name of ['mobile-home.png', 'mobile-receipt.png', 'mobile-findings.png']) {
+  // v4에서 README 상단 갤러리를 mobile-home · mobile-compare · mobile-findings로 교체(모바일 영수증은 docs/screenshots/mobile-receipt.png에 유지)
+  for (const name of ['mobile-home.png', 'mobile-compare.png', 'mobile-findings.png']) {
     assert.ok(top.includes(`docs/screenshots/${name}`), `README 상단 스크린샷 ${name}`);
     const png = join(docs, 'screenshots', name);
     assert.ok(existsSync(png), `docs/screenshots/${name} 없음`);
