@@ -11,6 +11,7 @@
 import { estimateLeg, round1 } from './geo.js';
 import { formatKm, formatMinutes, formatTransfers, escapeHtml } from './format.js';
 import { buildResult } from './course.js';
+import { entityUrl, editionUrl } from './genrank.js';
 
 /* ── AI 출발지 맹점 지수 ─────────────────────────────── */
 
@@ -233,13 +234,14 @@ function rankChangeText(g) {
   return `지난주 ${g.previousRank}위 (변동 없음)`;
 }
 
-/** 서울 인기 코스 장소들의 GenRank 근거(순위·점수·지난주 변동). */
-export function genrankBasisForCourse(course) {
+/** 서울 인기 코스 장소들의 GenRank 근거(순위·점수·지난주 변동 + 장소 원문 링크). */
+export function genrankBasisForCourse(course, week = null) {
   if (!course?.stops) return [];
   const out = [];
   for (const stop of course.stops) {
     const badges = stop.genrank ?? [];
     if (badges.length === 0) {
+      const slug = stop.genrankSlug ?? null;
       out.push({
         name: stop.name,
         categoryKey: null,
@@ -249,11 +251,14 @@ export function genrankBasisForCourse(course) {
         score: null,
         previousRank: null,
         rankChange: null,
-        slug: stop.genrankSlug ?? null,
+        slug,
+        entityHref: slug ? entityUrl(slug) : null,
+        editionHref: editionUrl(week, 'places-travel-attractions'),
       });
       continue;
     }
     const b = badges[0];
+    const slug = stop.genrankSlug ?? b.placeId ?? null;
     out.push({
       name: stop.name,
       categoryKey: b.categoryKey,
@@ -263,7 +268,9 @@ export function genrankBasisForCourse(course) {
       score: b.score,
       previousRank: b.previousRank,
       rankChange: Number.isFinite(b.previousRank) ? b.previousRank - b.rank : null,
-      slug: stop.genrankSlug ?? b.placeId ?? null,
+      slug,
+      entityHref: entityUrl(slug),
+      editionHref: editionUrl(week, b.categoryKey),
     });
   }
   return out;
@@ -286,7 +293,7 @@ export function computeReceipt(result) {
   const same = oneWayMinutes === 0 && oneWayKm === 0 && transferGap === 0;
   const blindSpot = blindSpotForResult(result);
   const week = result.week ?? result.meta?.measuredWeek ?? null;
-  const genrankBasis = genrankBasisForCourse(ai);
+  const genrankBasis = genrankBasisForCourse(ai, week);
 
   const departureName = result.departure?.name ?? '출발지';
   const profileLabel = result.profileLabel ?? '';
@@ -403,10 +410,22 @@ export function renderReceiptHtml(receipt, { interactive = true } = {}) {
   const bs = r.blindSpot;
   const basisRows = r.genrankBasis
     .map((g) => {
+      const entity = g.entityHref ?? null;
+      const fallback = g.editionHref ?? null;
       if (g.rank === null) {
-        return `<li><b>${escapeHtml(g.name)}</b><span>GenRank ${escapeHtml(String(r.week ?? ''))} 순위권 밖 (0점 가정)</span></li>`;
+        const link = entity
+          ? `<a class="gr-link gr-link--entity" data-gr-inline="entity" href="${escapeHtml(entity)}" target="_blank" rel="noopener noreferrer">↗ GenRank 장소 페이지</a>`
+          : fallback
+            ? `<a class="gr-link gr-link--edition" data-gr-inline="edition" href="${escapeHtml(fallback)}" target="_blank" rel="noopener noreferrer">↗ GenRank ${escapeHtml(String(r.week ?? ''))} 순위표</a>`
+            : '';
+        return `<li><b>${escapeHtml(g.name)}</b> ${link}<span>GenRank ${escapeHtml(String(r.week ?? ''))} 순위권 밖 (0점 가정)</span></li>`;
       }
-      return `<li><b>${escapeHtml(g.name)}</b><span>${escapeHtml(g.categoryShort)} ${g.rank}위 · ${escapeHtml(
+      const link = entity
+        ? `<a class="gr-link gr-link--entity" data-gr-inline="entity" href="${escapeHtml(entity)}" target="_blank" rel="noopener noreferrer">↗ GenRank ${escapeHtml(g.categoryShort)} ${g.rank}위</a>`
+        : fallback
+          ? `<a class="gr-link gr-link--edition" data-gr-inline="edition" href="${escapeHtml(fallback)}" target="_blank" rel="noopener noreferrer">↗ GenRank ${escapeHtml(String(r.week ?? ''))} 순위표</a>`
+          : '';
+      return `<li><b>${escapeHtml(g.name)}</b> ${link}<span>${escapeHtml(g.categoryShort)} ${g.rank}위 · ${escapeHtml(
         String(g.score),
       )}점 · ${escapeHtml(rankChangeText(g))}</span></li>`;
     })
@@ -434,14 +453,14 @@ export function renderReceiptHtml(receipt, { interactive = true } = {}) {
       r.ai.totalKmLabel,
     )} · ${escapeHtml(r.ai.totalTimeLabel)}</b></p>
     <p class="receipt-stops">${escapeHtml(r.ai.stopsText)}</p>
-    <p class="receipt-sub">대중교통 기준 · ${escapeHtml(r.ai.transfersLabel)}</p>
+    <p class="receipt-sub">대중교통 기준(추정) · ${escapeHtml(r.ai.transfersLabel)}</p>
   </div>
   <div class="receipt-block receipt-block--route">
     <p class="receipt-block-head"><span>${escapeHtml(r.route.label)}</span><b class="receipt-num">${escapeHtml(
       r.route.totalKmLabel,
     )} · ${escapeHtml(r.route.totalTimeLabel)}</b></p>
     <p class="receipt-stops">${escapeHtml(r.route.stopsText)}</p>
-    <p class="receipt-sub">대중교통 기준 · ${escapeHtml(r.route.transfersLabel)}</p>
+    <p class="receipt-sub">대중교통 기준(추정) · ${escapeHtml(r.route.transfersLabel)}</p>
   </div>
   <div class="receipt-tear receipt-tear--double" aria-hidden="true"></div>
   <div class="receipt-total">
@@ -478,7 +497,7 @@ export function renderReceiptHtml(receipt, { interactive = true } = {}) {
   <div class="receipt-tear" aria-hidden="true"></div>
   <footer class="receipt-foot">
     <p class="receipt-verdict">${escapeHtml(r.verdict)}</p>
-    <p class="receipt-small">이동 시간·거리는 직선거리 기반 추정치 · 출처 GenRank.com API v2 · 측정 주 ${escapeHtml(
+    <p class="receipt-small"><span class="est-badge" data-est="move-model">추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km</span> 이동 시간·거리는 추정치 · 순위는 GenRank.com API v2 실측값 · 측정 주 ${escapeHtml(
       String(r.week ?? '-'),
     )}</p>
     ${actions}

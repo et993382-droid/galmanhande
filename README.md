@@ -1,11 +1,12 @@
-# 갈만한데 — 출발지 기준 주말 나들이 동선 비교 (v3)
+# 갈만한데 — 출발지 기준 주말 나들이 동선 비교 (v4)
 
-**금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교.** 출발 동네와 동행(연령)을 고르면 GenRank.com API v2 주간 순위(측정 주 **2026-53**)로 가중한 **서울 인기 코스**와 **내 동네 동선**을 지도·타임라인으로 나란히 비교하고, **주말 시간 도둑 영수증**과 **AI 출발지 맹점 지수(0~100)**로 차이를 한 장에 정리합니다.
+**한 줄**: 출발지(동네·역·내 위치)를 고르면 **내 동네 동선**과 **GenRank.com API v2 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스**를 비교하고, 각 장소 데이터 옆 **GenRank.com 원문 링크**로 순위를 바로 확인합니다.
 
 - **배포 URL**: <https://et993382-droid.github.io/galmanhande/>
 - **사용한 GenRank.com API v2 경로**: `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50`
   - categoryKey 5개: `places-travel-attractions` · `places-shopping` · `places-cultural` · `places-entertainment` · `events-cultural`
-- **v3 브랜치**: `feat/genrank-dev-v3-receipt-rss-polish` — 개발 트랙 v3 (주말 시간 도둑 영수증 · AI 출발지 맹점 지수 · 역설 팩트 · 주간 반복 .ics · 정적 RSS · 모바일 390×844 폴리싱)
+- **v4 브랜치**: `feat/genrank-dev-v4-inline-links-slim-home` — ① 장소 데이터 옆 인라인 GenRank.com 원문 링크 ② 첫 화면 슬림화(한 줄 가치 + 출발지 선택 + 비교 결과 카드) ③ GenRank `rank`·`score`·`previousRank`·Top 10 지표 근거 ④ 빈 결과·느린 응답·요청 실패 3종 상태 UI
+- **3종 상태 UI** (`src/main.js` · `index.html` `#state-note`): ① 빈 결과 `#state-empty`(검색·조건 결과 없음 + 다른 출발지 제안 · `다시 시도`) ② 느린 응답 `#state-slow`(600ms 후 로딩 인디케이터 · 8초 타임아웃이면 저장 스냅샷으로 계속) ③ 요청 실패 `#state-error` + `#fallback-banner`(에러 배너 · `다시 시도` · 지난 수집본 2026-53 스냅샷 폴백)
 
 ```bash
 npm install
@@ -13,11 +14,31 @@ GENRANK_API_KEY=... npm run fetch:genrank   # (선택) GenRank API v2로 스냅�
 npm run build && npm test                   # SSG 56페이지 + feed.xml + 주간 .ics → docs/ · 검증
 ```
 
-| 모바일 홈 390×844 | 주말 시간 도둑 영수증 | 데이터 발견 리포트 |
+| 모바일 홈 390×844 | 코스 비교 390×844 | 데이터 발견 390×844 |
 | --- | --- | --- |
-| ![모바일 홈](./docs/screenshots/mobile-home.png) | ![주말 시간 도둑 영수증](./docs/screenshots/mobile-receipt.png) | ![데이터 발견](./docs/screenshots/mobile-findings.png) |
+| ![모바일 홈](./docs/screenshots/mobile-home.png) | ![코스 비교](./docs/screenshots/mobile-compare.png) | ![데이터 발견](./docs/screenshots/mobile-findings.png) |
 
 > **공모전**: GenRank.com 개발·영상 공모전 2027 (개발 트랙 + 영상 트랙, 영상 40초 대본 [`VIDEO_SCRIPT.md`](./VIDEO_SCRIPT.md))
+
+---
+
+## 0. v4에서 바뀐 것 — 3차 심사(53.9/80) 감점 회복
+
+| 심사 포인트 | v4 대응 | 확인 방법 |
+|---|---|---|
+| `-3.0` **GenRank.com 연결** — "각 장소 데이터 옆에 연결된 자료 페이지 링크가 확인되지 않음" | 모든 장소 데이터 **바로 옆**에 `<a class="gr-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/{slug}">↗ GenRank 관광 명소 1위</a>` 인라인 링크. 동적 비교 카드·타임라인·영수증·지도 팝업과 정적 홈·비교 30페이지·발견·장소 24페이지·표 전 셀에 적용. slug가 없는 순위권 밖 장소는 카테고리 순위표(`/ko-kr/w/2026-53/c/{categoryKey}`)로 연결 | `docs/index.html` · `docs/compare/sangdo/family-young/index.html`의 `.cmp-stop`·`.ssg-stop-head`·`.ssg-badges`·`.receipt-basis`, `src/lib/evidence.js`·`scripts/prerender.mjs` `inlineGrLinkHtml()` |
+| `-0.8` **사용자와 문제** — "첫 화면에 설명과 여러 섹션이 길게 쌓여 있다" | 모바일 `390×844` 첫 뷰포트: ① 한 줄 가치 `h1.hero-line` → ② 출발지 선택 버튼·동행·연령 `.cond-bar` → ③ 비교 결과 카드 `#result > .compare--v4`(두 코스 + 장소별 인라인 링크 + 점수). 긴 설명·영수증 상세(`#fold-receipt`)·데이터 발견(`#signal-strip`)·RSS/캘린더(`#more-fold`)는 첫 화면 아래 **접힘(`details.fold`)**으로 이동 | `index.html` 구조 순서 · `src/styles.css` `@media (max-width: 480px)` · `docs/screenshots/mobile-home.png` |
+| `-1.6` **데이터의 새 쓰임** — "역설 팩트가 이동 시간 추정치에 약하다" | `/findings/#genrank-evidence` · 홈 `#gr-evidence-home` · 비교 페이지 `#genrank-evidence`에 **GenRank API v2 실측 필드** `rank`·`score`·`previousRank`·카테고리별 Top 10 표를 배치. 서울 인기 코스 3칸의 선택 점수(`0.1×적합도 + 1.0×정규화 + 0.05×변동`)와 **GenRank 가중으로 바뀐 칸**(15칸 중 3칸), **Top 10 50곳 중 순위 변동**을 실수치로 표시. 이동 시간·거리는 `.est-badge` **「추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km」** 배지로 분리 | `src/lib/evidence.js` `buildEvidence()` · `renderEvidenceHtml()` · `tests/v4-inline-slim-state.test.mjs` |
+| `0.5/3` **안정성 세부** — "빈 결과·느린 응답·요청 실패를 화면에 알리는 근거가 없음" | 3종 상태 UI 구현·문서화(위 상단 요약 + `#state-note`). 시연·검증 훅 `window.__galmanhande.demoState('empty' \| 'slow' \| 'error' \| 'ready')` | `src/main.js` `renderEmptyState()`·`showSlowState()`·`renderError()`·`#fallback-banner` |
+| **디자인과 만듦새** — 모바일 증빙 | v4 빌드 `390×844` 스크린샷 3장(`docs/screenshots/mobile-home.png`·`mobile-compare.png`·`mobile-findings.png`)을 실제 빌드에서 새로 캡처, 문서 가로 넘침 0·콘솔 오류 0 | 아래 12장 검증 결과 |
+
+### 0-1. 3종 상태 UI — 코드·화면 대응표
+
+| 상태 | 화면 요소 | 언제 | 무엇을 보여 주나 |
+|---|---|---|---|
+| ① 빈 결과 | `.state-panel.state-empty` `#state-empty` · 출발지 시트 `.dep-empty` | 검색 결과 0건 · 조건(`NO_CANDIDATE`)·데이터 없음(`NO_DATA`) · 지원 범위 밖(`OUT_OF_RANGE`) | "맞는 곳을 찾지 못했습니다" / "조건에 맞는 코스가 없습니다" + 다른 출발지 제안 버튼 + **다시 시도** |
+| ② 느린 응답 | `.state-panel.state-slow` `#state-slow` · 시트 `.dep-status[data-tone=muted]` | GenRank API·OpenStreetMap 검색이 **600ms** 초과 시 로딩 인디케이터, **8초** 타임아웃(또는 검색 6초) | "불러오는 중…" 스피너 + `저장 스냅샷으로 보기` 버튼 · 타임아웃 시 "응답이 느려 저장 스냅샷으로 계속" |
+| ③ 요청 실패 | `.state-panel.state-error` `#state-error` + `#fallback-banner` | API 응답 실패 · 타임아웃 · 오프라인 · 지도 타일 실패 | 에러 배너("요청 실패 — 실시간 API를 불러오지 못해 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다") + **다시 시도** + 저장 스냅샷 폴백 |
 
 ---
 

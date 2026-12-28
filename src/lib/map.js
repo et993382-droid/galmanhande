@@ -26,10 +26,12 @@ function popupHtml(stop, kind, fromLabel, week) {
   const badges = (stop.genrank ?? [])
     .slice(0, 2)
     .map((g) => {
-      const text = `${escapeHtml(g.categoryName)} ${g.rank}위`;
-      const href = editionUrl(week, g.categoryKey);
+      // 장소 원문(/ko-kr/e/{slug}) 우선, slug가 없으면 카테고리 순위표(edition).
+      const entity = entityUrl(stop.genrankSlug ?? g.placeId);
+      const text = `${escapeHtml(g.categoryName)} ${g.rank}위 ↗`;
+      const href = entity ?? editionUrl(week, g.categoryKey);
       return href
-        ? `<a class="g-pop-gr" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+        ? `<a class="g-pop-gr" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" data-gr-inline="${entity ? 'entity' : 'edition'}">${text}</a>`
         : text;
     })
     .join(' · ');

@@ -6,7 +6,7 @@
     <title>갈만한데 — 출발지 기준 주말 나들이 동선 비교</title>
     <meta
       name="description"
-      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 명소 코스와 내 동네 권역 동선 코스를 지도·경로 타임라인·이동 거리/시간으로 나란히 비교합니다."
+      content="출발지만 고르면 내 동네 동선과 GenRank.com API v2 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스를 비교합니다. 각 장소 옆 GenRank.com 원문 링크로 순위·점수·지난주 변동을 바로 확인하세요."
     />
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/" />
@@ -22,7 +22,7 @@
     <meta property="og:title" content="갈만한데 — 서울 인기 명소 코스 vs 내 동네 권역 동선 코스" />
     <meta
       property="og:description"
-      content="금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교합니다."
+      content="출발지 고르면 주말 코스 두 개를 한눈에 비교. GenRank 2026-53 주간 순위를 가중한 서울 인기 코스와 내 동네 동선을 이동 거리·시간으로 비교하고, 장소 옆 GenRank.com 원문 링크로 순위를 확인합니다."
     />
     <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <meta property="og:image:width" content="1200" />
@@ -57,25 +57,13 @@
         </div>
       </header>
 
+      <!-- ① 한 줄 핵심 가치 — 모바일 390×844 첫 화면 맨 위 -->
       <section class="hero-strip" id="hero-strip" aria-label="서비스 소개">
-        <h1 class="hero-line">금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교</h1>
-        <p class="hero-sub">
-          출발 동네를 고르면 GenRank 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은
-          출발지 기준으로 이동 거리·시간까지 비교합니다.
-        </p>
+        <h1 class="hero-line">출발지 고르면 주말 코스 두 개, 한눈에 비교</h1>
       </section>
 
-      <div class="signal-strip" id="signal-strip">
-        <div class="signal-recent" id="signal-recent" aria-live="polite">
-          <span class="signal-label">측정 주 2026-53 업데이트</span>
-          <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
-          <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
-        </div>
-        <div class="signal-findings" id="signal-findings"><!-- SSG_FINDINGS_TEASER --></div>
-      </div>
-
       <div class="fallback-banner" id="fallback-banner" role="status" aria-live="polite" hidden>
-        <span id="fallback-text">지난 수집본 2026-53 기준으로 보여 드립니다.</span>
+        <span id="fallback-text">지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.</span>
         <button type="button" class="btn-line" id="btn-fallback-retry">다시 시도</button>
       </div>
       <noscript>
@@ -87,6 +75,7 @@
       </noscript>
 
       <div class="layout">
+        <!-- ② 출발지 선택/검색 — 첫 화면 바로 아래 -->
         <div class="cond-bar" role="group" aria-label="조건 선택">
           <div class="cond cond--departure">
             <span class="cond-label">출발</span>
@@ -122,6 +111,13 @@
           <span id="source-strip-week">측정 주 2026-53</span>
         </p>
 
+        <!-- ② 느린 응답 상태 인디케이터 (600ms 후 표시 · 8초 타임아웃) -->
+        <div class="state-panel state-slow" id="state-slow" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="state-slow-text">GenRank API 주간 순위를 불러오는 중입니다…</span>
+          <button type="button" class="btn-line" id="btn-slow-cancel">저장 스냅샷으로 보기</button>
+        </div>
+
         <main class="map-pane" aria-label="코스 지도">
           <noscript>
             <div class="noscript-map">지도는 JavaScript를 켜면 표시됩니다. 아래 코스 타임라인·정적 리포트에서 같은 장소와 이동 시간을 볼 수 있습니다.</div>
@@ -141,26 +137,65 @@
             <button type="button" role="tab" data-mode="both" aria-selected="false">둘 다 보기</button>
           </div>
 
+          <!-- ③ 비교 결과 카드 (첫 화면) · 아래에 GenRank 지표 근거/영수증 접힘 · 코스 타임라인 -->
           <div id="result" class="result" aria-live="polite"></div>
 
           <div class="panel-foot">
-            <div class="utility-bar" aria-label="정기 알림 받기">
-              <a class="utility-link" id="link-weekly-ics" href="./galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a>
-              <a class="utility-link" id="link-rss" href="./feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a>
-            </div>
-            <div class="share-row">
-              <button type="button" class="btn-line" id="btn-copy-link">링크 복사</button>
-              <button type="button" class="btn-line" id="btn-save-card">요약 카드 PNG</button>
-              <button type="button" class="btn-line" id="btn-copy-text">텍스트 복사</button>
-            </div>
-            <details class="data-note">
-              <summary>데이터 안내</summary>
-              <div id="data-note-body"></div>
+            <!-- 3종 상태 UI 안내 (접힘) -->
+            <details class="fold fold--states" id="state-note">
+              <summary>상태 안내 — 빈 결과 · 느린 응답 · 요청 실패</summary>
+              <ul class="state-list">
+                <li id="state-empty-note">
+                  <b>① 빈 결과</b> <code>.state-panel.state-empty</code> — 출발지 검색·조건(출발지·동행·연령)에 맞는 코스가 없으면
+                  <code>#state-empty</code> 패널에 “조건에 맞는 코스가 없습니다” 안내 + 다른 출발지 제안 버튼 + <b>다시 시도</b>를 보여 줍니다.
+                </li>
+                <li id="state-slow-note">
+                  <b>② 느린 응답</b> <code>.state-panel.state-slow</code> — GenRank API·지도 검색이 600ms 넘게 걸리면
+                  <code>#state-slow</code> 로딩 인디케이터(“불러오는 중…”)를 띄우고, 8초 타임아웃이면 “응답이 느려 저장 스냅샷으로 계속” 안내합니다.
+                </li>
+                <li id="state-error-note">
+                  <b>③ 요청 실패</b> <code>.state-panel.state-error</code> + <code>#fallback-banner</code> — API·지도 타일·검색 요청이 실패하면
+                  에러 배너 <code>#state-error</code> + <b>다시 시도</b> 버튼 + 지난 수집본 2026-53 스냅샷 폴백을 보여 줍니다.
+                </li>
+              </ul>
             </details>
-            <p class="source-line">
-              <span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com
-            </p>
+
+            <!-- 정기 알림·공유·데이터 안내·서비스 소개 (첫 화면 아래 접힘) -->
+            <details class="fold fold--more" id="more-fold">
+              <summary>정기 알림 · 공유 · 데이터 안내 · 서비스 소개</summary>
+              <p class="hero-sub" id="hero-sub">
+                금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. 출발 동네를 고르면 GenRank 주간
+                순위(측정 주 2026-53)로 가중한 서울 인기 코스와 내 동네 동선을 같은 출발지 기준으로 이동 거리·시간까지 비교합니다.
+              </p>
+              <div class="utility-bar" aria-label="정기 알림 받기">
+                <a class="utility-link" id="link-weekly-ics" href="./galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a>
+                <a class="utility-link" id="link-rss" href="./feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a>
+              </div>
+              <div class="share-row">
+                <button type="button" class="btn-line" id="btn-copy-link">링크 복사</button>
+                <button type="button" class="btn-line" id="btn-save-card">요약 카드 PNG</button>
+                <button type="button" class="btn-line" id="btn-copy-text">텍스트 복사</button>
+              </div>
+              <details class="data-note">
+                <summary>데이터 안내</summary>
+                <div id="data-note-body"></div>
+              </details>
+              <p class="source-line">
+                <span id="foot-week">측정 주: 2026-53</span> · 출처: GenRank.com
+              </p>
+            </details>
           </div>
+
+          <!-- 최근 코스·데이터 발견 칩 스트립 (첫 화면 아래로 이동) -->
+          <div class="signal-strip" id="signal-strip">
+            <div class="signal-recent" id="signal-recent" aria-live="polite">
+              <span class="signal-label">측정 주 2026-53 업데이트</span>
+              <span class="signal-recent-text">GenRank 2026-53 주간 순위로 코스를 계산했습니다. 조건을 바꾸면 최근 조건이 자동 저장됩니다.</span>
+              <button type="button" id="btn-resume-recent-fallback">지난번에 본 코스 이어 보기</button>
+            </div>
+            <div class="signal-findings" id="signal-findings"><!-- SSG_FINDINGS_TEASER --></div>
+          </div>
+
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
           <section id="ssg-home" class="ssg-home" aria-label="측정 주 2026-53 정적 리포트"><!-- SSG_HOME --></section>
         </aside>
