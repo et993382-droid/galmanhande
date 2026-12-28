@@ -154,6 +154,61 @@ export function genrankBadges(snapshot, place, prebuiltIndex = null) {
   return out;
 }
 
+/**
+ * 카테고리별 최고 점수 — 정규화 점수(0~1)를 계산하는 기준.
+ * GenRank 점수는 카테고리마다 스케일이 달라(예: 2026-53 문화 1위 204.5 vs 쇼핑 1위 98.9)
+ * 카테고리 안 최고 점수로 나눠 서로 비교한다.
+ */
+export function categoryMaxScores(snapshot) {
+  const out = {};
+  for (const category of snapshot?.categories ?? []) {
+    const scores = (category.rankings ?? []).map((r) => r.score).filter((s) => Number.isFinite(s));
+    out[category.key] = scores.length ? Math.max(...scores) : 1;
+  }
+  return out;
+}
+
+/**
+ * 장소 하나의 GenRank 가중 신호 — 코스 후보 점수·정렬·추천 이유의 입력.
+ * - 순위(rank)·점수(score)·이전 순위(previousRank)를 함께 돌려준다.
+ * - norm: 가장 높은 배지의 `score / 카테고리 최고 점수`(0~1)
+ * - momentum: 이전 순위 대비 변동폭을 -1~1로 정규화 (상승 +, 하락 -)
+ * - 순위권(top 50) 밖이면 null (0점으로 추정하지 않는다).
+ */
+export function genrankSignal(snapshot, place, { index = null, categories = null, maxScores = null } = {}) {
+  const badges = genrankBadges(snapshot, place, index);
+  if (badges.length === 0) return null;
+  const idx = index ?? indexRankings(snapshot).index;
+  const catMap = categories ?? new Map((snapshot?.categories ?? []).map((c) => [c.key, c]));
+  const max = maxScores ?? categoryMaxScores(snapshot);
+  const scored = badges.map((b) => {
+    const scale = max[b.categoryKey] ?? 0;
+    const norm = scale > 0 && Number.isFinite(b.score) ? Math.min(1, b.score / scale) : 0;
+    const momentum = Number.isFinite(b.previousRank)
+      ? Math.max(-1, Math.min(1, (b.previousRank - b.rank) / 10))
+      : 0;
+    const rankChange = Number.isFinite(b.previousRank) ? b.previousRank - b.rank : null;
+    return { ...b, norm, momentum, rankChange };
+  });
+  scored.sort(
+    (a, b) => b.norm - a.norm || a.rank - b.rank || a.categoryKey.localeCompare(b.categoryKey),
+  );
+  const best = scored[0];
+  return {
+    categoryKey: best.categoryKey,
+    categoryName: best.categoryName,
+    placeId: best.placeId,
+    rank: best.rank,
+    score: best.score,
+    previousRank: best.previousRank,
+    rankChange: best.rankChange,
+    norm: best.norm,
+    momentum: best.momentum,
+    allBadges: badges,
+    rankedBadges: scored,
+  };
+}
+
 /** 이 스냅샷이 GenRank API 응답으로 만들어졌는지. */
 export function isLiveApiSnapshot(snapshot) {
   const m = snapshot?.meta ?? {};

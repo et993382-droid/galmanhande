@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//galmanhande//weekend-course//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:galmanhande-gangnam-family-young-2027-01-02@galmanhande.dev
+DTSTAMP:20261228T045525Z
+DTSTART;TZID=Asia/Seoul:20270102T100000
+DTEND;TZID=Asia/Seoul:20270102T160000
+SUMMARY:[갈만한데] 강남역 출발 · 아이랑 · 유치·초등저 (
+ 5~9세) 주말 코스
+LOCATION:몽마르뜨공원\, 서울 서초 · 서래마을
+GEO:37.4977;127.0045
+DESCRIPTION:갈만한데 — 출발지 기준 주말 코스 (측정 주 202
+ 6-53)\n\n출발: 강남역 (강남대로)\n조건: 아이랑 · 유치·
+ 초등저 (5~9세)\n\n[내 동네 동선 코스] 4.3km · 28분\n- 오전 
+ 몽마르뜨공원 (공원\, 서울 서초 · 서래마을)\n- 점심 서
+ 래마을 (카페·식당가\, 서울 서초 · 서래마을)\n- 오후 
+ 서리풀공원 (공원\, 서울 서초 · 서초동)\n\n[서울 인기 
+ 명소 코스] 20km · 1시간 9분\n- 오전 경복궁 (궁궐·유적\, 
+ 서울 종로 · 경복궁역) [GenRank 박물관 및 문화 명소 5위(7
+ 2.2578점)\, GenRank 관광 명소 8위(54.8114점)]\n- 점심 광장시
+ 장 (전통시장\, 서울 종로 · 종로5가역) [GenRank 쇼핑 거리
+  및 쇼핑 명소 3위(92.6963점)]\n- 오후 N서울타워 (전망대\, 
+ 서울 용산 · 남산) [GenRank 관광 명소 1위(116.1471점)]\n\n이
+ 동 차이: 41분 · 15.7km (편도 추정)\n\n출처: GenRank.com · 측
+ 정 주 2026-53 (주 시작 2026-12-27)\n좌표·이동 시간은 앱의 
+ 추정치입니다.\n\nhttps://et993382-droid.github.io/galmanhande/compar
+ e/gangnam/family-young/
+CATEGORIES:갈만한데,주말나들이
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+URL:https://et993382-droid.github.io/galmanhande/compare/gangnam/family-you
+ ng/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:30분 뒤 출발 — [갈만한데] 강남역 출발 · 아이
+ 랑 · 유치·초등저 (5~9세) 주말 코스
+END:VALARM
+END:VEVENT
+END:VCALENDAR

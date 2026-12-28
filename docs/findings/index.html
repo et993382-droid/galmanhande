@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데</title>
+<meta name="description" content="GenRank 2026-53 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 3칸을 실제 계산식·표본과 함께 정리했습니다." />
+<link rel="canonical" href="https://et993382-droid.github.io/galmanhande/findings/" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="갈만한데" />
+<meta property="og:url" content="https://et993382-droid.github.io/galmanhande/findings/" />
+<meta property="og:title" content="데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데" />
+<meta property="og:description" content="GenRank 2026-53 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 3칸을 실제 계산식·표본과 함께 정리했습니다." />
+<meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데" />
+<meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../assets/index-BuhMpZqz.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Report","name":"데이터 발견 4건 — 측정 주 2026-53 GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데","description":"GenRank 2026-53 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 3칸을 실제 계산식·표본과 함께 정리했습니다.","url":"https://et993382-droid.github.io/galmanhande/findings/","inLanguage":"ko-KR","datePublished":"2026-12-27"}</script>
+</head>
+<body class="ssg-body">
+<header class="ssg-header">
+  <a class="brand" href="../">갈만한데</a>
+  <span class="ssg-week">측정 주 2026-53 · 출처: GenRank.com</span>
+  <nav class="ssg-nav" aria-label="정적 리포트">
+    <a href="../findings/" aria-current="page">데이터 발견</a>
+    <a href="../compare/sangdo/family-young/">코스 비교</a>
+    <a href="../#map">앱에서 지도 보기</a>
+  </nav>
+</header>
+<main class="ssg-page">
+<section class="ssg-hero">
+  <p class="ssg-kicker">데이터 발견 리포트 · 측정 주 2026-53 · GenRank.com API v2 · 2026-12-27 수집</p>
+  <h1>이 서비스가 아니면 알 수 없던 사실 4가지</h1>
+  <p>GenRank 2026-53 주간 순위 스냅샷(관광·문화·쇼핑 각 top 50, API v2 실데이터)과 대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) 좌표, 카탈로그 장소 52곳으로 스크립트가 직접 계산한 값만 담았습니다. 모든 숫자는 <code>src/lib/findings.js</code>의 <code>computeFindings()</code> 결과이며 하드코딩하지 않았습니다.</p>
+  <div class="ssg-cta-row">
+    <a class="ssg-cta ssg-cta--primary" href="../">앱에서 출발지 바꿔 보기</a>
+    <a class="ssg-cta" href="../compare/sangdo/family-young/">상도동 대표 비교 페이지</a>
+    <a class="ssg-cta" href="../findings/">이 리포트 (2026-53)</a>
+  </div>
+  <div class="ssg-links"><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 관광 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 쇼핑 거리 및 쇼핑 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 박물관 및 문화 명소 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 엔터테인먼트 시설 에디션</a><a class="ssg-chip" href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">GenRank.com 2026-53 문화 이벤트 에디션</a></div>
+</section>
+
+<section class="ssg-section">
+  <h2>발견 요약</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>#</th><th>발견</th><th>실수치</th><th>표본</th></tr></thead>
+    <tbody><tr><td data-label="#">1</td><td data-label="발견"><a href="#reach-30min">GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</a></td><td data-label="실수치"><b>서울역 90% · 수원역·판교역 0%</b></td><td data-label="표본">GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 이 앱 장소 카탈로그에 좌표·장소 ID(placeId)로 실제 매칭된 서울 장소 10곳(중복 제거)</td></tr><tr><td data-label="#">2</td><td data-label="발견"><a href="#course-time-gap">서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</a></td><td data-label="실수치"><b>평균 58.9분 · 21.3km 차이</b></td><td data-label="표본">대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역)</td></tr><tr><td data-label="#">3</td><td data-label="발견"><a href="#radius-3km">GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</a></td><td data-label="실수치"><b>11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</b></td><td data-label="표본">GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 20(순위 행 60개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 11곳(중복 제거)</td></tr><tr><td data-label="#">4</td><td data-label="발견"><a href="#genrank-weight-flips">GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</a></td><td data-label="실수치"><b>15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</b></td><td data-label="표본">프로필 5종(아이랑 유아·유치·초등저·초등고+, 커플, 친구)</td></tr></tbody>
+  </table></div>
+</section>
+
+<section class="ssg-section">
+  <section class="ssg-finding" id="reach-30min">
+  <h2>GenRank 상위 10위 서울 명소, 대중교통 30분 안에 닿는 비율</h2>
+  <p class="ssg-stat">서울역 90% · 수원역·판교역 0%</p>
+  <p class="ssg-p">GenRank 2026-53 관광·문화·쇼핑 10위 안 서울 명소 10곳 중 대중교통 30분 안에 닿는 곳</p>
+  <p class="ssg-p">같은 GenRank 2026-53 순위라도 출발지에 따라 30분 안에 닿는 곳이 0%~90%로 갈립니다. 수원역·판교역에서는 30분 안에 닿는 곳이 0곳이고, 가장 많은 서울역에서도 10곳 중 9곳만 30분 안에 들어옵니다. GenRank 순위만 보고 &#39;주말에 여기 가자&#39;고 정하면 출발지 이동을 놓치기 쉽다는 근거입니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>30분 내 도달</th><th>비율</th><th>30분 내 장소</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="30분 내 도달">5/10</td><td data-label="비율">50%</td><td data-label="30분 내 장소">여의도 더현대 서울(16분), 국립중앙박물관(18분), 신세계백화점 강남점(23분), N서울타워(28분), 남대문시장(29분)</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="30분 내 도달">9/10</td><td data-label="비율">90%</td><td data-label="30분 내 장소">N서울타워(11분), 명동(11분), 남대문시장(12분), 광장시장(16분), 경복궁(16분), 국립중앙박물관(17분), 여의도 더현대 서울(22분), 신세계백화점 강남점(26분), 서울숲(29분)</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="30분 내 도달">4/10</td><td data-label="비율">40%</td><td data-label="30분 내 장소">신세계백화점 강남점(15분), 국립중앙박물관(24분), 서울숲(25분), 롯데월드몰(29분)</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="30분 내 도달">7/10</td><td data-label="비율">70%</td><td data-label="30분 내 장소">여의도 더현대 서울(17분), 남대문시장(22분), 명동(24분), 경복궁(24분), N서울타워(26분), 국립중앙박물관(27분), 광장시장(30분)</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="30분 내 도달">0/10</td><td data-label="비율">0%</td><td data-label="30분 내 장소">없음</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="30분 내 도달">0/10</td><td data-label="비율">0%</td><td data-label="30분 내 장소">없음</td></tr></tbody></table></div>
+  <h3>표본 장소 10곳 (GenRank 2026-53 관광·문화·쇼핑 10위 안, 카탈로그 매칭)</h3>
+<div class="ssg-links"><a class="ssg-chip" href="../place/국립중앙박물관/">국립중앙박물관 · 박물관·문화 1위</a><a class="ssg-chip" href="../place/신세계백화점-강남점/">신세계백화점 강남점 · 쇼핑 1위</a><a class="ssg-chip" href="../place/n서울타워/">N서울타워 · 관광 명소 1위</a><a class="ssg-chip" href="../place/명동/">명동 · 쇼핑 2위</a><a class="ssg-chip" href="../place/서울숲/">서울숲 · 관광 명소 2위</a><a class="ssg-chip" href="../place/광장시장/">광장시장 · 쇼핑 3위</a><a class="ssg-chip" href="../place/경복궁/">경복궁 · 박물관·문화 5위</a><a class="ssg-chip" href="../place/롯데월드몰/">롯데월드몰 · 쇼핑 7위</a><a class="ssg-chip" href="../place/여의도-더현대-서울/">여의도 더현대 서울 · 쇼핑 8위</a><a class="ssg-chip" href="../place/남대문시장/">남대문시장 · 쇼핑 10위</a></div>
+  <p class="ssg-small"><b>계산식</b> 이동 시간 = 앱 추정식(대중교통 5 + 2.7×도로km, 도로km = 직선km×1.32, 직선 0.9km 미만은 도보 14분/km). 30분 이하인 장소 수 ÷ 표본 장소 수.</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 10(순위 행 30개) 중 이 앱 장소 카탈로그에 좌표·장소 ID(placeId)로 실제 매칭된 서울 장소 10곳(중복 제거) · 측정 주 <b>2026-53</b></p>
+</section>
+<section class="ssg-finding" id="course-time-gap">
+  <h2>서울 인기 코스 vs 내 동네 동선 — 6개 출발지 평균 이동 시간</h2>
+  <p class="ssg-stat">평균 58.9분 · 21.3km 차이</p>
+  <p class="ssg-p">대표 출발지 6곳 평균, 서울 인기 코스 82.7분 vs 내 동네 동선 23.8분</p>
+  <p class="ssg-p">같은 출발지에서 &#39;아이랑 · 유치·초등저&#39; 프로필로 비교하면, 서울 인기 코스(경복궁 → 광장시장 → N서울타워)는 평균 82.7분·25.1km, 내 동네 동선은 평균 23.8분·3.8km입니다. 출발지가 인기 코스 권역과 가까운 서울역은 차이가 18분이지만, 가장 먼 수원역은 135분까지 벌어집니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>내 동네 동선</th><th>서울 인기 코스</th><th>차이(편도)</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="내 동네 동선">4.6km · 27분</td><td data-label="서울 인기 코스">17.9km · 63분</td><td data-label="차이(편도)">36분 · 13.3km</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="내 동네 동선">2.9km · 24분</td><td data-label="서울 인기 코스">10km · 42분</td><td data-label="차이(편도)">18분 · 7.1km</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="내 동네 동선">4.3km · 28분</td><td data-label="서울 인기 코스">20km · 69분</td><td data-label="차이(편도)">41분 · 15.7km</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="내 동네 동선">2.2km · 24분</td><td data-label="서울 인기 코스">13.2km · 50분</td><td data-label="차이(편도)">26분 · 11km</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="내 동네 동선">4.4km · 19분</td><td data-label="서울 인기 코스">37.5km · 116분</td><td data-label="차이(편도)">97분 · 33.1km</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="내 동네 동선">4.1km · 21분</td><td data-label="서울 인기 코스">52.3km · 156분</td><td data-label="차이(편도)">135분 · 48.2km</td></tr></tbody></table></div>
+  <h3>프로필별 출발지 행 — 아이랑 · 유치·초등저 (5~9세)</h3>
+<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>내 동네 동선</th><th>서울 인기 코스</th><th>차이(편도)</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="내 동네 동선">4.6km · 27분</td><td data-label="서울 인기 코스">17.9km · 63분</td><td data-label="차이(편도)">36분 · 13.3km</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="내 동네 동선">2.9km · 24분</td><td data-label="서울 인기 코스">10km · 42분</td><td data-label="차이(편도)">18분 · 7.1km</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="내 동네 동선">4.3km · 28분</td><td data-label="서울 인기 코스">20km · 69분</td><td data-label="차이(편도)">41분 · 15.7km</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="내 동네 동선">2.2km · 24분</td><td data-label="서울 인기 코스">13.2km · 50분</td><td data-label="차이(편도)">26분 · 11km</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="내 동네 동선">4.4km · 19분</td><td data-label="서울 인기 코스">37.5km · 116분</td><td data-label="차이(편도)">97분 · 33.1km</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="내 동네 동선">4.1km · 21분</td><td data-label="서울 인기 코스">52.3km · 156분</td><td data-label="차이(편도)">135분 · 48.2km</td></tr></tbody></table></div>
+  <p class="ssg-small"><b>계산식</b> 각 출발지의 buildResult 결과에서 서울 인기 코스(ai.totalMinutes·totalKm)와 내 동네 동선(route.totalMinutes·totalKm)의 6곳 산술평균(소수 1자리 반올림). 이동 시간은 앱 추정식(대중교통 5 + 2.7×도로km, 도보 14분/km).</p>
+  <p class="ssg-small"><b>표본</b> 대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) × 아이랑·유치·초등저 프로필 × 측정 주 2026-53 스냅샷 · 측정 주 <b>2026-53</b></p>
+</section>
+<section class="ssg-finding" id="radius-3km">
+  <h2>GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳</h2>
+  <p class="ssg-stat">11곳 중 5곳(45%) · 상도동·홍대입구·판교역·수원역은 0곳</p>
+  <p class="ssg-p">GenRank 2026-53 관광·문화·쇼핑 20위 안 매칭 서울 명소 11곳 중 6개 대표 출발지 반경 3km 안에 드는 곳</p>
+  <p class="ssg-p">내 동네 동선 코스는 출발지 반경 3km(직선) 안 장소만 후보로 씁니다. GenRank 2026-53 상위 20위권 명소 11곳 중 어느 대표 출발지의 반경 3km 안에라도 들어오는 곳은 5곳(45%)뿐이고, 상도동·홍대입구·판교역·수원역에서는 0곳입니다. 상도동에서 가장 가까운 상위 20위 명소는 여의도 더현대 서울(3.1km)이며 반경 밖입니다. GenRank 인기 명소를 따라가는 대신 동네 반경 안에서 동선을 짜는 이유입니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>출발지</th><th>반경 3km 안 명소</th><th>반경 안 장소</th><th>가장 가까운 상위 20위 명소</th></tr></thead><tbody><tr><td data-label="출발지"><b>상도동</b></td><td data-label="반경 3km 안 명소">0곳</td><td data-label="반경 안 장소">없음</td><td data-label="가장 가까운 상위 20위 명소">여의도 더현대 서울 3.1km · 대중교통 16분</td></tr><tr><td data-label="출발지"><b>서울역</b></td><td data-label="반경 3km 안 명소">4곳</td><td data-label="반경 안 장소">남대문시장(0.9km), N서울타워(1.6km), 명동(1.6km), 경복궁(2.9km)</td><td data-label="가장 가까운 상위 20위 명소">남대문시장 0.9km · 대중교통 12분</td></tr><tr><td data-label="출발지"><b>강남역</b></td><td data-label="반경 3km 안 명소">1곳</td><td data-label="반경 안 장소">신세계백화점 강남점(2.8km)</td><td data-label="가장 가까운 상위 20위 명소">신세계백화점 강남점 2.8km · 대중교통 15분</td></tr><tr><td data-label="출발지"><b>홍대입구</b></td><td data-label="반경 3km 안 명소">0곳</td><td data-label="반경 안 장소">없음</td><td data-label="가장 가까운 상위 20위 명소">여의도 더현대 서울 3.4km · 대중교통 17분</td></tr><tr><td data-label="출발지"><b>판교역</b></td><td data-label="반경 3km 안 명소">0곳</td><td data-label="반경 안 장소">없음</td><td data-label="가장 가까운 상위 20위 명소">롯데월드몰 13.2km · 대중교통 52분</td></tr><tr><td data-label="출발지"><b>수원역</b></td><td data-label="반경 3km 안 명소">0곳</td><td data-label="반경 안 장소">없음</td><td data-label="가장 가까운 상위 20위 명소">신세계백화점 강남점 27km · 대중교통 101분</td></tr></tbody></table></div>
+  
+  <p class="ssg-small"><b>계산식</b> 직선거리 Haversine ≤ 3km(카탈로그 routeMaxKm). 6개 대표 출발지 각각에 대해 계산하고 반경 안에 든 장소의 합집합 수 ÷ 표본 장소 수.</p>
+  <p class="ssg-small"><b>표본</b> GenRank 2026-53 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 top 20(순위 행 60개) 중 카탈로그에 좌표·장소 ID로 실제 매칭된 서울 장소 11곳(중복 제거) × 6개 대표 출발지 · 측정 주 <b>2026-53</b></p>
+</section>
+<section class="ssg-finding" id="genrank-weight-flips">
+  <h2>GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동</h2>
+  <p class="ssg-stat">15칸 중 3칸 선택 변경 · 상위 10위권 매칭 10곳 중 8곳 순위 변동</p>
+  <p class="ssg-p">서울 인기 코스 15칸(5프로필×오전·점심·오후) 중 GenRank 2026-53 가중치가 선택을 바꾼 칸</p>
+  <p class="ssg-p">프로필 적합도만 보면 다른 곳이 뽑혔을 3칸이 GenRank 2026-53 순위·점수·변동을 가중한 뒤 바뀌었습니다. 아이랑 · 유치·초등저 (5~9세) 오후: 적합도만 보면 국립중앙박물관 어린이박물관 → GenRank 가중 N서울타워(1.200점 vs 0.455점). 아이랑 · 초등고+ (10세+) 점심: 적합도만 보면 노량진 수산시장 → GenRank 가중 여의도 더현대 서울(0.719점 vs 0.300점). 커플 오전: 적합도만 보면 덕수궁 돌담길 → GenRank 가중 청계천(0.333점 vs 0.300점). 또 이번 주 상위 10위권 매칭 10곳 중 8곳의 순위가 지난주와 달라져, 주간 스냅샷을 갱신하면 이 선택도 함께 갱신됩니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>프로필</th><th>칸</th><th>적합도만 1위</th><th>GenRank 가중 1위</th><th>점수(가중 vs 적합도)</th></tr></thead><tbody><tr><td data-label="프로필"><b>아이랑 · 유치·초등저 (5~9세)</b></td><td data-label="칸">오후</td><td data-label="적합도만 1위">국립중앙박물관 어린이박물관</td><td data-label="GenRank 가중 1위">N서울타워</td><td data-label="점수(가중 vs 적합도)">1.200 vs 0.455</td></tr><tr><td data-label="프로필"><b>아이랑 · 초등고+ (10세+)</b></td><td data-label="칸">점심</td><td data-label="적합도만 1위">노량진 수산시장</td><td data-label="GenRank 가중 1위">여의도 더현대 서울</td><td data-label="점수(가중 vs 적합도)">0.719 vs 0.300</td></tr><tr><td data-label="프로필"><b>커플</b></td><td data-label="칸">오전</td><td data-label="적합도만 1위">덕수궁 돌담길</td><td data-label="GenRank 가중 1위">청계천</td><td data-label="점수(가중 vs 적합도)">0.333 vs 0.300</td></tr></tbody></table></div>
+  <h3>이번 주 상위 10위권 매칭 10곳 중 8곳 순위 변동 (지난주 → 이번 주)</h3>
+<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>장소</th><th>카테고리</th><th>지난주 → 이번 주</th><th>변동</th></tr></thead><tbody><tr><td data-label="장소"><b>롯데월드몰</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">9위 → 7위</td><td data-label="변동">▲2</td></tr><tr><td data-label="장소"><b>남대문시장</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">12위 → 10위</td><td data-label="변동">▲2</td></tr><tr><td data-label="장소"><b>신세계백화점 강남점</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">2위 → 1위</td><td data-label="변동">▲1</td></tr><tr><td data-label="장소"><b>서울숲</b></td><td data-label="카테고리">관광 명소</td><td data-label="지난주 → 이번 주">3위 → 2위</td><td data-label="변동">▲1</td></tr><tr><td data-label="장소"><b>광장시장</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">4위 → 3위</td><td data-label="변동">▲1</td></tr><tr><td data-label="장소"><b>경복궁</b></td><td data-label="카테고리">박물관·문화</td><td data-label="지난주 → 이번 주">6위 → 5위</td><td data-label="변동">▲1</td></tr><tr><td data-label="장소"><b>명동</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">1위 → 2위</td><td data-label="변동">▼1</td></tr><tr><td data-label="장소"><b>여의도 더현대 서울</b></td><td data-label="카테고리">쇼핑</td><td data-label="지난주 → 이번 주">7위 → 8위</td><td data-label="변동">▼1</td></tr></tbody></table></div>
+<h3>가중치로 바뀐 3칸 — 적합도만 볼 때 vs GenRank 가중</h3>
+<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>프로필</th><th>칸</th><th>적합도만 1위</th><th>GenRank 가중 1위</th><th>점수(가중 vs 적합도)</th></tr></thead><tbody><tr><td data-label="프로필"><b>아이랑 · 유치·초등저 (5~9세)</b></td><td data-label="칸">오후</td><td data-label="적합도만 1위">국립중앙박물관 어린이박물관</td><td data-label="GenRank 가중 1위">N서울타워</td><td data-label="점수(가중 vs 적합도)">1.200 vs 0.455</td></tr><tr><td data-label="프로필"><b>아이랑 · 초등고+ (10세+)</b></td><td data-label="칸">점심</td><td data-label="적합도만 1위">노량진 수산시장</td><td data-label="GenRank 가중 1위">여의도 더현대 서울</td><td data-label="점수(가중 vs 적합도)">0.719 vs 0.300</td></tr><tr><td data-label="프로필"><b>커플</b></td><td data-label="칸">오전</td><td data-label="적합도만 1위">덕수궁 돌담길</td><td data-label="GenRank 가중 1위">청계천</td><td data-label="점수(가중 vs 적합도)">0.333 vs 0.300</td></tr></tbody></table></div>
+  <p class="ssg-small"><b>계산식</b> 서울 인기 코스 가중 점수 = 0.1×프로필 적합도 + 1.0×(GenRank 점수 ÷ 카테고리 1위 점수) + 0.05×변동 가중(클램프(−1,1, (지난주 순위 − 이번 주 순위) ÷ 10)). 가중 선택이 적합도 최고 후보와 다르면 &#39;바뀐 칸&#39;.</p>
+  <p class="ssg-small"><b>표본</b> 프로필 5종(아이랑 유아·유치·초등저·초등고+, 커플, 친구) × 오전·점심·오후 3칸 = 15칸 × GenRank 2026-53 스냅샷 + 카탈로그 장소 52곳 · 측정 주 <b>2026-53</b></p>
+</section>
+</section>
+
+<section class="ssg-section">
+  <h2>재현 방법</h2>
+  <p class="ssg-small"><code>npm ci &amp;&amp; npm run build</code> → <code>node scripts/prerender.mjs</code>가 이 페이지를 다시 계산합니다. <code>npm test</code>에서 <code>tests/ssg-v2.test.mjs</code>가 발견 수치·표본·측정 주·GenRank 링크를 검증합니다.</p>
+  <p class="ssg-small">측정 주 2026-53 · 주 시작 2026-12-27 · 수집 시각 2026-12-28 08:54 KST · API 버전 v2 · 방법론 7.3</p>
+</section>
+</main>
+<footer class="ssg-footer">
+  <p>측정 주 2026-53 (주 시작 2026-12-27) · 순위 출처: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 2026-12-27). 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
+  <p>지도 © OpenStreetMap contributors · <a href="../">갈만한데 홈</a> · <a href="../findings/">데이터 발견 전체 리포트</a> · <a href="../compare/sangdo/family-young/">상도동 대표 비교</a></p>
+</footer>
+</body>
+</html>

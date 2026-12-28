@@ -1,202 +1,258 @@
-# 갈만한데 — 주말 나들이 동선 비교
+# 갈만한데 — 출발지 기준 주말 나들이 동선 비교
 
-**출발 동네와 동행을 고르면, 출발지를 고려하지 않은 서울 인기 명소 코스와 내 동네 권역 안에서 동선을 정리한 코스를 지도와 경로 타임라인으로 나란히 비교하는 웹앱입니다.** 출발지는 대표 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) 빠른 선택 외에 **동네·역 검색**과 **내 위치(GPS)**로도 고를 수 있고, 아이와 함께라면 연령대(유아 0~4세 / 유치·초등저 5~9세 / 초등고+ 10세+)에 맞는 장소만 골라 줍니다.
+**금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교.** 출발 동네와 동행(연령)을 고르면 GenRank.com 주간 순위(측정 주 **2026-53**)를 가중한 **서울 인기 명소 코스**와 **내 동네 권역 동선 코스**를 지도·경로 타임라인·이동 거리/시간으로 나란히 비교하는 웹앱입니다.
 
 - 배포 주소: <https://et993382-droid.github.io/galmanhande/>
 - 공모전: **GenRank.com 개발·영상 공모전 2027** (개발 트랙 + 영상 트랙 동시 출품)
 - 영상 트랙 40초 대본: [`VIDEO_SCRIPT.md`](./VIDEO_SCRIPT.md)
+- **v2 브랜치**: `feat/genrank-dev-v2-ssg-findings` — 1차 점수(34.0/80) 감점 사유를 정면 반영한 SSG·GenRank 가중 계산·데이터 발견·.ics·오류 폴백·OG 최신화
 
-![갈만한데 미리보기](./public/og.png)
+| 모바일 첫 화면 (390×844) | 데스크톱 첫 화면 (1440×900) |
+|---|---|
+| ![모바일 첫 화면](./screenshots/mobile-home-390x844.jpg) | ![데스크톱 첫 화면](./screenshots/desktop-home-1440x900.jpg) |
+
+| AI 가중 근거 (모바일) | 실행 버튼·.ics (모바일) | 오프라인 폴백 배너 (모바일) |
+|---|---|---|
+| ![AI 가중 근거](./screenshots/mobile-ai-reason.jpg) | ![실행 버튼](./screenshots/mobile-result-actions.jpg) | ![오프라인 폴백](./screenshots/mobile-offline-fallback.jpg) |
+
+| 비교 정적 페이지 (모바일 390) | 발견 리포트 (모바일 390) | 장소 페이지 (데스크톱) |
+|---|---|---|
+| ![비교 페이지](./screenshots/mobile-compare-390x844.jpg) | ![발견 리포트](./screenshots/mobile-findings-390x844.jpg) | ![장소 페이지](./screenshots/desktop-place-nseoultower-1440x900.jpg) |
 
 ---
 
-## 1. 왜 만들었나
+## 1. v2에서 바뀐 것 (GenRank 개발 트랙 1차 34.0/80 → v2)
 
-주말 나들이를 AI에게 물으면 늘 그럴듯한 서울 인기 명소를 3곳 골라 줍니다. 문제는 **어디서 출발하는지**를 묻지 않는다는 점입니다. 서울 인기 명소 코스 자체는 실제로 하루에 갈 만한 한 권역 안의 동선이지만, 상도동에서 출발하면 그 권역까지 가는 이동이 따로 붙습니다.
+| 감점 사유 (1차) | v2 대응 | 확인 방법 |
+|---|---|---|
+| `docs/index.html`이 320자 빈 SPA 셸 → 검색 노출 3/10 · 디자인 근거 4/10 | **SSG 프리렌더** `scripts/prerender.mjs`가 `npm run build` 때 **정적 HTML 56개**(홈 1 · 비교 30 · 장소 24 · 발견 1)와 `sitemap.xml` · `robots.txt`를 생성. `docs/index.html` 본문 텍스트 **약 9,100자**(JS 꺼진 curl에서도 코스 비교·발견·장소명·이동 거리/시간·`측정 주 2026-53`·클릭 가능한 `GenRank.com` 링크 읽힘) | `curl -s https://et993382-droid.github.io/galmanhande/ \| grep "보라매공원"` |
+| AI 코스·이동 계산은 저장된 장소 정보, GenRank 응답은 배지에만 → 데이터 새 쓰임 3.7 · 핵심 기능 3.3 | GenRank API v2 `2026-53` 스냅샷의 **순위(rank)·점수(score)·이전 순위(previousRank)** 를 **서울 인기 코스 슬롯 후보 선택**과 **내 동네 동선 조합 점수**의 실제 입력으로 사용. 선택 과정·점수·2위 후보·변동을 코스 아래 `GenRank 가중 계산 근거`에 전부 공개 | `src/lib/course.js` `buildAiCourse` · `selectRouteCombo`, `tests/ssg-v2.test.mjs` |
+| "이 서비스가 아니면 알 수 없던 사실" 부재 | **데이터 발견 4건**을 `src/lib/findings.js` `computeFindings()`로 실제 계산 → 첫 화면 신호 스트립 + 패널 하단 + `/findings/` 리포트 (계산식·표본·측정 주·GenRank 링크 명시) | 아래 6장 |
+| 사용자·순간·재방문·다음 행동 부재 | 첫 화면 한 줄 가치 제안("금요일 밤 9시…") · `localStorage` 최근 출발지/동행/연령/관심 코스 자동 저장·복원 · **지난번에 본 코스 이어 보기** · **측정 주 2026-53 업데이트** · **캘린더(.ics)** · **출발지→1번 장소 길찾기(네이버/카카오/구글)** · **동행에게 링크 보내기(Web Share API→복사 폴백)** | 아래 3·8장 |
+| 오류·빈 결과·주간 갱신·OG 캐시 | 검색 결과 없음/GPS 권한 거부/오프라인/API 실패에 안내 + **`[다시 시도]`** 버튼 + **스냅샷 폴백 배너**("지난 수집본 2026-53 기준") · `.github/workflows/genrank-sync.yml` 주간 자동 갱신(시크릿 없으면 안전 스킵) · OG 이미지 `og-image.png` 1200×630을 **측정 주 2026-53**으로 새로 렌더, 모든 HTML `og:image`에 `?v=2026-53` | 아래 5·7장 |
+| 검증 | `npm test` = 자기점검 90조합 + 단위/SSG 테스트 **71건 전부 통과**, Headless Chrome 모바일(390×844)·데스크톱(1440×900) **콘솔 오류 0건**, 가로 넘침 0 | 아래 9장 |
 
-- 예: 상도동에서 출발하는데 AI가 흔히 추천하는 `경복궁 → 광장시장 → N서울타워`(도심·남산권)를 그대로 따라가면, 출발지에서 경복궁까지 12km · 37분, 코스 전체 이동 **18km · 1시간 3분**, 환승 1회. 코스 안 이동(경복궁 → 광장시장 → N서울타워)은 6.1km로 동선도 현실적입니다.
-- 같은 조건에서 출발지 권역 안에서 동선을 정리하면 `보라매공원 → 보라매공원 카페거리 → 보라매안전체험관`. 총 이동 **4.6km · 27분**(반경 3km 안, 도보·짧은 이동 중심). 차이 **13km · 36분**(편도 추정, 왕복 1시간 12분).
-- 출발지가 인기 코스 권역과 겹치면 차이가 작거나 없습니다. 예: 홍대입구 · 친구는 서울 인기 코스(`경의선 숲길 → 연남동 → 홍대`)와 내 동네 동선이 같아 이동 **2.2km · 24분**으로 차이 0.
+---
 
-**갈만한데**는 서울 인기 명소 코스가 얼마나 먼지를 과장하는 대신, 같은 출발지 기준으로 내 동네 권역 동선 코스와 이동 거리·시간을 공정하게 나란히 보여 줍니다. 서울 인기 명소 코스는 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 **실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 동선**으로 엮은 예시입니다(출발지 미고려).
+## 2. 왜 만들었나
+
+주말 나들이를 AI에게 물으면 늘 그럴듯한 서울 인기 명소를 3곳 골라 줍니다. 문제는 **어디서 출발하는지**를 묻지 않는다는 점입니다.
+
+- 예: 상도동에서 `경복궁 → 광장시장 → N서울타워`(도심·남산권)를 그대로 따라가면, 출발지에서 경복궁까지 12km · 37분, 코스 전체 이동 **18km · 1시간 3분**, 환승 1회. 반면 같은 조건에서 출발지 권역 안에서 동선을 정리하면 `보라매공원 → 보라매공원 카페거리 → 보라매안전체험관` **4.6km · 27분**. 차이 **13.3km · 36분**(편도 추정, 왕복 1시간 12분).
+- 출발지가 인기 코스 권역과 겹치면 차이가 작거나 없습니다. 예: 홍대입구 · 친구는 서울 인기 코스(`경의선 숲길 → 연남동 → 홍대`)와 내 동네 동선이 같아 이동 2.2km · 24분으로 차이 0.
+
+**갈만한데**는 서울 인기 명소 코스가 얼마나 먼지를 과장하는 대신, 같은 출발지 기준으로 내 동네 권역 동선 코스와 이동 거리·시간을 공정하게 나란히 보여 줍니다.
 
 | | 서울 인기 코스(출발지 미고려) | 내 동네 동선 |
 |---|---|---|
-| 고르는 법 | 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소(경복궁·광장시장·N서울타워 등)를 한 권역 안의 실제 하루 동선으로 엮은 프로필별 예시 | 출발지 권역(zone) + 반경 3km 안의 실제 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km · 15~28분 안에 드는 2~3곳 조합을 선택(3곳이 안 되면 2곳 반나절 코스) |
-| 상도동 · 아이랑 · 유치·초등저 | 경복궁 → 광장시장 → N서울타워<br>**18km · 1시간 3분** | 보라매공원 → 보라매공원 카페거리 → 보라매안전체험관<br>**4.6km · 27분** |
+| 고르는 법 | 프로필·슬롯별 후보(`aiCandidates`) 중 **GenRank 가중 점수**(0.1×적합도 + 1.0×정규화 점수 + 0.05×변동 가중)가 가장 높은 장소 | 출발지 권역 + 반경 3km 안의 프로필 맞는 장소를 오전·점심·오후로 이어, 총 이동 1.5~5.5km · 15~28분 예산 안 조합 중 **총 도로km − 0.55×적합도 − (3곳 0.9) − 1.0×정규화 점수 합 − 0.1×변동 가중 합**이 가장 낮은 조합 |
+| 상도동 · 아이랑 · 유치·초등저 | 경복궁 → 광장시장 → N서울타워 (**18km · 1시간 3분**) | 보라매공원 → 보라매공원 카페거리 → 보라매안전체험관 (**4.6km · 27분**) |
 | 지도 | 오렌지브라운 점선 `#C2410C` | 파랑 실선 `#2563EB` |
 
 ---
 
-## 2. 화면 구성 — 지도/길찾기 앱 스타일
+## 3. 화면 구성 — 지도/길찾기 앱 스타일 + v2
 
-- **이모지 0개**, 랜딩페이지형 히어로·경고 박스·과장 배너 없음. 흰 바탕 · `1px #E5E7EB` 헤어라인 · 8~12px 라운드.
-- **데스크톱(≥960px)**: 좌측 고정 패널(392px) + 우측 전체 화면 지도(`100vh - header`).
-- **모바일(<960px)**: 슬림 조건 바(54px) → 출처 스트립(`출처: GenRank.com · 측정 주 2026-53`, 25px) → 지도(약 36vh) → 시트형 경로 타임라인. 조건 바와 출처 스트립까지가 첫 화면(390×844) 안에 들어옵니다.
-- **조건 바**: `출발`(누르면 출발지 선택 시트: 동네·역 검색 · 내 위치 · 대표 6곳 빠른 선택) · `동행`(아이랑·커플·친구) · `연령`(아이랑일 때 유아/유치·초등저/초등고+).
-- **출발지 선택 시트**: 검색어를 넣으면 내장 목록(주요 서울·수도권 역·동네·장소 약 280곳, 네트워크 불필요)에서 즉시 찾고, 없으면 OpenStreetMap Nominatim 공개 검색으로 폴백합니다. `내 위치` 버튼은 브라우저 위치 권한을 요청하고, 거부·타임아웃·미지원이면 시트 안에 한 줄 안내만 보여 주고 기존 출발지를 그대로 둡니다.
-- **직접 고른 출발지 기준 안내**: 6개 대표 출발지에서 직선 3km 안이면 그 권역(zone)을 그대로 쓰고, 6개 권역 밖이면 가장 가까운 권역 장소(20km 이내)를 기준으로 조합을 고른 뒤 **선택한 출발지 기준으로 이동 거리·시간을 다시 계산**합니다. 결과 맨 위 파란 안내 박스에 어떤 기준으로 계산했는지 표시합니다. 수도권 장소 데이터 밖(부산·제주·해외 등)이면 `서울·수도권 장소 데이터만 지원합니다` 안내와 함께 가까운 출발지 버튼 2개를 제안합니다.
-- **세그먼트 탭**: `서울 인기 코스` · `내 동네 동선` · `둘 다 보기` — 지도 경로와 타임라인을 즉시 전환.
-- **경로 타임라인**: `● 출발지 → │ 대중교통 14분 · 차량 9분 · 3.3km → ● 1. 장소명(카테고리 · 지역 · GenRank 순위)`.
-  각 구간에 **대중교통/차량 예상 시간 · 도로 거리 · 환승 횟수**(가까우면 `도보 N분 · N.Nkm`), 장소마다 **연령대·동행 한 줄 이유**와 **주의 메모**(주말 주차 대기, 유모차 계단·경사, 점심 웨이팅, 사전 예약 등).
-- **내 동네 동선 코스 길이**: 3곳(오전·점심·오후)이 예산 안에 들면 3곳 알찬 코스, 안 들면 가까운 2곳 반나절 코스(`오전→점심` 또는 `점심→오후` 등)로 표시됩니다.
-- **비교 문구**: 같은 출발지 기준으로 `내 동네 동선 코스가 이동 N분 · Nkm 짧습니다`를 보여 주고, 출발지가 인기 코스 권역과 같아 차이가 0이면 `두 코스의 이동 거리·시간이 같습니다`로 표시합니다.
-- **출처 배지·출처 스트립**: 오른쪽 위에 `라이브 API`(GenRank.com API로 받은 순위) 또는 `스냅샷`(공개 페이지에서 옮긴 순위)을 항상 표시합니다. 조건 바 바로 아래 한 줄 `출처: GenRank.com · 측정 주 2026-53`이 모바일 첫 화면에서도 바로 보이고, `GenRank.com`은 해당 주차 카테고리 에디션(`/ko-kr/w/2026-53/c/places-travel-attractions`)으로 새 창에서 열립니다. 배지를 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각·측정 주·카테고리별 에디션 링크를 보여 줍니다.
-- **GenRank.com 원문 링크**: 타임라인 장소의 `GenRank ○○ N위` 배지는 그 주차 카테고리 에디션(`/ko-kr/w/{measuredWeek}/c/{categoryKey}`, 예: `/ko-kr/w/2026-53/c/places-shopping`)으로, `GenRank.com` 링크는 장소(브랜드) 페이지(`/ko-kr/e/{slug}`)로 이동합니다. 모두 `target="_blank" rel="noopener noreferrer"`로 새 창에서 열리며, 지도 핀 팝업·`데이터 안내`에도 같은 링크가 있습니다.
-- **지도**: Leaflet + OpenStreetMap(키 없음). 출발지(딥차콘) · 내 동네 동선(파랑 실선·번호 핀) · 서울 인기 코스(오렌지브라운 점선·번호 핀). 핀 팝업에서 네이버지도·카카오맵·구글맵 열기. 상단 요약 카드와 하단 범례로 현재 보기 상태 표시.
-- **공유**: 조건 URL(`?from=sangdo&with=family&mode=both&age=young`, 직접 고른 출발지는 `?from=custom&lat=37.51270&lng=127.09730&label=잠실역&...`), 1080×1350 요약 카드 PNG, 텍스트 복사. OG 이미지·파비콘도 같은 스타일.
+- **이모지 0개**, 흰 바탕 · `1px #E5E7EB` 헤어라인 · 8~12px 라운드.
+- **첫 화면(모바일 390×844)**: 앱바(브랜드 · `데이터 발견` · `코스 비교` · `라이브 API`) → **한 줄 가치 제안**(`금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교`) → **신호 스트립**(`측정 주 2026-53 업데이트` · 최근 코스 · `지난번에 본 코스 이어 보기` + 데이터 발견 4건 링크) → 조건 바(출발·동행·연령) → 출처 스트립(`출처: GenRank.com · 측정 주 2026-53`) → 지도 → 시트형 결과(실행 버튼 → 비교 요약 → 코스 타임라인). 844px 높이 안에 실행 버튼과 비교 요약까지 들어옵니다(실측 panel top 546px · compare bottom 829px).
+- **실행 버튼(결과 상단)**: `캘린더에 추가 (.ics)` · `출발지 → 1번 장소 길찾기`(네이버지도/카카오맵/구글맵 실제 링크) · `동행에게 링크 보내기`(Web Share API, 없으면 링크 복사 + 토스트).
+- **GenRank 가중 계산 근거**: 코스마다 `<details>`로 슬롯별 선택 점수·GenRank 순위/점수/지난주 변동·2위 후보·적합도만 볼 때와 달라진 칸, 내 동네 동선의 조합 점수·다음 후보·반영된 GenRank를 표시. 서울 인기 코스 각 장소 아래에도 한 줄 선택 근거(`후보 3곳 중 GenRank 가중 1위 — …`)가 붙습니다.
+- **자동 저장·복원**: `localStorage['galmanhande:v2:recent']`에 최근 출발지·동행·연령·관심 코스(mode)·코스 요약·측정 주를 저장. URL에 `from`이 없으면 자동 복원, 공유 링크(`?from=…`)로 열면 URL 조건을 쓰되 저장된 ‘지난번에 본 코스’는 덮어쓰지 않아 이어 보기 버튼으로 돌아갈 수 있습니다. 이전 주 스냅샷으로 저장된 최근 코스는 `측정 주 2026-52 → 2026-53 업데이트`로 표시.
+- **출발지 선택 시트**: 동네·역 검색(내장 232곳) + OpenStreetMap Nominatim 폴백 + `내 위치`(GPS). 결과 없음·검색 실패·위치 권한 거부 시 안내 문구와 **`다시 시도`** 버튼(같은 검색/위치 요청을 다시 실행).
+- **오류·오프라인 폴백**: 오프라인이면 `오프라인 상태입니다 — 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.`, 라이브 API 실패 시 `실시간 API를 불러오지 못해 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.` 배너 + `다시 시도`. 계산 오류 화면에도 `다시 시도`.
+- **조건 바·탭·지도·공유**: 기존 v1 그대로 — `서울 인기 코스` / `내 동네 동선` / `둘 다 보기`, Leaflet+OpenStreetMap, 1080×1350 요약 카드 PNG, 텍스트/링크 복사.
+- **정적 리포트**: 패널 하단 `#ssg-home`에 발견 4건·기본 조건 요약·GenRank 매칭 장소 24곳·비교 페이지 30개 링크·출처 에디션 링크. JS가 꺼져 있어도 같은 내용이 정적으로 보입니다(`<noscript>` 안내 포함).
 
 ---
 
-## 3. 데이터 — 무엇이 실제 값이고 무엇이 추정인가
+## 4. SSG 정적 페이지 구조
+
+`npm run build` = `vite build` → `node scripts/prerender.mjs`.
+
+```
+docs/
+├─ index.html                          홈 1개 — 빈 셸 대신 기본 조건(상도동·아이랑·유치·초등저) 코스 비교·실행 링크·발견 4건·장소 24곳·비교 링크 30개가 정적으로 들어 있음 (본문 텍스트 약 9,100자, JS 켜지면 앱이 #result를 다시 그려 하이드레이션)
+├─ compare/{region}/{profile}/index.html  30개 (출발지 6 × 프로필 5: family-toddler·family-young·family-older·couple·friends)
+│   └─ course.ics                      같은 폴더의 RFC 5545 .ics (토요일 10:00~16:00)
+├─ place/{GenRank slug}/index.html    24개 — GenRank 2026-53 순위에 실제 매칭된 장소 (원문 /ko-kr/e/{slug} 링크·순위/점수/지난주 변동·6개 출발지 거리·이 장소가 들어가는 코스)
+├─ findings/index.html                데이터 발견 4건 전체 리포트 (계산식·표본·표·GenRank 링크·재현 방법)
+├─ calendar/sangdo-family-young.ics   홈 기본 코스용 .ics
+├─ sitemap.xml                        56 URL · lastmod 2026-12-27
+├─ robots.txt                         Allow: / + Sitemap
+├─ og-image.png                       1200×630, 측정 주 2026-53으로 새로 렌더 (public/og-image.png ← scripts/render-og.py)
+├─ ssg-manifest.json                  프리렌더 결과 요약 (주·페이지 수·발견 실수치)
+└─ assets/index-*.js · index-*.css    Vite 산출물
+```
+
+- **모든 프리렌더 페이지**: 고유 `<title>`·`<meta description>`·`<link rel="canonical">`·`og:title`·`og:description`·`og:image`(`…/og-image.png?v=2026-53`)·`twitter:card`·JSON-LD. 각자 상대 경로(`../../../assets/…`)로 같은 CSS를 씁니다.
+- **하이드레이션 충돌 없음**: `docs/index.html`은 Vite 셸 그대로 두고 `<!-- SSG_FINDINGS_TEASER -->`·`#result`·`<!-- SSG_HOME -->`만 프리렌더가 채웁니다. JS가 켜지면 `src/main.js`가 `#result`와 지도·조건 바를 다시 그리고 `#ssg-home`·신호 스트립은 그대로 유지합니다. JS가 꺼지면 정적 본문과 정적 `.ics`·길찾기 링크가 그대로 동작합니다.
+- **모바일 390px**: 문서 가로 넘침 0(`scrollWidth == innerWidth`). 열이 많은 표는 `.ssg-table-wrap` 가로 스크롤(`.ssg-table--wide min-width 620px`)로 읽습니다.
+
+---
+
+## 5. 데이터 — 무엇이 실제 값이고 무엇이 추정인가
 
 | 구분 | 내용 | 출처 |
 |---|---|---|
-| **실제 공개 값** | GenRank.com 주간 순위 5개 카테고리 top 50 — `관광 명소`, `쇼핑 거리 및 쇼핑 명소`, `박물관 및 문화 명소`, `엔터테인먼트 시설`, `문화 이벤트`. 저장된 스냅샷은 API v2로 받은 **2026-53주**(주 시작 2026-12-27, 수집 2026-12-28 08:54 KST, `apiConnected: true` · `collectionMethod: "api"`), 각 행의 `slug`는 GenRank.com 장소 페이지(`/ko-kr/e/<slug>`)의 안정적인 장소 ID | `src/data/genrank-snapshot.json` (`npm run fetch:genrank` API 갱신) |
+| **실제 공개 값** | GenRank.com 주간 순위 5개 카테고리 top 50 — 관광 명소·쇼핑 거리 및 쇼핑 명소·박물관 및 문화 명소·엔터테인먼트 시설·문화 이벤트. 저장 스냅샷은 **API v2로 받은 2026-53주**(주 시작 2026-12-27, 수집 2026-12-28 08:54 KST, `apiConnected: true`, `collectionMethod: "api"`, 방법론 7.3). 각 행의 `rank`·`score`·`previousRank`·`slug` | `src/data/genrank-snapshot.json` (`npm run fetch:genrank`) |
 | **예시·추정 값** | 장소 좌표(근사치), 직선거리의 도로 거리 환산(×1.32), 대중교통·차량 예상 시간, 환승 횟수, 주의 메모, 동행·연령대별 적합도 | `src/data/catalog.json` · `src/lib/geo.js` |
-| **서울 인기 명소 코스** | 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 한 권역 안의 실제 하루 동선(오전·점심·오후)으로 엮은 프로필별 예시 | `catalog.json > aiCourses` |
-| **출발지 검색 인덱스** | 주요 서울·수도권 역·동네·랜드마크 232곳의 근사 좌표(2026-12-28 OpenStreetMap Nominatim으로 확인·일부 보정) — 네트워크 없이 즉시 검색 | `src/data/departure-index.json` |
-| **검색 폴백·내 위치** | 내장 목록에 없을 때만 OpenStreetMap Nominatim `search` API(한국 한정·한국어·최대 5건, 1.2초 최소 간격·검색어 캐시). GPS는 브라우저 `navigator.geolocation`으로만 읽고 저장·전송하지 않음 | `src/lib/nominatim.js` · `src/lib/geolocation.js` |
-| **GenRank API** | `npm run fetch:genrank`(스냅샷 갱신) 또는 `npm run dev`/`preview`의 로컬 프록시(`/__genrank/*`)로 API v2 `/categories/{key}/rankings?language=ko` 사용 — [5장](#5-genrank-api-연동--라이브-api--스냅샷) | `scripts/fetch-genrank.mjs` · `scripts/genrank-live-proxy.mjs` · `src/lib/genrank.js` |
+| **서울 인기 명소 코스** | 프로필·슬롯별 후보(`catalog.aiCandidates`) 중 GenRank 가중 점수가 가장 높은 장소 3곳(오전·점심·오후) | `src/lib/course.js` `buildAiCourse` |
+| **내 동네 동선 코스** | 출발지 권역 + 반경 3km 안 프로필 맞는 장소의 2~3곳 조합 중 조합 점수가 가장 낮은 곳 | `src/lib/course.js` `selectRouteCombo` |
+| **데이터 발견** | 위 스냅샷 + 6개 대표 출발지 좌표 + 카탈로그 52곳으로 계산한 4건 | `src/lib/findings.js` `computeFindings()` |
+| **출발지 검색 인덱스** | 주요 서울·수도권 역·동네·랜드마크 232곳 근사 좌표 (네트워크 불필요) | `src/data/departure-index.json` |
+| **검색 폴백·GPS** | Nominatim 공개 검색(1.2초 간격·캐시) / `navigator.geolocation` (브라우저 안에서만, 저장·전송 없음) | `src/lib/nominatim.js` · `geolocation.js` |
 
-- 장소 카드·지도 핀·요약 카드의 **`GenRank ○○ N위` 배지**는 순위 번호가 아니라 **장소 ID(`placeId` = GenRank 장소 slug)**로 현재 순위표를 찾아 붙입니다. 순위가 뒤바뀌거나 새 장소가 들어와도 배지가 따라가고, 순위권(top 50) 밖으로 빠진 장소는 배지가 사라집니다(테스트로 검증).
-- 화면 오른쪽 위에는 **`라이브 API`**(API 응답으로 만든 순위) 또는 **`스냅샷`**(공개 페이지에서 옮긴 순위)이 항상 표시되고, 조건 바 바로 아래에 **`출처: GenRank.com · 측정 주 2026-53`** 스트립(모바일 첫 화면 노출), 패널 하단에는 **`측정 주: 2026-53 · 출처: GenRank.com`** 줄이 표시됩니다.
-- **서울 인기 명소 코스 구성(프로필별)**: 유아(0~4세) `덕수궁 돌담길 → 명동 → 남산골 한옥마을`(도심권) · 유치·초등저 `경복궁 → 광장시장 → N서울타워`(도심·남산권) · 초등고+ `국립중앙박물관 → 여의도 더현대 서울 → 여의도 한강공원`(용산·여의도권) · 커플 `청계천 → 광장시장 → N서울타워`(도심·남산권) · 친구 `경의선 숲길 → 연남동 → 홍대`(홍대권). 종일 머무는 테마파크를 오전 한 칸에 넣고 다른 권역으로 이동하는 식의 비현실적 조합은 넣지 않으며, 코스 안 연속 구간은 도로 8km 이하·코스 내 총 이동 10km 이하입니다. 출발지를 고르지 않으므로 모든 출발지에서 같은 코스를 보여 줍니다.
-- **아이 연령대 규칙**: 장소마다 허용 프로필(`profiles.toddler/young/older/...`)과 한 줄 이유(`note`)를 두고, `아이랑`은 연령대에 맞는 장소만 후보로 남깁니다. 유아 코스에는 수유실·유모차 메모가 있는 실내/평지 공원 위주 장소가, 초등고+에는 시장·전시·체험형 장소가 들어갑니다.
-- **내 동네 동선 선택 규칙**: `출발지 zone` + 반경 3km(직선) 안의 후보 중 프로필에 맞는 오전·점심·오후 장소를 이어, `총 도로 이동거리 1.5~5.5km · 총 이동시간 15~28분`(카탈로그 `routeBudget`) 안에 드는 2~3곳 조합만 후보로 남기고, `총 도로 이동거리 − 0.55 × 프로필 적합도(fit) 합 − (3곳이면 0.9)`가 가장 낮은 조합을 고릅니다.
-- **상도동 생활권 장소**: 보라매공원·보라매공원 카페거리(보라매로5길)·보라매안전체험관·서울형 키즈카페 시립 보라매공원점·노들섬·사육신역사공원·노량진 수산시장과 이촌한강공원(상도동 권역 포함)을 후보로 둡니다. 강남역은 몽마르뜨공원·서래마을·서리풀공원, 홍대입구는 경의선 숲길·연남동·홍대(유아는 망원한강공원), 판교역은 판교박물관·현대백화점 판교점·백현동 카페거리·한국잡월드, 수원역은 수원화성·행리단길·화성행궁·수원 통닭거리, 서울역은 서울로7017·남대문시장·명동·N서울타워 조합으로 묶입니다.
-- **출발지 좌표**: 상도동은 상도역 공개 좌표(37.5028, 126.9480)에 맞췄습니다. 경복궁(37.5796, 126.9770)은 서울 인기 명소 코스에만 쓰고 내 동네 동선 후보(zone)에는 넣지 않았습니다.
-- **직접 고른 출발지 규칙(커스텀 출발지)**: ① 선택한 좌표가 대표 출발지 6곳 중 한 곳에서 직선 **3km 이내**면 그 출발지의 권역(zone)을 그대로 쓰고 출발 좌표·표시명은 선택한 곳으로 둡니다(예: 상도역·경복궁역·수원역 인근). ② 6개 권역 밖이어도 `catalog.places` 중 **가장 가까운 권역 장소가 20km 이내**면 그 권역(zone)을 기준으로 삼습니다. 먼저 선택한 좌표 반경 3km 안에서 조합을 찾고, 없으면 그 권역의 가장 가까운 장소(또는 권역 대표 출발지) 기준 조합을 골라 **첫 구간·합계 이동 거리·시간을 선택한 출발지 기준으로 다시 계산**합니다. ③ 그보다 멀면(부산·제주·해외 등) `OUT_OF_RANGE` 안내와 함께 가장 가까운 대표 출발지 2곳을 km와 함께 제안합니다. 어느 경우든 결과 맨 위에 `권역 안 · 선택한 출발지 기준` / `가까운 ○○ 권역 장소 기준 · 선택한 출발지 기준 재계산` 같은 기준 배너를 표시해, 장소 데이터가 선택한 출발지의 동네를 직접 덮지 않는다는 점을 숨기지 않습니다. 서울 인기 명소 코스는 출발지와 무관하게 같은 장소를 보여 주지만, 첫 구간은 선택한 출발지 기준으로 계산합니다.
-- **직접 고른 출발지 URL**: `?from=custom&lat=37.51270&lng=127.09730&label=잠실역&with=family&mode=both&age=young`. 좌표는 범위(위도 ±90·경도 ±180, (0,0) 제외)를 검사하고 5자리로 반올림, 라벨은 제어문자와 태그·따옴표 문자(꺾쇠·인용부호·백틱·역슬래시)를 지우고 최대 24자로 제한합니다. 잘못된 좌표면 기존 기본 출발지(상도동)로 안전하게 되돌아갑니다. 표시할 때도 모두 HTML 이스케이프합니다.
-- **이동시간 추정**: 직선거리 × 1.32 = 도로 거리. 도보(직선 0.9km 미만)는 14분/km, 대중교통은 `5 + 2.7 × 도로km`분(환승: 8km 이상 1회, 18km 이상 2회), 차량은 `3 + 1.9 × 도로km`분. 실제 도로·교통 상황은 반영하지 않습니다.
+- **거리·시간 추정식**: 직선거리 Haversine × 1.32 = 도로km. 도보(직선 0.9km 미만) 14분/km, 대중교통 `5 + 2.7×도로km`분(환승 8km↑ 1회, 18km↑ 2회), 차량 `3 + 1.9×도로km`분.
+- **GenRank 정규화 점수**: 카테고리마다 점수 스케일이 달라(예: 2026-53 문화 1위 204.5 vs 쇼핑 1위 98.9) `score ÷ 카테고리 1위 점수`(0~1)로 비교합니다. 장소에 배지가 여러 개면 정규화 점수가 가장 높은 배지를 씁니다. **순위권(top 50) 밖 장소는 `null`이며 0점으로 추정하지 않습니다**(가중치에서 0으로 계산될 뿐, 배지·점수는 만들지 않음).
+- **변동 가중**: `clamp((지난주 순위 − 이번 주 순위) ÷ 10, −1, 1)` — 지난주보다 오른 장소에 가점, 내린 장소에 감점. `previousRank`가 없는 신규 진입은 0.
 
 ---
 
-## 4. 실행
+## 6. 데이터 발견 4건 (실제 계산값 — `docs/findings/index.html`)
 
-```bash
-npm install
-npm run dev        # 로컬 개발 서버 (Vite, .env에 GENRANK_API_KEY가 있으면 라이브 API)
-npm run build      # 프로덕션 빌드 → docs/ 폴더에 생성 (키 미사용)
-npm run preview    # 빌드 결과 미리보기 (http://localhost:4173, 라이브 프록시 포함)
-npm test           # 자기점검 90조합 + 커스텀 출발지 점검 + 단위 테스트 59건(node --test)
-npm run test:unit  # 단위 테스트만: 순위 스왑·신규 1위·순위권 이탈·API 폴백·중복/누락 ID 방어 + GenRank 링크·출처·editionUrlPattern + 출발지 검색·커스텀 출발지·URL·Nominatim·GPS
+모든 숫자는 `computeFindings()`가 스냅샷·카탈로그에서 계산한 값을 그대로 렌더링합니다(하드코딩 없음). `tests/ssg-v2.test.mjs`가 페이지의 수치·계산식·표본·측정 주를 `computeFindings()` 결과와 대조합니다.
+
+1. **`reach-30min` — GenRank 2026-53 관광·문화·쇼핑 10위 안 서울 명소 10곳 중 대중교통 30분 안에 닿는 비율**  
+   실수치: **서울역 9/10(90%) · 상도동 5/10(50%) · 강남역 4/10(40%) · 홍대입구 7/10(70%) · 판교역 0/10(0%) · 수원역 0/10(0%)**  
+   표본: 관광·문화·쇼핑 각 top 10(순위 행 30개) 중 카탈로그에 좌표·placeId로 실제 매칭된 서울 장소 10곳(중복 제거) × 6개 출발지. 계산식: `이동시간 = 앱 추정식, ≤30분 장소 수 ÷ 표본 수`.
+2. **`course-time-gap` — 서울 인기 코스 vs 내 동네 동선, 6개 출발지 평균 이동 시간**  
+   실수치: 아이랑·유치·초등저 기준 **서울 인기 코스 평균 82.7분 · 25.1km vs 내 동네 동선 평균 23.8분 · 3.8km → 평균 58.9분 · 21.3km 차이**. 출발지별 차이: 상도동 36분(13.3km) · 서울역 18분(7.1km) · 강남역 41분(15.7km) · 홍대입구 26분(11km) · 판교역 97분(33.1km) · 수원역 135분(48.2km).  
+   표본: 6개 대표 출발지 × family:young 프로필, `buildResult`의 `ai.totalMinutes/Km`·`route.totalMinutes/Km` 6곳 산술평균(소수 1자리).
+3. **`radius-3km` — GenRank 상위 20위 서울 명소 중 내 동네 반경 3km 안에 드는 곳**  
+   실수치: 매칭 11곳 중 어느 대표 출발지의 반경 3km 안에라도 드는 곳은 **5곳(45%)** — 서울역 4곳(남대문시장 0.9km·N서울타워 1.6km·명동 1.6km·경복궁 2.9km), 강남역 1곳(신세계백화점 강남점 2.8km). **상도동·홍대입구·판교역·수원역은 0곳**. 상도동에서 가장 가까운 상위 20위 명소는 여의도 더현대 서울 3.1km(대중교통 16분)로 반경 밖.  
+   표본: 관광·문화·쇼핑 각 top 20(순위 행 60개) 중 매칭된 서울 장소 11곳(중복 제거) × 6개 출발지. 계산식: `Haversine ≤ 3km(카탈로그 routeMaxKm)` 합집합.
+4. **`genrank-weight-flips` — GenRank 가중치가 바꾼 서울 인기 코스 칸과 이번 주 순위 변동**  
+   실수치: 프로필 5종 × 3슬롯 = **15칸 중 3칸** 선택 변경 — ① 아이랑·유치·초등저 오후: 적합도만 볼 때 국립중앙박물관 어린이박물관(0.455점) → **N서울타워(1.200점)** ② 아이랑·초등고+ 점심: 노량진 수산시장(0.300점) → **여의도 더현대 서울(0.719점)** ③ 커플 오전: 덕수궁 돌담길(0.300점) → **청계천(0.333점)**.  
+   이번 주 상위 10위권 매칭 10곳 중 **8곳 순위 변동**: 롯데월드몰 9→7(▲2) · 남대문시장 12→10(▲2) · 신세계백화점 강남점 2→1(▲1) · 서울숲 3→2(▲1) · 광장시장 4→3(▲1) · 경복궁 6→5(▲1) · 명동 1→2(▼1) · 여의도 더현대 서울 7→8(▼1).  
+   계산식: `0.1×적합도 + 1.0×(점수 ÷ 카테고리 1위 점수) + 0.05×변동 가중`, 적합도 최고 후보와 다르면 ‘바뀐 칸’.
+
+---
+
+## 7. GenRank API v2 연동 — 데이터가 코스 계산의 입력이 되는 곳
+
+GenRank.com API v2(<https://www.genrank.com/api/v2/docs.md>)를 서버 측에서만 호출합니다(CORS 없음·키를 번들에 넣지 않음).
+
+| 모드 | 언제 | 어떻게 | 배지 |
+|---|---|---|---|
+| **라이브 API (배포본)** | `docs/` 빌드 (API로 받은 2026-53 스냅샷 포함) | `npm run fetch:genrank`로 받아 `src/data/genrank-snapshot.json`에 저장(`apiConnected: true`) | `라이브 API` |
+| **라이브 API (로컬)** | `npm run dev`/`preview` + `.env`의 `GENRANK_API_KEY` | Vite 서버 `/__genrank/*` 프록시(5분 캐시, `fresh=1`은 건너뜀). 실패 시 전체 스냅샷 폴백 + 배너 | `라이브 API` |
+| **스냅샷 (폴백)** | API 미설정·실패·오프라인 | 저장 스냅샷 그대로 | `스냅샷` / 폴백 배너 |
+
+### 가중 계산식 (v2의 핵심)
+
+```
+정규화 점수 norm = 최고 배지의 score ÷ 그 카테고리 1위 score          (0~1)
+변동 가중 momentum = clamp((previousRank − rank) ÷ 10, −1, 1)       (지난주 없으면 0)
+
+서울 인기 코스 슬롯 선택:  score = 0.1×프로필 적합도 + 1.0×norm + 0.05×momentum
+  → 카탈로그 aiCandidates[profile][slot] 후보 중 score 최대. 동점이면 후보 목록 순서.
+내 동네 동선 조합 선택:   score = 총 도로km − 0.55×적합도 합 − (3곳이면 0.9) − 1.0×norm 합 − 0.1×momentum 합
+  → 예산(1.5~5.5km · 15~28분) 안 조합 중 score 최소.
 ```
 
-요구 환경: Node.js 20.19+ / 22.12+ (Vite 7). Pretendard 폰트(CDN)와 OpenStreetMap 타일, 그리고 내장 목록에 없는 검색어를 입력했을 때만 OpenStreetMap Nominatim을 외부에서 불러옵니다.
+- **AI 후보 슬롯 예시 (상도동 · 아이랑 · 유치·초등저, 2026-53)** — 오전: 경복궁 0.767점(관광 8위·54.8114점, 정규화 0.47, ▼1 하락, 적합도 3) vs 청계천 0.333점 vs 남산골 0.200점 → 경복궁. 점심: 광장시장 1.143점(쇼핑 3위·92.6963점, ▲1) vs 명동 1.061점(쇼핑 2위·95.5231점, ▼1) vs 남대문시장 0.698점 → 광장시장. 오후: N서울타워 1.200점(관광 1위·116.1471점) vs 국립중앙박물관 1.200점(문화 1위·204.5363점) → 후보 순서로 N서울타워(적합도만 볼 때 어린이박물관에서 변경).
+- **내 동네 동선 예시 (서울역 · 아이랑 · 유치·초등저)**: `서울로7017 → 남대문시장 → N서울타워` 2.9km·24분, 조합 score = 2.9 − 0.55×4 − 0.9 − GenRank 가중(남대문시장 쇼핑 10위 0.588 + N서울타워 관광 1위 1.0 + 변동) = -0.20점대. 후보 조합 점수·GenRank 반영 내역은 각 결과의 `GenRank 가중 계산 근거`와 비교 페이지에 그대로 표시됩니다.
+- **스냅샷이 바뀌면 선택도 바뀝니다** — `tests/ssg-v2.test.mjs`: 명동 점수를 1위로 올리면 young 점심이 광장시장→명동으로 바뀌고, 광장시장이 순위권에서 빠지면 명동으로 바뀌며, N서울타워 `previousRank`를 바꾸면 서울역 동선 score가 달라지는 것을 검증합니다.
+- **원문 링크**: 카테고리 에디션 `https://www.genrank.com/ko-kr/w/{measuredWeek}/c/{categoryKey}` (주차 라벨; weekStart 날짜는 404), 장소(브랜드) `https://www.genrank.com/ko-kr/e/{slug}`. 타임라인 배지·지도 팝업·정적 페이지 모두 `target="_blank" rel="noopener noreferrer"`.
+- **장소 ↔ 순위 연결**: 순위 번호가 아니라 장소 ID(`placeId` = GenRank slug)로 찾아 순위가 바뀌어도 배지가 따라가고, top 50 밖으로 나가면 배지가 사라집니다.
+- **주간 자동 갱신**: `.github/workflows/genrank-sync.yml` — 매주 월요일 09:00 KST(`cron '0 0 * * 1'`)에 `GENRANK_API_KEY` 시크릿이 있으면 `npm run fetch:genrank` → `npm test` → `npm run build`(SSG·발견·.ics 재생성) → 변경분 커밋. 시크릿이 없으면 API 호출·커밋 없이 **안전하게 건너뛰고** 테스트·빌드만 확인합니다. 루트 `genrank-sync-workflow.yml`도 같은 내용으로 둡니다.
+- **키 안전**: `grk_` 문자열은 `docs/` 산출물에 0건, 저장소에 `.env` 없음, 번들·워크플로에 실제 키 없음(`tests/ssg-v2.test.mjs` 검사). `npm run build`는 키를 쓰지 않습니다.
+
+---
+
+## 8. 다음 행동 — .ics · 길찾기 · 공유
+
+- **캘린더(.ics)** — `src/lib/ics.js` (외부 라이브러리 없음)
+  - RFC 5545: `BEGIN:VCALENDAR`/`VERSION:2.0`/`PRODID`/`VTIMEZONE Asia/Seoul`/`VEVENT`(`UID`·`DTSTAMP`·`DTSTART;TZID=Asia/Seoul`·`DTEND`·`SUMMARY`·`LOCATION`·`GEO`·`DESCRIPTION`·`URL`·`VALARM -PT30M`).
+  - 일정: **다음 토요일 오전 10:00~오후 4:00**(KST) — 예: 2026-12-28(월) 빌드 → **2027-01-02(토)**. 오늘 토요일이고 10시 전이면 오늘, 10시 이후면 다음 주 토요일.
+  - `DESCRIPTION`: 내 동네 동선·서울 인기 코스 경유지, 슬롯, 장소별 GenRank 순위/점수, 이동 차이, `출처: GenRank.com · 측정 주 2026-53`, 페이지 URL.
+  - **75옥텟 줄 접기**(한글 글자 단위, CRLF+공백), TEXT 이스케이프(`\\ ; , \n`). `validateIcs()`로 구조·시각·토요일 검증.
+  - 앱: `#btn-add-ics` → Blob 다운로드(`galmanhande-{출발지}-{동행}-{연령}-{날짜}.ics`). 정적 페이지: `compare/{region}/{profile}/course.ics` + 홈 `calendar/sangdo-family-young.ics`.
+- **출발지 → 1번 장소 길찾기**: 결과 상단에 네이버지도(`map.naver.com/p/directions/…/-/transit`), 카카오맵(`map.kakao.com/link/from/…/to/…`), 구글맵(`google.com/maps/dir/?api=1&origin=…&destination=…&travelmode=transit`) 링크.
+- **동행에게 링크 보내기**: `navigator.share`가 있으면 공유 시트, 없으면(또는 실패) 조건 URL 클립보드 복사 + 토스트. 공유 URL은 `?from=…&with=…&mode=…&age=…`(직접 고른 출발지는 `&lat=&lng=&label=`).
+
+---
+
+## 9. 실행·재현·검증
+
+```bash
+npm ci
+npm run dev          # 로컬 개발 서버 (Vite, .env 키가 있으면 라이브 API 프록시)
+npm run build        # vite build → node scripts/prerender.mjs → docs/ (SSG 56 HTML·sitemap·robots·.ics)
+npm run preview      # 빌드 결과 미리보기 (http://localhost:4173)
+npm test             # 자기점검 90조합 + node --test 71건 (순위/폴백/커스텀 출발지/SSG v2)
+npm run fetch:genrank -- --dry-run   # GenRank API v2로 받아 변경 요약만 출력 (.env 필요)
+npm run fetch:genrank                # 스냅샷 갱신 → npm test && npm run build
+python3 scripts/render-og.py         # public/og-image.png (1200×630) 재렌더 (Playwright 필요)
+```
+
+**검증 결과 (v2 빌드, 2026-12-28)**
+- `npm test`: 자기점검 **90조합 실패 0건** + `node --test` **71/71 통과** (기존 63 + 신규 `tests/ssg-v2.test.mjs` 8건: SSG 산출물·홈 글자수≥2,500·compare 30 고유 메타·place 원문 링크·findings 수치 일치·sitemap/robots·모든 HTML og:image `?v=2026-53`·`grk_` 0건·.ics RFC 5545·GenRank 가중 선택과 스냅샷 변화 반응·소스 계약).
+- Headless Chrome(Playwright Chromium) 모바일 **390×844** · 데스크톱 **1440×900**:
+  - 콘솔 오류 **0건** (홈·정적 비교/발견/장소·데스크톱 모두), 문서 가로 넘침 0.
+  - 모바일 첫 화면: hero 65px · 신호 59px · 조건 54px · 출처 25px · 지도 304px(→ y560) · 패널 시작 546px · 실행 버튼 601~696px · 비교 요약 708~829px.
+  - 동작 확인: `.ics` 다운로드(`galmanhande-sangdo-family-young-2027-01-02.ics`, 2,206B, VCALENDAR·토 10:00/16:00·보라매공원·GenRank 2026-53 포함) · 공유 폴백 토스트 · `localStorage` 최근 조건 자동 복원 및 `측정 주 2026-52 → 2026-53 업데이트` 표시 · 공유 링크로 열었을 때 `지난번에 본 코스: 강남역 · 커플` 이어 보기 복귀 · GPS 권한 거부 → `다시 시도` → 호출 2회 만에 성공(`내 위치 (상도동 근처)`) · 검색 결과 없음 → `다시 시도` 재요청(2회) · 오프라인 배너·재시도 오프라인 안내·온라인 복귀 시 숨김 · API 500 목 폴백 배너(`실시간 API를 불러오지 못해 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.`)와 결과 유지.
+- 스크린샷 산출물: `/workspace/work/galmanhande-v2-shots/` (19장 + `report.json`·`final_report.json`), 저장소 대표본 `screenshots/`(12장 JPG).
+- `docs/ssg-manifest.json`: `week 2026-53 · comparePages 30 · placePages 24 · findingsPages 1 · totalHtml 56 · sitemapUrls 56`.
 
 ### 폴더 구조
 
 ```
-index.html                     앱 셸 (지도 + 타임라인 시트, 출발지 선택 시트, 상단 출처 스트립, 메타·OG 태그)
-src/main.js                    조건 바·탭·타임라인 렌더·GenRank 링크·URL 동기화·공유·출처 배지/스트립/라이브 갱신·출발지 검색/GPS 시트
-src/lib/course.js              서울 인기 명소 / 내 동네 권역 동선 코스 생성, 프로필·GenRank 배지, 커스텀 출발지 기준 안내
-src/lib/departure.js           커스텀 출발지 해석(3km 권역 유지·가까운 권역 장소 매칭·지원 범위 밖), 라벨·좌표 검증
-src/lib/departure-search.js    내장 출발지 검색(프리셋·장소·역/동네 인덱스, 점수순)
-src/lib/nominatim.js           OpenStreetMap Nominatim 공개 검색 폴백 (최소 간격·캐시·조용한 오류)
-src/lib/geolocation.js         내 위치(GPS) 래퍼와 거부·타임아웃·미지원 한 줄 안내
-src/lib/genrank.js             GenRank API v2 스냅샷 변환·장소 ID(placeId) 기반 배지 연결·출처/폴백
-src/lib/geo.js                 Haversine·도로 거리 환산·대중교통/차량 추정
-src/lib/format.js              거리·시간·구간 표기
-src/lib/map.js                 Leaflet 지도 컨트롤러 (경로·핀·팝업)
-src/lib/share-card.js          Canvas 요약 카드 (1080×1350 PNG)
-src/data/genrank-snapshot.json GenRank 주간 순위 5개 카테고리 top 50 (2026-53 API v2 스냅샷 · apiConnected: true · 장소 slug)
-src/data/catalog.json          출발지·프로필·AI 추천 코스·장소(좌표·프로필·주의 메모·zone·genrank placeId)
-src/data/departure-index.json  내장 출발지 검색 인덱스 (주요 서울·수도권 역·동네·랜드마크 232곳 근사 좌표)
-scripts/fetch-genrank.mjs      GenRank API v2 → 스냅샷 갱신 스크립트 (--dry-run, --week=)
-scripts/genrank-live-proxy.mjs Vite dev/preview 전용 /__genrank/* 라이브 프록시 (키는 서버 측)
-tests/genrank-sync.test.mjs    순위 변경·폴백·ID 방어 단위 테스트 (node:test)
-tests/genrank-proxy.test.mjs   프록시·fetch 스크립트 통합 테스트 (모의 GenRank 서버)
-tests/departure-custom.test.mjs 출발지 검색·커스텀 출발지·URL 검증·Nominatim·GPS 단위 테스트
-scripts/selftest.mjs           자기점검 테스트 (90조합)
-genrank-sync-workflow.yml      주간 자동 갱신용 GitHub Actions 워크플로 (.github/workflows/로 복사)
-public/                        favicon.svg · og.png
-docs/                          빌드 산출물 (GitHub Pages 배포 대상)
+index.html                       앱 셸 (hero·신호 스트립·폴백 배너·noscript 폴백·#result·#ssg-home 자리표시자, 메타/OG)
+src/main.js                      조건 바·탭·타임라인·근거·.ics/길찾기/공유·localStorage·오류/폴백·발견 티저·라이브 갱신
+src/lib/course.js                서울 인기 코스(GenRank 가중 슬롯 선택)·내 동네 동선(GenRank 가중 조합)·배지·근거 메타
+src/lib/genrank.js               API v2 스냅샷 변환·배지 연결·정규화 점수/변동(genrankSignal)·출처/폴백
+src/lib/findings.js              데이터 발견 4건 계산(computeFindings)·티저 HTML
+src/lib/ics.js                   RFC 5545 .ics 생성·줄 접기·validateIcs·nextSaturday
+src/lib/geo.js / format.js / departure.js / departure-search.js / nominatim.js / geolocation.js / map.js / share-card.js
+src/data/genrank-snapshot.json   GenRank 2026-53 API v2 스냅샷 (5 카테고리 × top 50, rank·score·previousRank·slug)
+src/data/catalog.json            출발지 6 · 프로필 5 · aiCourses · aiCandidates · 장소 52 (좌표·프로필·주의 메모·zone·genrank 참조)
+src/data/departure-index.json    내장 출발지 검색 인덱스 232곳
+src/styles.css                   앱 + SSG 스타일
+scripts/fetch-genrank.mjs        GenRank API v2 → 스냅샷 갱신 (--dry-run, --week=)
+scripts/genrank-live-proxy.mjs   Vite dev/preview 전용 /__genrank/* 라이브 프록시 (키 서버 측)
+scripts/prerender.mjs            SSG: docs/index.html 주입 · compare 30 · place 24 · findings · sitemap · robots · .ics
+scripts/render-og.py             OG 이미지(1200×630) 렌더
+scripts/selftest.mjs             자기점검 90조합
+tests/genrank-sync.test.mjs      순위 변경·폴백·ID 방어 (기존 + v2 가중 선택 반영)
+tests/genrank-proxy.test.mjs     프록시·fetch 스크립트 통합 (모의 GenRank 서버)
+tests/departure-custom.test.mjs  출발지 검색·커스텀 출발지·URL·Nominatim·GPS
+tests/ssg-v2.test.mjs            v2: SSG·발견·.ics·GenRank 가중·og·grk_·워크플로 계약
+.github/workflows/genrank-sync.yml  주간 자동 갱신 (월 09:00 KST, 시크릿 없으면 안전 스킵)
+.github/workflows/pages.yml      GitHub Pages 배포
+public/                          favicon.svg · og-image.png · .nojekyll
+screenshots/                     README용 실제 렌더링 스크린샷 (모바일 390·데스크톱 1440)
+docs/                            빌드 산출물 (SSG 56 HTML + sitemap + robots + .ics + assets)
 ```
 
 ---
 
-## 5. GenRank API 연동 — `라이브 API` · `스냅샷`
-
-GenRank.com API v2(<https://www.genrank.com/api/v2/docs.md>)를 실제로 사용합니다. **별도 서버 없이 정적 구조를 유지**하려고 API 호출은 Node(서버 측)에서만 합니다. GenRank.com API는 CORS 헤더를 주지 않아 브라우저가 직접 부를 수 없고, 키를 페이지·번들에 넣으면 공개되기 때문입니다.
-
-| 모드 | 언제 | 어떻게 | 오른쪽 위 배지 |
-|---|---|---|---|
-| **라이브 API (배포본)** | 기본 브랜치의 `docs/` 빌드 (API로 받은 스냅샷 포함) | `npm run fetch:genrank`로 API v2에서 받아 `src/data/genrank-snapshot.json`에 저장한 순위(`meta.apiConnected: true`, `collectionMethod: "api"`, 현재 2026-53). 빌드된 `docs/`에 실려 정적 배포에서도 별도 서버·키 없이 API로 받은 순위를 보여 줌 | `라이브 API` |
-| **라이브 API (로컬)** | `npm run dev` / `npm run preview` + `.env`의 `GENRANK_API_KEY` | Vite 서버의 `/__genrank/*` 프록시가 5개 카테고리(`GET /api/v2/categories/{key}/rankings?language=ko&limit=50`)를 대신 호출 → 앱이 지금 API 순위로 배지를 다시 연결 (프록시 5분 캐시, `GenRank API로 지금 다시 불러오기`는 캐시 건너뛰기) | `라이브 API` |
-| **스냅샷 (폴백)** | API 없이 공개 페이지에서 옮긴 스냅샷(`apiConnected: false`)만 있을 때 · API 호출이 실패했을 때 | 저장된 `genrank-snapshot.json`을 그대로 사용. 현재 저장된 스냅샷은 API v2로 받은 2026-53(`apiConnected: true`)이라 정적 배포에서도 `라이브 API`로 표시되며, API가 실패해도 앱은 그대로 동작 | `스냅샷` |
-
-- 정적 배포(`docs/`)에서는 프록시 힌트가 없어 `/__genrank` 요청 자체를 하지 않습니다(콘솔 404 없음). `npm run dev`/`preview`에서만 프록시가 켜지고, 키가 없으면 역시 요청 없이 스냅샷으로 동작합니다.
-- 라이브 호출이 일부 카테고리에서 실패하면 주(週)가 섞이지 않도록 **전체를 스냅샷으로 폴백**하고, `데이터 안내`에 실패 이유를 표시합니다.
-- 배지를 누르면 `데이터 안내`가 펼쳐져 출처·수집 시각(KST)·측정 주·카테고리별 에디션 링크를 볼 수 있습니다.
-
-### GenRank.com 원문 링크 — `editionUrlPattern` 주차 라벨
-
-- 카테고리 에디션 영구 주소는 **주차 라벨**을 씁니다: `https://www.genrank.com/ko-kr/w/{measuredWeek}/c/{categoryKey}` (예: `2026-53` → <https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions>).
-- 이전 `editionUrlPattern`은 주 시작 날짜 `weekStart`(`2026-12-27`)를 넣어 404가 났습니다. 지금은 `measuredWeek` 패턴만 쓰며, `src/lib/genrank.js`의 `editionUrl(week, categoryKey)` · `editionUrlFor(snapshot, categoryKey)` · `entityUrl(slug)`가 링크를 만듭니다(장소(브랜드) 페이지는 `/ko-kr/e/{slug}`).
-- 타임라인 배지·지도 핀 팝업 배지 → 카테고리 에디션, 장소 카드의 `GenRank.com` 링크 → 장소(브랜드) 페이지. 모두 `target="_blank" rel="noopener noreferrer"`.
-- 순위권(top 50) 밖으로 빠져 배지가 없는 장소도 GenRank 참조가 있으면 장소 페이지 링크는 남습니다(예: 덕수궁 돌담길).
-
-### 장소 ↔ 순위는 순위 번호가 아니라 장소 ID로 연결
-
-- 카탈로그 장소의 `genrank` 참조는 `{ "categoryKey": "places-shopping", "placeId": "명동" }`. `placeId`는 GenRank.com 장소 페이지(`/ko-kr/e/<slug>`)의 안정적인 **엔티티 slug**로, API v2 `rankings[].slug`와 같은 값입니다(없으면 `id`로도 대조).
-- `src/lib/genrank.js`의 `genrankBadges()`가 그 카테고리 순위표에서 slug가 같은 행을 찾아 **현재 `rank`**로 배지를 만듭니다. 장소 카드·지도 핀 팝업·요약 카드 PNG가 모두 이 배지를 씁니다.
-- 순위가 뒤바뀌어도 배지가 따라가고, 새 장소가 1위로 들어와도 다른 장소 배지가 밀리지 않으며, 순위권(top 50) 밖으로 빠진 장소는 **배지가 사라집니다**.
-- 같은 카테고리에 같은 장소 ID가 두 번 나오면 가장 좋은 순위 하나만 쓰고, ID 없는 순위 행이나 `placeId` 없는 옛 `{rank}` 참조는 추측해서 붙이지 않습니다.
-
-### 1분 순서 — 영상 찍기 전 확인
-
-1. <https://www.genrank.com/api-key> 에서 Google 로그인 → 문자 인증 → `grk_...` 키 복사 (한 번만 보여 줍니다)
-2. 저장소 루트에 `.env` 파일: `GENRANK_API_KEY=grk_...` (`.env`는 `.gitignore` — 커밋 금지)
-3. `npm ci`
-4. `npm run fetch:genrank -- --dry-run` — 실제 API로 5개 카테고리를 받아 **순위 변동·장소 배지 변동 요약만** 출력 (파일 안 씀)
-5. `npm run fetch:genrank` — 스냅샷 갱신 → `npm test && npm run build` → 배지가 `라이브 API`, 측정 주가 이번 주로 바뀜 → 커밋·푸시
-6. (시연) `.env`가 있는 채로 `npm run dev` → 브라우저를 열면 앱이 지금 API 순위로 배지를 다시 연결하고 배지가 `라이브 API`가 됨. `데이터 안내 → GenRank API로 지금 다시 불러오기`로 라이브 갱신 시연 가능
-
-### 주간 자동 갱신 (선택)
-
-1. GitHub 저장소 → Settings → Secrets and variables → Actions → `GENRANK_API_KEY` 추가
-2. `genrank-sync-workflow.yml`을 `.github/workflows/genrank-sync.yml`로 복사해 커밋 (이 저장소의 GitHub App 권한에 workflows 쓰기가 없어 템플릿을 루트에 둡니다)
-3. 매주 월요일 09:00 KST에 API로 스냅샷과 `docs/`를 갱신해 커밋 (수동 실행: Actions → Run workflow)
-
-### 주의
-
-- **키를 코드·커밋·화면·번들에 넣지 않습니다.** `VITE_GENRANK_API_KEY`처럼 `VITE_` 접두사를 쓰면 번들에 박혀 공개됩니다. `npm run build`는 키를 쓰지 않습니다.
-- **한도**: 사이트에서 발급한 키 10건/분 · 100건/일 · 1,000건/월. 공모전 개발 트랙 등록 계정은 결과 발표일(2027-01-19)까지 30건/분 · 1,000건/일 · 10,000건/월(일요일 KST은 분·일 한도 기본값).
-  - `fetch:genrank` 1회 = 5건(기본 6.5초 간격). 앱 로드 1회(라이브) = 5건(프록시 5분 캐시, 상태 확인은 API를 부르지 않음). 정적 배포 방문자는 API를 부르지 않아 한도를 쓰지 않습니다.
-- `npm run dev -- --host`처럼 LAN에 열면 프록시도 함께 열립니다. 공용 네트워크·공개 터널에 노출하지 마세요.
-- 출처 표기: 조건 바 바로 아래 스트립 `출처: GenRank.com · 측정 주: 2026-53`(모바일 첫 화면 노출) + 패널 하단 `측정 주: … · 출처: GenRank.com` (공모전 예선 기준).
-
----
-
-## 6. 배포 (GitHub Pages)
-
-빌드 산출물이 `docs/`에 생성됩니다(상대 경로 `base: './'`).
+## 10. 배포 (GitHub Pages)
 
 - **브랜치 배포**: Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`.
-- **Actions**: `pages-workflow.yml`을 `.github/workflows/pages.yml`로 옮기고 Pages Source를 `GitHub Actions`로 변경.
+- **Actions**: `.github/workflows/pages.yml` (`npm test` → `npm run build` → `pages` 아티팩트 `docs/`). Pages Source를 `GitHub Actions`로 변경하면 됩니다.
+- `main` 머지 전에는 PR 미리보기로 검증합니다(**PR 생성까지만, `main` 머지 금지** — v2 브랜치 `feat/genrank-dev-v2-ssg-findings`).
 
 ---
 
-## 7. AI 코딩 도구 사용 범위
+## 11. AI 코딩 도구 사용 범위
 
-- **AI 도구**: 에이전트형 AI 코딩 어시스턴트(LLM 기반)를 사용했습니다.
-- **AI가 한 일**: 코드 초안, 코스 로직·지도·요약 카드·테스트 스크립트, README·영상 대본 초안, 빌드·테스트 실행, 헤드리스 브라우저 검증·스크린샷.
-- **사람이 한 일**: 서비스 아이디어·기획·이름('갈만한데'), 피드백(쉬운 문구·아이 연령대 3단계 → 지도 앱 스타일·현실적인 동선 비교 → 동선이 너무 길다는 지적에 따라 반경 3km·2~3곳 동네 코스로 축소 → 서울 인기 코스도 비현실적인 억지 조합 대신 실제 동선 위주로 교체), 공모전 출품 범위와 일정, 최종 검수·제출.
-- **AI가 만들지 않은 것**: 실제 사용자 반응·조회수, 없는 방문 후기·수치.
-
----
-
-## 8. 한계와 다음 단계
-
-- **한계**: 좌표는 근사치, 이동시간은 직선거리 기반 추정(실제 노선·주말 정체·대기 미반영), 경로선은 직선 연결. 내 동네 동선 코스는 일부러 반경 3km·총 1.5~5.5km·15~28분으로 짧게 잡기 때문에, 반경 밖 인기 장소(상도동 기준 여의도·영등포 등)는 동선 후보에서 빠집니다. 서울 인기 명소 코스는 출발지를 고려하지 않은 예시라 출발지가 그 권역과 가까우면 내 동네 동선과 차이가 작거나 같을 수 있습니다(예: 홍대입구 · 친구). GenRank API는 CORS 헤더가 없어 정적 배포 화면에서 바로 호출하지는 않고, API로 갱신한 스냅샷(`라이브 API`) 또는 로컬 dev/preview 프록시로만 사용합니다.
-- **장소 데이터 범위**: 내 동네 동선 장소는 서울·판교·수원 권역에만 있습니다. 그래서 6개 대표 출발지 권역 밖에서 직접 고른 출발지는 “그 동네 장소”가 아니라 가장 가까운 권역 장소로 동선을 짜고 이동 거리·시간만 선택한 출발지 기준으로 다시 계산합니다(결과 상단 기준 배너에 명시). 내장 검색 인덱스 좌표는 2026-12-28 Nominatim 검색 결과를 바탕으로 한 근사치입니다. Nominatim 폴백은 공개 요청 정책에 맞춰 1.2초 최소 간격·검색어 캐시로 호출을 줄였고, 브라우저에서는 페이지 Referer를 자동으로 보내며 실패하면 조용히 내장 결과만 보여 줍니다.
-- **다음 단계**: ① 매주 `genrank-sync` Actions 자동 갱신 ② 카카오·네이버 길찾기 API로 실제 이동시간·환승 최소 동선 ③ 장소별 영업시간·휴무·행사 일정 반영 ④ AI별 응답 분할 표시 ⑤ 검색한 동네 자체의 장소 데이터 확장(잠실·노원 등 6개 권역 외).
+- **AI 도구**: 에이전트형 AI 코딩 어시스턴트(LLM 기반).
+- **AI가 한 일**: 코드·SSG 프리렌더·테스트·문서 초안, 빌드·테스트 실행, 헤드리스 브라우저 검증·스크린샷, 데이터 발견 계산.
+- **사람이 한 일**: 서비스 아이디어·기획·이름(‘갈만한데’), 피드백(쉬운 문구·연령대 → 지도 앱 스타일·현실적 동선 → 반경 3km·2~3곳), 공모전 출품 범위·일정, 최종 검수·제출.
+- **AI가 만들지 않은 것**: 실제 사용자 반응·조회수, 없는 방문 후기·수치. 데이터 발견의 모든 숫자는 스냅샷·좌표에서 계산한 값만 씁니다.
 
 ---
 
-## 9. 라이선스
+## 12. 한계와 다음 단계
+
+- **한계**: 좌표는 근사치, 이동시간은 직선거리 기반 추정(실제 노선·주말 정체·대기 미반영), 경로선은 직선 연결. 내 동네 동선은 반경 3km·총 1.5~5.5km·15~28분으로 짧게 잡아 반경 밖 인기 장소(상도동 기준 여의도·영등포 등)는 후보에서 빠집니다. 서울 인기 코스 후보(`aiCandidates`)는 프로필·권역별로 큐레이션한 짧은 슬롯 목록에서 GenRank 가중으로 고르므로, 카탈로그에 없는 GenRank 신규 명소가 1위로 들어와도 자동으로 후보에 끼지는 않습니다(후보 추가는 카탈로그 편집). GenRank API는 CORS가 없어 정적 배포에서 직접 부르지 않고, API로 갱신한 스냅샷 또는 로컬 dev/preview 프록시만 씁니다.
+- **다음 단계**: ① `aiCandidates`를 GenRank 상위권 신규 장소로 자동 확장 ② 카카오·네이버 길찾기 API로 실제 이동시간·환승 최소 동선 ③ 장소별 영업시간·휴무·행사 일정 반영 ④ AI별 응답 분할 표시 ⑤ 검색한 동네 자체의 장소 데이터 확장(잠실·노원 등 6개 권역 외).
+
+---
+
+## 13. 라이선스
 
 MIT License — [`LICENSE`](./LICENSE).
 
-순위 데이터 출처: **GenRank.com** (GenRank.com API v2 · 측정 주 2026-53 스냅샷). 지도 데이터 © OpenStreetMap contributors. 글꼴 Pretendard (SIL Open Font License).
+순위 데이터 출처: **GenRank.com** (GenRank.com API v2 · 측정 주 2026-53 스냅샷 · <https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions>). 지도 데이터 © OpenStreetMap contributors. 글꼴 Pretendard (SIL Open Font License).

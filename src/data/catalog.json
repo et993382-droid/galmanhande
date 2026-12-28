@@ -1,5 +1,5 @@
 {
-  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 서울 인기 명소 코스(aiCourses)는 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). genrank는 GenRank 2026-52 주간 순위 스냅샷(genrank-snapshot.json)을 장소 ID(placeId = GenRank 장소 slug)로 연결한 참조로, 표시되는 순위는 스냅샷/API 응답의 현재 rank입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다.",
+  "note": "출발지·장소 좌표는 실제 위치의 근사치(소수점 4자리)입니다. 동선 정리 코스는 출발지 반경 3km 안의 실제 서울·수도권 장소 중 프로필에 맞는 곳을 오전·점심·오후 순서로 이어, 총 이동 1.5~5.5km·15~28분 안에 드는 2~3곳 조합(3곳이 안 되면 2곳 반나절 코스) 중 총 이동거리 − 0.55×적합도(+3곳 가점)가 가장 낮은 조합을 고릅니다. 서울 인기 명소 코스(aiCourses)는 출발지를 묻지 않았을 때 AI가 흔히 추천하는 서울 인기 명소를 실제로 하루에 갈 만한 한 권역 안의 오전·점심·오후 순서로 엮은 예시입니다(출발지 미고려). genrank는 GenRank 2026-53 주간 순위 스냅샷(genrank-snapshot.json)을 장소 ID(placeId = GenRank 장소 slug)로 연결한 참조로, 표시되는 순위는 스냅샷/API 응답의 현재 rank입니다. zones는 출발 동네 권역(동선 정리 후보 범위)입니다. aiCandidates는 프로필·슬롯(오전·점심·오후)별 서울 인기 명소 후보 목록으로, 각 후보의 GenRank 순위·점수·이전 순위와 프로필 적합도를 가중한 점수(0.1×적합도 + 1.0×GenRank 정규화 점수 + 0.05×변동 가중)가 가장 높은 곳을 서울 인기 코스로 고릅니다.",
   "routeMaxKm": 3,
   "routeBudget": {
     "minKm": 1.5,
@@ -228,6 +228,85 @@
           "slot": "오후",
           "transitHint": "연남동 골목에서 홍대입구역 방향 도보 10분"
         }
+      ]
+    }
+  },
+  "aiCandidates": {
+    "family:toddler": {
+      "morning": [
+        "deoksugung-wall",
+        "seoullo-7017"
+      ],
+      "lunch": [
+        "myeongdong"
+      ],
+      "afternoon": [
+        "namsangol"
+      ]
+    },
+    "family:young": {
+      "morning": [
+        "gyeongbokgung",
+        "cheonggyecheon",
+        "namsangol"
+      ],
+      "lunch": [
+        "gwangjang-market",
+        "myeongdong",
+        "namdaemun-market"
+      ],
+      "afternoon": [
+        "nseoultower",
+        "national-museum",
+        "childrens-museum"
+      ]
+    },
+    "family:older": {
+      "morning": [
+        "national-museum",
+        "banpo-hangang"
+      ],
+      "lunch": [
+        "the-hyundai-seoul",
+        "noryangjin-fish-market",
+        "times-square-yeongdeungpo"
+      ],
+      "afternoon": [
+        "yeouido-hangang",
+        "ichon-hangang",
+        "childrens-museum",
+        "nodeul-island"
+      ]
+    },
+    "couple": {
+      "morning": [
+        "cheonggyecheon",
+        "deoksugung-wall",
+        "seoullo-7017",
+        "namsangol"
+      ],
+      "lunch": [
+        "gwangjang-market",
+        "myeongdong",
+        "namdaemun-market"
+      ],
+      "afternoon": [
+        "nseoultower",
+        "national-museum",
+        "ichon-hangang",
+        "sinsa-garosugil"
+      ]
+    },
+    "friends": {
+      "morning": [
+        "gyeongui-seonkgil"
+      ],
+      "lunch": [
+        "yeonnam-dong"
+      ],
+      "afternoon": [
+        "hongdae",
+        "mangwon-hangang"
       ]
     }
   },

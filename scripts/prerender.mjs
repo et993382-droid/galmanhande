@@ -1,0 +1,1075 @@
+#!/usr/bin/env node
+// SSG 프리렌더 — `vite build`가 만든 docs/index.html 셸에 정적 HTML 콘텐츠를 채우고
+// compare/{region}/{profile}/ · place/{slug}/ · findings/ · sitemap.xml · robots.txt 를 생성한다.
+// JS가 꺼진 상태(curl)에서도 모든 페이지의 코스 비교·데이터 발견·장소·GenRank 링크가 읽힌다.
+
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { buildResult, genrankBadges } from '../src/lib/course.js';
+import { computeFindings, renderFindingsTeaser } from '../src/lib/findings.js';
+import { buildCourseIcs, icsFileName, nextSaturday } from '../src/lib/ics.js';
+import {
+  editionUrl,
+  entityUrl,
+  indexRankings,
+  normalizePlaceId,
+  formatKstDateTime,
+  GENRANK_CATEGORIES,
+} from '../src/lib/genrank.js';
+import { formatKm, formatMinutes, formatLegSummary, formatTransfers, escapeHtml } from '../src/lib/format.js';
+import { haversineKm, estimateLeg, round1 } from '../src/lib/geo.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const docsDir = join(root, 'docs');
+const snapshot = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
+const catalog = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
+
+const SITE_ORIGIN = 'https://et993382-droid.github.io/galmanhande';
+const WEEK = snapshot.meta?.measuredWeek ?? '2026-53';
+const WEEK_START = snapshot.meta?.weekStart ?? null;
+const OG_IMAGE = `${SITE_ORIGIN}/og-image.png?v=${WEEK}`;
+const BUILD_DATE = new Date();
+const SATURDAY = nextSaturday(BUILD_DATE);
+
+if (WEEK !== '2026-53' || snapshot.meta?.apiConnected !== true) {
+  console.warn(`[prerender] 경고: 스냅샷 측정 주 ${WEEK} · apiConnected=${snapshot.meta?.apiConnected}`);
+}
+
+const PROFILES = [
+  { key: 'family:toddler', companionId: 'family', age: 'toddler', slug: 'family-toddler' },
+  { key: 'family:young', companionId: 'family', age: 'young', slug: 'family-young' },
+  { key: 'family:older', companionId: 'family', age: 'older', slug: 'family-older' },
+  { key: 'couple', companionId: 'couple', age: null, slug: 'couple' },
+  { key: 'friends', companionId: 'friends', age: null, slug: 'friends' },
+];
+
+const CATEGORY_SHORT = {
+  'places-travel-attractions': '관광 명소',
+  'places-shopping': '쇼핑',
+  'places-cultural': '박물관·문화',
+  'places-entertainment': '엔터',
+  'events-cultural': '문화 이벤트',
+};
+
+/* ── 빌드 산출물 CSS/JS 파일명 찾기 ─────────── */
+const builtIndex = readFileSync(join(docsDir, 'index.html'), 'utf8');
+const cssMatch = builtIndex.match(/href="\.\/(assets\/index-[A-Za-z0-9_-]+\.css)"/);
+const jsMatch = builtIndex.match(/src="\.\/(assets\/index-[A-Za-z0-9_-]+\.js)"/);
+if (!cssMatch || !jsMatch) {
+  console.error('[prerender] docs/index.html에서 빌드된 CSS/JS 파일을 찾지 못했습니다.');
+  process.exit(1);
+}
+const CSS_ASSET = cssMatch[1];
+const JS_ASSET = jsMatch[1];
+
+function prefixFor(relDir) {
+  if (!relDir) return './';
+  return '../'.repeat(relDir.split('/').filter(Boolean).length);
+}
+
+function writePage(relDir, html) {
+  const dir = relDir ? join(docsDir, relDir) : docsDir;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'index.html'), html);
+}
+
+function writeFileIn(relDir, name, content) {
+  const dir = relDir ? join(docsDir, relDir) : docsDir;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, name), content);
+}
+
+/* ── 결과·발견 계산 ─────────────────────────── */
+const results = new Map(); // `${depId}:${profileKey}` → result
+for (const dep of catalog.departures) {
+  for (const prof of PROFILES) {
+    const res = buildResult({
+      snapshot,
+      catalog,
+      departureId: dep.id,
+      companionId: prof.companionId,
+      mode: 'both',
+      age: prof.age,
+    });
+    results.set(`${dep.id}:${prof.key}`, res);
+  }
+}
+const findingsData = computeFindings({ snapshot, catalog });
+
+const rankedByCategory = indexRankings(snapshot).index;
+const catName = (key) => GENRANK_CATEGORIES.find((c) => c.key === key)?.name ?? key;
+const catShort = (key) => CATEGORY_SHORT[key] ?? key;
+
+function editionHref(categoryKey) {
+  return editionUrl(WEEK, categoryKey);
+}
+
+/** 카탈로그 장소 → 매칭된 GenRank 배지(스냅샷 ranking 행의 slug 포함). */
+const placeMeta = new Map();
+for (const [placeId, place] of Object.entries(catalog.places)) {
+  const badges = genrankBadges(snapshot, place).map((b) => {
+    const row = rankedByCategory.get(b.categoryKey)?.get(b.placeId);
+    return { ...b, slug: row?.slug ?? b.placeId };
+  });
+  const slug = badges[0]?.slug ?? null;
+  placeMeta.set(placeId, {
+    placeId,
+    place,
+    badges,
+    slug,
+    placePath: slug && badges.length ? `place/${slug}/` : null,
+    placeUrl: slug && badges.length ? `${SITE_ORIGIN}/place/${encodeURIComponent(slug)}/` : null,
+  });
+}
+const matchedPlaceIds = [...placeMeta.values()].filter((m) => m.placePath).map((m) => m.placeId);
+// slug 충돌 방지 확인
+{
+  const seen = new Map();
+  for (const id of matchedPlaceIds) {
+    const slug = placeMeta.get(id).slug;
+    if (seen.has(slug)) {
+      console.warn(`[prerender] slug 충돌: ${slug} (${seen.get(slug)}, ${id})`);
+    }
+    seen.set(slug, id);
+  }
+}
+
+/* ── 공통 HTML 조각 ─────────────────────────── */
+function placeLinkHtml(placeId, prefix, { text = null, className = '' } = {}) {
+  const meta = placeMeta.get(placeId);
+  if (!meta) return escapeHtml(text ?? placeId);
+  if (meta.placePath) {
+    return `<a${className ? ` class="${className}"` : ''} href="${prefix}${meta.placePath}">${escapeHtml(text ?? meta.place.name)}</a>`;
+  }
+  return escapeHtml(text ?? meta.place.name);
+}
+
+function badgesHtml(stop, prefix, { includeEntity = true } = {}) {
+  const week = WEEK;
+  const parts = [];
+  for (const g of (stop.genrank ?? []).slice(0, 2)) {
+    const href = editionUrl(week, g.categoryKey);
+    const label = `GenRank ${catShort(g.categoryKey)} ${g.rank}위 · ${g.score ?? '-'}점`;
+    const meta = placeMeta.get(stop.placeId);
+    parts.push(
+      href
+        ? `<a class="ssg-badge" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(
+            `${g.categoryName} ${g.rank}위 (지난주 ${g.previousRank ?? '-'}위) — GenRank.com ${week} 에디션`,
+          )}">${escapeHtml(label)}</a>`
+        : `<span class="ssg-badge">${escapeHtml(label)}</span>`,
+    );
+    if (meta?.placePath) {
+      parts.push(
+        `<a class="ssg-chip ssg-chip--muted" href="${prefix}${meta.placePath}">${escapeHtml(meta.place.name)} 페이지</a>`,
+      );
+    }
+  }
+  if (includeEntity) {
+    const slug = stop.genrankSlug ?? placeMeta.get(stop.placeId)?.slug;
+    const entity = entityUrl(slug);
+    if (entity) {
+      parts.push(
+        `<a class="ssg-chip ssg-chip--muted" href="${escapeHtml(entity)}" target="_blank" rel="noopener noreferrer">GenRank.com 원문 /ko-kr/e/${escapeHtml(slug)}</a>`,
+      );
+    }
+  }
+  return parts.length ? `<div class="ssg-badges">${parts.join('')}</div>` : '';
+}
+
+function navHtml(prefix, active, week) {
+  const link = (href, key, label) =>
+    `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="ssg-header">
+  <a class="brand" href="${prefix}">갈만한데</a>
+  <span class="ssg-week">측정 주 ${escapeHtml(week)} · 출처: GenRank.com</span>
+  <nav class="ssg-nav" aria-label="정적 리포트">
+    ${link(`${prefix}findings/`, 'findings', '데이터 발견')}
+    ${link(`${prefix}compare/sangdo/family-young/`, 'compare', '코스 비교')}
+    ${link(`${prefix}#map`, 'home', '앱에서 지도 보기')}
+  </nav>
+</header>`;
+}
+
+function standalonePage({
+  title,
+  description,
+  canonical,
+  ogTitle = null,
+  ogDescription = null,
+  prefix,
+  active,
+  body,
+  jsonLd = null,
+}) {
+  const ld = jsonLd
+    ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
+    : '';
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}" />
+<link rel="canonical" href="${escapeHtml(canonical)}" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="갈만한데" />
+<meta property="og:url" content="${escapeHtml(canonical)}" />
+<meta property="og:title" content="${escapeHtml(ogTitle ?? title)}" />
+<meta property="og:description" content="${escapeHtml(ogDescription ?? description)}" />
+<meta property="og:image" content="${escapeHtml(OG_IMAGE)}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${escapeHtml(ogTitle ?? title)}" />
+<meta name="twitter:image" content="${escapeHtml(OG_IMAGE)}" />
+<link rel="icon" type="image/svg+xml" href="${prefix}favicon.svg" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="${prefix}${CSS_ASSET}" />
+${ld}
+</head>
+<body class="ssg-body">
+${navHtml(prefix, active, WEEK)}
+<main class="ssg-page">
+${body}
+</main>
+<footer class="ssg-footer">
+  <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')}). 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
+  <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 홈</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a> · <a href="${prefix}compare/sangdo/family-young/">상도동 대표 비교</a></p>
+</footer>
+</body>
+</html>
+`;
+}
+
+function formatRankChangeText(g) {
+  const prev = g.previousRank;
+  if (!Number.isFinite(prev)) return '지난주 순위 없음';
+  const diff = prev - g.rank;
+  if (diff > 0) return `지난주 ${prev}위 → ${g.rank}위 (▲${diff})`;
+  if (diff < 0) return `지난주 ${prev}위 → ${g.rank}위 (▼${Math.abs(diff)})`;
+  return `지난주 ${prev}위 → ${g.rank}위 (변동 없음)`;
+}
+
+function directionsLinks(dep, stop) {
+  const destName = stop.searchName ?? stop.name;
+  const naver = `https://map.naver.com/p/directions/${dep.lng},${dep.lat},${encodeURIComponent(dep.name)}/${stop.coord.lng},${stop.coord.lat},${encodeURIComponent(destName)}/-/transit`;
+  const kakao = `https://map.kakao.com/link/from/${encodeURIComponent(dep.name)},${dep.lat},${dep.lng}/to/${encodeURIComponent(destName)},${stop.coord.lat},${stop.coord.lng}`;
+  const google = `https://www.google.com/maps/dir/?api=1&origin=${dep.lat},${dep.lng}&destination=${stop.coord.lat},${stop.coord.lng}&travelmode=transit`;
+  return { naver, kakao, google };
+}
+
+function appUrlFor(res) {
+  const sel = res.selection;
+  const p = new URLSearchParams();
+  p.set('from', sel.departureId);
+  p.set('with', sel.companionId);
+  p.set('mode', sel.mode ?? 'both');
+  if (sel.age) p.set('age', sel.age);
+  return `${SITE_ORIGIN}/?${p.toString()}`;
+}
+
+function courseBlockHtml(course, res, { prefix, openReason = true, profileSlug, depSlug }) {
+  const tone = course.kind;
+  const title = course.title;
+  const carLabel = Number.isFinite(course.totalCarMinutes) ? ` · 차량 ${formatMinutes(course.totalCarMinutes)}` : '';
+  const stopRows = course.stops
+    .map((stop, index) => {
+      const meta = placeMeta.get(stop.placeId);
+      const links = [];
+      if (meta?.placePath) links.push(`<a href="${prefix}${meta.placePath}">장소 페이지</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.naver)}" target="_blank" rel="noopener noreferrer">네이버지도</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.kakao)}" target="_blank" rel="noopener noreferrer">카카오맵</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.google)}" target="_blank" rel="noopener noreferrer">구글맵</a>`);
+      const slug = stop.genrankSlug ?? meta?.slug;
+      if (slug) links.push(`<a href="${escapeHtml(entityUrl(slug))}" target="_blank" rel="noopener noreferrer">GenRank.com</a>`);
+      return `<div class="ssg-stop">
+  <p class="ssg-stop-leg">${escapeHtml(stop.fromLabel)}에서 ${escapeHtml(formatLegSummary(stop.leg))}${
+        stop.transitHint ? ` · ${escapeHtml(stop.transitHint)}` : ''
+      }</p>
+  <div class="ssg-stop-head"><span class="ssg-stop-num">${index + 1}</span>${escapeHtml(stop.slot)} ${escapeHtml(stop.name)}</div>
+  <p class="ssg-stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)}${meta?.placePath ? ` · <a href="${prefix}${meta.placePath}">${escapeHtml(stop.name)} 상세</a>` : ''}</p>
+  ${badgesHtml(stop, prefix)}
+  ${stop.note ? `<p class="ssg-stop-meta">${escapeHtml(stop.note)}</p>` : ''}
+  ${stop.caution ? `<p class="ssg-stop-meta">주의 · ${escapeHtml(stop.caution)}</p>` : ''}
+  ${stop.selectionReason ? `<p class="ssg-stop-meta stop-reason">${escapeHtml(stop.selectionReason)}</p>` : ''}
+  <p class="ssg-stop-links">${links.join(' ')}</p>
+</div>`;
+    })
+    .join('');
+  return `<section class="ssg-course ssg-course--${tone}">
+  <div class="ssg-course-head">
+    <h3><span class="ssg-pill ssg-pill--${tone}">${tone === 'route' ? '내 동네 동선' : '서울 인기 코스'}</span>${escapeHtml(title)}</h3>
+    <span class="ssg-course-total">${escapeHtml(course.totalKmLabel)} · ${escapeHtml(course.totalTimeLabel)}</span>
+  </div>
+  <p class="ssg-course-sub">${escapeHtml(course.subtitle)} · 대중교통 기준 · ${escapeHtml(formatTransfers(course.totalTransfers))}${escapeHtml(carLabel)}</p>
+  ${reasonHtml(course, openReason)}
+  ${stopRows}
+</section>`;
+}
+
+function reasonHtml(course, open = true) {
+  const sel = course?.selection;
+  if (!sel) return '';
+  const lines = [];
+  if (sel.method === 'ai-genrank-weighted-slate') {
+    for (const slot of sel.slots ?? []) {
+      const ch = slot.chosen;
+      const run = slot.candidates?.[1];
+      const gr = !ch.genrank
+        ? 'GenRank 순위권 밖(0점 가정)'
+        : `GenRank ${escapeHtml(ch.genrank.categoryName)} ${ch.genrank.rank}위·${ch.genrank.score}점(정규화 ${Number(ch.norm).toFixed(2)}, ${
+            ch.genrank.rankChange > 0
+              ? `▲${ch.genrank.rankChange} 상승`
+              : ch.genrank.rankChange < 0
+                ? `▼${Math.abs(ch.genrank.rankChange)} 하락`
+                : '변동 없음'
+          })`;
+      lines.push(
+        `<p class="reason-line"><b>${escapeHtml(slot.slot)} ${escapeHtml(ch.name)}</b> ${Number(ch.score).toFixed(3)}점 — ${gr}, 적합도 ${escapeHtml(String(ch.fit))}${
+          run ? ` · 2위 ${escapeHtml(run.name)} ${Number(run.score).toFixed(3)}점` : ''
+        }${slot.genrankFlip ? ` · <b>적합도만 볼 때(${escapeHtml(slot.fitOnly.name)})에서 변경</b>` : ''}</p>`,
+      );
+    }
+  } else if (sel.method === 'route-genrank-weighted-combo') {
+    const c = sel.chosen;
+    lines.push(
+      `<p class="reason-line"><b>${escapeHtml(c.names.join(' → '))}</b> ${Number(c.score).toFixed(3)}점 = ${c.totalKm}km − 0.55×적합도 ${c.fitSum} − ${
+        c.slots.length === 3 ? '0.9(3곳)' : '0'
+      } − GenRank 가중 ${Number(c.genrankWeighted).toFixed(3)}(정규화 합 ${Number(c.genrankNormSum).toFixed(3)}, 변동 ${Number(c.momentumSum).toFixed(2)})</p>`,
+    );
+    if (sel.genrankUsed?.length) {
+      lines.push(
+        `<p class="reason-line">반영된 GenRank: ${sel.genrankUsed
+          .map((g) => `${escapeHtml(g.name)} ${escapeHtml(g.categoryName)} ${g.rank}위·${g.score}점 (${formatRankChangeText(g)})`)
+          .join(', ')}</p>`,
+      );
+    } else {
+      lines.push(
+        `<p class="reason-line">이 조합 장소들은 GenRank ${escapeHtml(WEEK)} 순위권 밖이라 정규화 점수 0으로 계산했습니다(추정 값 없음).</p>`,
+      );
+    }
+    if (sel.alternatives?.length) {
+      lines.push(
+        `<p class="reason-line">다음 후보: ${sel.alternatives
+          .slice(0, 2)
+          .map((a) => `${escapeHtml(a.names.join(' → '))} ${Number(a.score).toFixed(3)}점`)
+          .join(' / ')} (후보 ${sel.evaluatedCount}조합 중)</p>`,
+      );
+    }
+  }
+  return `<details class="reason-box" data-reason="${escapeHtml(sel.method)}"${open ? ' open' : ''}><summary>GenRank 가중 계산 근거 (측정 주 ${escapeHtml(WEEK)})</summary>${lines.join(
+    '',
+  )}<p class="reason-formula">${escapeHtml(sel.formula)} · 출처: GenRank.com</p></details>`;
+}
+
+function compareSummaryNote(res) {
+  const c = res.compare;
+  const same = c.kmDiff === 0 && c.minutesDiff === 0;
+  if (same) return '지금 출발지가 바로 서울 인기 코스 권역이라 두 코스의 이동 거리·시간이 같습니다.';
+  return `같은 출발지 기준으로 내 동네 동선 코스가 이동 ${formatMinutes(c.minutesDiff)} · ${formatKm(c.kmDiff)} 짧습니다. 왕복 기준 약 ${formatMinutes(
+    c.roundTripMinutesDiff,
+  )} 차이(추정).`;
+}
+
+/* ── 1. compare/{region}/{profile}/ ─────────── */
+function renderComparePage(dep, prof) {
+  const res = results.get(`${dep.id}:${prof.key}`);
+  if (!res || res.error) return null;
+  const relDir = `compare/${dep.id}/${prof.slug}`;
+  const dirDepth = relDir.split('/').length;
+  const prefix = '../'.repeat(dirDepth);
+  const canonical = `${SITE_ORIGIN}/${relDir}/`;
+  const route = res.route;
+  const ai = res.ai;
+  const diff = res.compare;
+  const title = `${dep.name} 출발 · ${res.profileLabel} 주말 코스 비교 — 갈만한데`;
+  const description =
+    diff.kmDiff === 0 && diff.minutesDiff === 0
+      ? `${dep.name} 출발 ${res.profileLabel}: 내 동네 동선 ${route.totalKmLabel}·${route.totalTimeLabel}와 서울 인기 코스 ${ai.totalKmLabel}·${ai.totalTimeLabel}가 같은 권역입니다. GenRank ${WEEK} 순위 가중 코스·이동 비교.`
+      : `${dep.name} 출발 ${res.profileLabel}: 내 동네 동선 ${route.totalKmLabel}·${route.totalTimeLabel} vs 서울 인기 코스 ${ai.totalKmLabel}·${ai.totalTimeLabel}, 이동 ${diff.minutesDiff}분·${diff.kmDiff}km 차이. GenRank ${WEEK} 가중 선택 근거·캘린더(.ics)·길찾기.`;
+
+  const ics = buildCourseIcs({ result: res, date: BUILD_DATE, pageUrl: canonical });
+  writeFileIn(relDir, 'course.ics', ics);
+  const icsName = icsFileName(res, BUILD_DATE);
+
+  const firstStop = route.stops[0];
+  const dir = directionsLinks(dep, firstStop);
+  const appUrl = appUrlFor(res);
+
+  // 이동 비교표
+  const compareTable = `<div class="ssg-table-wrap"><table class="ssg-table">
+  <thead><tr><th>구분</th><th>내 동네 동선</th><th>서울 인기 코스</th></tr></thead>
+  <tbody>
+    <tr><td><b>경유지</b></td><td>${route.stops.map((s) => escapeHtml(s.name)).join(' → ')}</td><td>${ai.stops.map((s) => escapeHtml(s.name)).join(' → ')}</td></tr>
+    <tr><td><b>총 이동거리</b></td><td>${escapeHtml(route.totalKmLabel)}</td><td>${escapeHtml(ai.totalKmLabel)}</td></tr>
+    <tr><td><b>대중교통 시간</b></td><td>${escapeHtml(route.totalTimeLabel)}</td><td>${escapeHtml(ai.totalTimeLabel)}</td></tr>
+    <tr><td><b>차량 시간</b></td><td>${escapeHtml(formatMinutes(route.totalCarMinutes))}</td><td>${escapeHtml(formatMinutes(ai.totalCarMinutes))}</td></tr>
+    <tr><td><b>환승</b></td><td>${escapeHtml(formatTransfers(route.totalTransfers))}</td><td>${escapeHtml(formatTransfers(ai.totalTransfers))}</td></tr>
+    <tr><td><b>출발지 → 첫 장소</b></td><td>${escapeHtml(formatLegSummary(firstStop.leg))}</td><td>${escapeHtml(formatLegSummary(ai.stops[0].leg))}</td></tr>
+    <tr><td><b>차이(편도)</b></td><td colspan="2">${escapeHtml(compareSummaryNote(res))}</td></tr>
+  </tbody>
+</table></div>`;
+
+  // AI 슬롯 후보 표 (GenRank 가중 선택이 실제로 어떤 값을 썼는지)
+  const aiSlotRows = (ai.selection?.slots ?? [])
+    .map((slot) => {
+      const c = slot.chosen;
+      const run = slot.candidates[1];
+      const gr = c.genrank
+        ? `${escapeHtml(c.genrank.categoryName)} ${c.genrank.rank}위 · ${c.genrank.score}점<br><span class="ssg-small">${escapeHtml(
+            formatRankChangeText(c.genrank),
+          )}</span>`
+        : '순위권 밖(0점)';
+      return `<tr><td data-label="슬롯">${escapeHtml(slot.slot)}</td><td data-label="선택"><b>${escapeHtml(c.name)}</b>${slot.genrankFlip ? ' <span class="ssg-small">(적합도만 볼 때: ' + escapeHtml(slot.fitOnly.name) + ')</span>' : ''}</td><td data-label="GenRank">${gr}</td><td data-label="가중 점수">${Number(c.score).toFixed(3)}점${run ? `<br><span class="ssg-small">2위 ${escapeHtml(run.name)} ${Number(run.score).toFixed(3)}점</span>` : ''}</td><td data-label="후보">${slot.candidates.length}곳</td></tr>`;
+    })
+    .join('');
+  const routeSel = route.selection;
+  const routeAltRows = (routeSel?.alternatives ?? [])
+    .slice(0, 3)
+    .map(
+      (a) =>
+        `<tr><td data-label="다음 후보 조합">${escapeHtml(a.names.join(' → '))}</td><td data-label="이동">${a.totalKm}km · ${a.totalMinutes}분</td><td data-label="점수">${Number(a.score).toFixed(3)}점</td><td data-label="GenRank 가중">${Number(a.genrankWeighted).toFixed(3)}</td></tr>`,
+    )
+    .join('');
+
+  const selectionDetail = `<p class="ssg-small"><b>서울 인기 코스</b> — ${escapeHtml(ai.selection.formula)}. 후보 ${ai.selection.slots.reduce((n, s) => Math.max(n, s.candidates.length), 0)}곳 이내 슬롯 후보 중 점수가 가장 높은 장소를 고릅니다. GenRank ${WEEK} 스냅샷(${escapeHtml(
+    snapshot.meta?.collectedAt ?? '-',
+  )} 수집, API v2)의 순위·점수·이전 순위를 실제 입력으로 씁니다.</p>
+<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+  <thead><tr><th>슬롯</th><th>선택</th><th>GenRank (측정 주 ${escapeHtml(WEEK)})</th><th>가중 점수</th><th>후보</th></tr></thead>
+  <tbody>${aiSlotRows}</tbody>
+</table></div>
+<p class="ssg-small"><b>내 동네 동선</b> — ${escapeHtml(routeSel.formula)}. 예산 ${routeSel.budget.minKm}~${routeSel.budget.maxKm}km · ${routeSel.budget.minMinutes}~${routeSel.budget.maxMinutes}분 안의 ${routeSel.evaluatedCount}개 조합 중 가장 낮은 점수입니다. 선택 조합 점수 <b>${Number(
+    routeSel.chosen.score,
+  ).toFixed(3)}점</b> = ${routeSel.chosen.totalKm}km − 0.55×적합도 ${routeSel.chosen.fitSum} − ${
+    routeSel.chosen.slots.length === 3 ? '0.9(3곳)' : '0'
+  } − GenRank 가중 ${Number(routeSel.chosen.genrankWeighted).toFixed(3)}.</p>
+${
+  routeAltRows
+    ? `<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide"><thead><tr><th>다음 후보 조합</th><th>이동</th><th>점수</th><th>GenRank 가중</th></tr></thead><tbody>${routeAltRows}</tbody></table></div>`
+    : ''
+}
+<p class="ssg-small">GenRank 가중치 없이 프로필 적합도만 볼 때와 선택이 달라진 칸: ${
+    ai.selection.genrankFlips.length
+      ? ai.selection.genrankFlips
+          .map((f) => `${escapeHtml(f.slot)} ${escapeHtml(f.fitOnly.name)} → ${escapeHtml(f.chosen.name)}`)
+          .join(' · ')
+      : '없음'
+  }. <a href="${prefix}findings/#genrank-weight-flips">이번 주 15칸 중 바뀐 칸 리포트</a></p>`;
+
+  // 다른 조건 링크
+  const otherProfiles = PROFILES.filter((p) => p.slug !== prof.slug)
+    .map((p) => {
+      const r = results.get(`${dep.id}:${p.key}`);
+      return `<a class="ssg-card" href="${prefix}compare/${dep.id}/${p.slug}/"><b>${escapeHtml(r.profileLabel)}</b><span>${escapeHtml(
+        r.route.totalKmLabel,
+      )} · ${escapeHtml(r.route.totalTimeLabel)} vs ${escapeHtml(r.ai.totalKmLabel)}</span></a>`;
+    })
+    .join('');
+  const otherDepartures = catalog.departures
+    .filter((d) => d.id !== dep.id)
+    .map((d) => {
+      const r = results.get(`${d.id}:${prof.key}`);
+      return `<a class="ssg-card" href="${prefix}compare/${d.id}/${prof.slug}/"><b>${escapeHtml(d.name)} 출발</b><span>${escapeHtml(
+        r.route.totalKmLabel,
+      )} · ${escapeHtml(r.route.totalTimeLabel)} vs ${escapeHtml(r.ai.totalKmLabel)}</span></a>`;
+    })
+    .join('');
+
+  const primaryCat = 'places-travel-attractions';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: 'ko-KR',
+    isPartOf: { '@type': 'WebSite', name: '갈만한데', url: `${SITE_ORIGIN}/` },
+    about: [route.stops[0]?.name, ai.stops[0]?.name].filter(Boolean),
+  };
+
+  const body = `<section class="ssg-hero">
+  <p class="ssg-kicker">출발지 기준 주말 코스 비교 · 측정 주 ${escapeHtml(WEEK)} · GenRank.com API v2</p>
+  <h1>${escapeHtml(dep.name)} 출발 · ${escapeHtml(res.profileLabel)}<br>내 동네 동선 vs 서울 인기 코스</h1>
+  <p>금요일 밤 9시, 내일 갈 곳 정하는 부모님을 위한 출발지 기준 주말 코스 비교. 같은 출발지(${escapeHtml(
+    dep.name,
+  )}) 기준으로 두 코스를 이동 거리·시간·장소 순위까지 나란히 비교합니다.</p>
+  <p><b>${escapeHtml(route.totalKmLabel)} · ${escapeHtml(route.totalTimeLabel)}(내 동네 동선)</b> vs <b>${escapeHtml(
+    ai.totalKmLabel,
+  )} · ${escapeHtml(ai.totalTimeLabel)}(서울 인기 코스)</b> — ${escapeHtml(compareSummaryNote(res))}</p>
+  <div class="ssg-cta-row">
+    <a class="ssg-cta ssg-cta--primary" href="${escapeHtml(appUrl)}">앱에서 지도로 보기 (조건 저장)</a>
+    <a class="ssg-cta" href="./course.ics" download="${escapeHtml(icsName)}">캘린더에 추가 (.ics · ${escapeHtml(SATURDAY.date)} 토요일 10:00~16:00)</a>
+    <a class="ssg-cta" href="${prefix}findings/">데이터 발견 ${findingsData.findings.length}건</a>
+    <a class="ssg-cta" href="${escapeHtml(editionUrl(WEEK, primaryCat))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} 관광 명소 에디션</a>
+  </div>
+</section>
+
+<section class="ssg-section">
+  <h2>이동 비교표 — ${escapeHtml(dep.name)} 출발 · ${escapeHtml(res.profileLabel)}</h2>
+  ${compareTable}
+  <p class="ssg-small">이동 시간은 직선거리를 도로 거리(×1.32)로 환산한 추정치이며 대중교통 ${'5 + 2.7×도로km'}분, 도보 14분/km, 차량 3 + 1.9×도로km분입니다. 주말 교통·대기 시간은 반영하지 않았습니다.</p>
+</section>
+
+<section class="ssg-section">
+  <h2>코스 타임라인</h2>
+  <div class="ssg-two">
+    ${courseBlockHtml(route, res, { prefix, openReason: true })}
+    ${courseBlockHtml(ai, res, { prefix, openReason: true })}
+  </div>
+</section>
+
+<section class="ssg-section">
+  <h2>GenRank ${escapeHtml(WEEK)} 가중 선택 근거 — API 응답이 코스 계산에 들어간 곳</h2>
+  ${selectionDetail}
+</section>
+
+<section class="ssg-section">
+  <h2>이 코스로 바로 하기</h2>
+  <div class="ssg-cta-row">
+    <a class="ssg-cta ssg-cta--primary" href="./course.ics" download="${escapeHtml(icsName)}">캘린더(.ics) — ${escapeHtml(SATURDAY.startLabel)}~${escapeHtml(SATURDAY.endLabel)}</a>
+    <a class="ssg-cta" href="${escapeHtml(dir.naver)}" target="_blank" rel="noopener noreferrer">출발지 → ${escapeHtml(firstStop.name)} 네이버지도 길찾기</a>
+    <a class="ssg-cta" href="${escapeHtml(dir.kakao)}" target="_blank" rel="noopener noreferrer">카카오맵 길찾기</a>
+    <a class="ssg-cta" href="${escapeHtml(dir.google)}" target="_blank" rel="noopener noreferrer">구글맵 길찾기</a>
+    <a class="ssg-cta" href="${escapeHtml(appUrl)}">동행에게 보낼 링크 (조건 URL)</a>
+  </div>
+  <p class="ssg-small">.ics 일정에는 토요일 오전 10:00~오후 4:00, 장소·코스 메모, GenRank ${escapeHtml(WEEK)} 출처가 들어갑니다. 장소 좌표·이동 시간은 추정치입니다.</p>
+</section>
+
+<section class="ssg-section">
+  <h2>다른 조건으로 비교하기</h2>
+  <h3>${escapeHtml(dep.name)} 출발 · 다른 동행/연령</h3>
+  <div class="ssg-cards">${otherProfiles}</div>
+  <h3>${escapeHtml(res.profileLabel)} · 다른 출발지</h3>
+  <div class="ssg-cards">${otherDepartures}</div>
+  <p class="ssg-small"><a href="${prefix}">갈만한데 홈</a> · <a href="${prefix}findings/">측정 주 ${escapeHtml(WEEK)} 데이터 발견 전체 리포트</a> · 출처 <a href="${escapeHtml(editionUrl(WEEK, primaryCat))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} 에디션</a></p>
+</section>`;
+
+  return { html: standalonePage({ title, description, canonical, prefix, active: 'compare', body, jsonLd }), relDir, canonical };
+}
+
+/* ── 2. place/{slug}/ ───────────────────────── */
+function renderPlacePage(meta) {
+  const { place, badges, slug, placeId } = meta;
+  const relDir = `place/${slug}`;
+  const prefix = '../../';
+  const canonical = meta.placeUrl;
+  const topBadge = [...badges].sort((a, b) => a.rank - b.rank)[0];
+  const title = `${place.name} — GenRank ${WEEK} ${catShort(topBadge.categoryKey)} ${topBadge.rank}위 · 갈만한데`;
+  const description = `${place.name}(${place.category} · ${place.area})은 GenRank ${WEEK} ${topBadge.categoryName} ${topBadge.rank}위(점수 ${topBadge.score}). 지난주 ${topBadge.previousRank ?? '-'}위 대비 변동, 6개 대표 출발지에서 거리·이동 시간, 이 장소가 들어가는 주말 코스를 정리했습니다.`;
+
+  const badgeRows = badges
+    .map((g) => {
+      const diff = Number.isFinite(g.previousRank) ? g.previousRank - g.rank : null;
+      const movement = diff === null ? '-' : diff > 0 ? `▲${diff}` : diff < 0 ? `▼${Math.abs(diff)}` : '변동 없음';
+      return `<tr>
+  <td data-label="카테고리">${escapeHtml(g.categoryName)}</td>
+  <td data-label="이번 주"><b>${g.rank}위</b></td>
+  <td data-label="점수">${g.score ?? '-'}점</td>
+  <td data-label="지난주">${g.previousRank ?? '-'}위</td>
+  <td data-label="변동">${movement}</td>
+  <td data-label="원문 에디션"><a href="${escapeHtml(editionUrl(WEEK, g.categoryKey))}" target="_blank" rel="noopener noreferrer">${escapeHtml(WEEK)} ${escapeHtml(catShort(g.categoryKey))} 에디션</a></td>
+</tr>`;
+    })
+    .join('');
+
+  // 6개 대표 출발지에서 거리·시간
+  const depRows = catalog.departures
+    .map((d) => {
+      const leg = estimateLeg(d, { lat: place.lat, lng: place.lng });
+      return `<tr><td data-label="출발지">${escapeHtml(d.name)}</td><td data-label="직선거리">${round1(haversineKm(d, place))}km</td><td data-label="도로 환산">${leg.km}km</td><td data-label="대중교통/도보">${
+        leg.mode === '도보' ? `도보 ${leg.minutes}분` : `대중교통 ${leg.transitMinutes}분`
+      }</td><td data-label="차량">${Number.isFinite(leg.carMinutes) ? `차량 ${leg.carMinutes}분` : '-'}</td><td data-label="환승">${leg.transfers ? `${leg.transfers}회` : '없음'}</td></tr>`;
+    })
+    .join('');
+
+  // 이 장소가 들어가는 코스 (30개 compare 결과 스캔)
+  const occurrences = [];
+  for (const dep of catalog.departures) {
+    for (const prof of PROFILES) {
+      const res = results.get(`${dep.id}:${prof.key}`);
+      if (!res || res.error) continue;
+      res.route.stops.forEach((s) => {
+        if (s.placeId !== placeId) return;
+        occurrences.push({
+          kind: 'route',
+          label: '내 동네 동선',
+          departure: dep.name,
+          profile: res.profileLabel,
+          slot: s.slot,
+          href: `${prefix}compare/${dep.id}/${prof.slug}/`,
+          detail: s.leg ? formatLegSummary(s.leg) : '',
+        });
+      });
+      res.ai?.stops.forEach((s, idx) => {
+        if (s.placeId !== placeId) return;
+        const slotInfo = res.ai.selection?.slots?.[idx];
+        occurrences.push({
+          kind: 'ai',
+          label: '서울 인기 코스',
+          departure: dep.name,
+          profile: res.profileLabel,
+          slot: s.slot,
+          href: `${prefix}compare/${dep.id}/${prof.slug}/`,
+          detail: slotInfo
+            ? `GenRank 가중 ${Number(slotInfo.chosen.score).toFixed(3)}점${
+                slotInfo.genrankFlip ? ` (적합도만 볼 때 ${slotInfo.fitOnly.name}과 교체)` : ''
+              }`
+            : '',
+        });
+      });
+    }
+  }
+  const occRows = occurrences.length
+    ? occurrences
+        .map(
+          (o) =>
+            `<tr><td data-label="구분">${o.kind === 'route' ? '<span class="ssg-pill ssg-pill--route">내 동네 동선</span>' : '<span class="ssg-pill ssg-pill--ai">서울 인기 코스</span>'}</td><td data-label="출발지">${escapeHtml(
+              o.departure,
+            )}</td><td data-label="동행/연령">${escapeHtml(o.profile)}</td><td data-label="슬롯">${escapeHtml(o.slot)}</td><td data-label="근거">${escapeHtml(o.detail)}</td><td data-label="비교 페이지"><a href="${o.href}">비교 페이지</a></td></tr>`,
+        )
+        .join('')
+    : '<tr><td colspan="6">현재 조건(6개 대표 출발지 × 5개 프로필)의 코스에는 들어가지 않았습니다.</td></tr>';
+
+  const profileNotes = ['toddler', 'young', 'older', 'couple', 'friends']
+    .map((k) => {
+      const p = place.profiles?.[k];
+      if (!p) return null;
+      return `<tr><td>${escapeHtml(k)}</td><td>적합도 ${p.fit ?? '-'}</td><td>${escapeHtml(p.note ?? '')}</td></tr>`;
+    })
+    .filter(Boolean)
+    .join('');
+
+  const entity = entityUrl(slug);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristAttraction',
+    name: place.name,
+    description,
+    url: canonical,
+    address: { '@type': 'PostalAddress', addressCountry: 'KR', streetAddress: place.area },
+    geo: { '@type': 'GeoCoordinates', latitude: place.lat, longitude: place.lng },
+    sameAs: [entity],
+  };
+
+  const body = `<section class="ssg-hero">
+  <p class="ssg-kicker">GenRank ${escapeHtml(WEEK)} 매칭 장소 · 출처 GenRank.com API v2</p>
+  <h1>${escapeHtml(place.name)} <span class="ssg-badge">${escapeHtml(catShort(topBadge.categoryKey))} ${topBadge.rank}위 · ${topBadge.score}점</span></h1>
+  <p>${escapeHtml(place.category)} · ${escapeHtml(place.area)} · ${escapeHtml(place.region)}. GenRank ${escapeHtml(
+    WEEK,
+  )} 주간 순위에서 ${badges.length}개 카테고리에 매칭된 장소입니다. 지난주 ${topBadge.previousRank ?? '-'}위 → 이번 주 ${topBadge.rank}위.</p>
+  <div class="ssg-cta-row">
+    <a class="ssg-cta ssg-cta--primary" href="${escapeHtml(entity)}" target="_blank" rel="noopener noreferrer">GenRank.com 원문 장소 페이지 (/ko-kr/e/${escapeHtml(slug)})</a>
+    <a class="ssg-cta" href="${escapeHtml(editionUrl(WEEK, topBadge.categoryKey))}" target="_blank" rel="noopener noreferrer">${escapeHtml(WEEK)} ${escapeHtml(catShort(topBadge.categoryKey))} 에디션</a>
+    <a class="ssg-cta" href="${prefix}findings/">데이터 발견 리포트</a>
+    <a class="ssg-cta" href="${prefix}compare/sangdo/family-young/">상도동 대표 비교</a>
+  </div>
+</section>
+
+<section class="ssg-section">
+  <h2>GenRank ${escapeHtml(WEEK)} 순위 — 순위·점수·지난주 변동</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>카테고리</th><th>이번 주</th><th>점수</th><th>지난주</th><th>변동</th><th>원문 에디션</th></tr></thead>
+    <tbody>${badgeRows}</tbody>
+  </table></div>
+  <p class="ssg-small">원문 장소 페이지: <a href="${escapeHtml(entity)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entity)}</a> · 점수·순위·지난주 순위는 GenRank.com API v2 응답 값 그대로입니다(측정 주 ${escapeHtml(
+    WEEK,
+  )}, 주 시작 ${escapeHtml(WEEK_START ?? '-')}, 수집 ${escapeHtml(formatKstDateTime(snapshot.meta?.collectedAtTime ?? ''))}).</p>
+</section>
+
+<section class="ssg-section">
+  <h2>6개 대표 출발지에서 거리·이동 시간</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>출발지</th><th>직선거리</th><th>도로 환산</th><th>대중교통/도보</th><th>차량</th><th>환승</th></tr></thead>
+    <tbody>${depRows}</tbody>
+  </table></div>
+  <p class="ssg-small">직선거리 Haversine · 도로 거리 = 직선×1.32 · 대중교통 = 5 + 2.7×도로km분 · 도보 = 14분/km(직선 0.9km 미만) · 차량 = 3 + 1.9×도로km분 (모두 추정).</p>
+</section>
+
+<section class="ssg-section">
+  <h2>이 장소가 들어가는 코스 (${occurrences.length}개 조건)</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>구분</th><th>출발지</th><th>동행/연령</th><th>슬롯</th><th>근거</th><th>비교 페이지</th></tr></thead>
+    <tbody>${occRows}</tbody>
+  </table></div>
+  <p class="ssg-small">서울 인기 코스는 프로필·슬롯 후보 중 GenRank 가중 점수(0.1×적합도 + 1.0×GenRank 정규화 점수 + 0.05×변동 가중)가 가장 높은 장소를 고릅니다. 내 동네 동선은 출발지 반경 ${escapeHtml(
+    String(catalog.routeMaxKm ?? 3),
+  )}km 안에서 총 이동·적합도·GenRank 가중 점수의 조합으로 고릅니다.</p>
+</section>
+
+<section class="ssg-section">
+  <h2>장소 메모·주의</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table">
+    <thead><tr><th>프로필</th><th>적합도</th><th>한 줄 이유</th></tr></thead>
+    <tbody>${profileNotes || '<tr><td colspan="3">-</td></tr>'}</tbody>
+  </table></div>
+  <p class="ssg-small">주의 · ${escapeHtml(place.caution ?? '-')}</p>
+</section>
+
+<section class="ssg-section">
+  <h2>다른 GenRank ${escapeHtml(WEEK)} 매칭 장소</h2>
+  <div class="ssg-links">${matchedPlaceIds
+    .filter((id) => id !== placeId)
+    .map((id) => `<a class="ssg-chip" href="${prefix}place/${placeMeta.get(id).slug}/">${escapeHtml(placeMeta.get(id).place.name)}</a>`)
+    .join('')}</div>
+</section>`;
+
+  return { html: standalonePage({ title, description, canonical, prefix, active: 'place', body, jsonLd }), relDir, canonical };
+}
+
+/* ── 3. findings/index.html ─────────────────── */
+function renderFindingsPage() {
+  const prefix = '../';
+  const canonical = `${SITE_ORIGIN}/findings/`;
+  const title = `데이터 발견 ${findingsData.findings.length}건 — 측정 주 ${WEEK} GenRank 명소 vs 출발지 기준 주말 코스 · 갈만한데`;
+  const description = `GenRank ${WEEK} 관광·문화·쇼핑 상위 명소의 출발지별 30분 도달률, 서울 인기 코스와 내 동네 동선의 평균 이동 시간 차이, 반경 3km 안 명소 비율, GenRank 가중으로 선택이 바뀐 코스 칸 ${findingsData.findings.find((f) => f.id === 'genrank-weight-flips')?.flips?.length ?? 0}칸을 실제 계산식·표본과 함께 정리했습니다.`;
+
+  const tables = (t) => {
+    if (!t?.rows?.length) return '';
+    return `<div class="ssg-table-wrap"><table class="ssg-table${t.columns.length >= 4 ? ' ssg-table--wide' : ''}"><thead><tr>${t.columns
+      .map((c) => `<th>${escapeHtml(c)}</th>`)
+      .join('')}</tr></thead><tbody>${t.rows
+      .map((r) => `<tr>${r.cells.map((c, i) => `<td data-label="${escapeHtml(t.columns[i] ?? '')}">${i === 0 ? `<b>${escapeHtml(c)}</b>` : escapeHtml(c)}</td>`).join('')}</tr>`)
+      .join('')}</tbody></table></div>`;
+  };
+
+  const sections = findingsData.findings
+    .map((f) => {
+      const extra = [];
+      if (f.id === 'reach-30min') {
+        extra.push(
+          `<h3>표본 장소 ${f.places.length}곳 (GenRank ${escapeHtml(WEEK)} 관광·문화·쇼핑 10위 안, 카탈로그 매칭)</h3>
+<div class="ssg-links">${f.places
+            .map((p) => {
+              const meta = placeMeta.get(p.placeId);
+              return meta?.placePath
+                ? `<a class="ssg-chip" href="../${meta.placePath}">${escapeHtml(p.name)} · ${p.categoryShort} ${p.rank}위</a>`
+                : `<a class="ssg-chip" href="${escapeHtml(p.editionHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)} · ${p.categoryShort} ${p.rank}위</a>`;
+            })
+            .join('')}</div>`,
+        );
+      }
+      if (f.id === 'course-time-gap') {
+        extra.push(
+          `<h3>프로필별 출발지 행 — 아이랑 · 유치·초등저 (5~9세)</h3>
+${tables({
+            columns: ['출발지', '내 동네 동선', '서울 인기 코스', '차이(편도)'],
+            rows: f.table.rows,
+          })}`,
+        );
+      }
+      if (f.id === 'genrank-weight-flips') {
+        extra.push(
+          `<h3>이번 주 상위 10위권 매칭 ${f.top10Count}곳 중 ${f.movers.length}곳 순위 변동 (지난주 → 이번 주)</h3>
+${tables(f.moversTable)}
+<h3>가중치로 바뀐 ${f.flips.length}칸 — 적합도만 볼 때 vs GenRank 가중</h3>
+${tables(f.table)}`,
+        );
+      }
+      return `<section class="ssg-finding" id="${escapeHtml(f.id)}">
+  <h2>${escapeHtml(f.title)}</h2>
+  <p class="ssg-stat">${escapeHtml(f.stat)}</p>
+  <p class="ssg-p">${escapeHtml(f.headline)}</p>
+  <p class="ssg-p">${escapeHtml(f.summary)}</p>
+  ${tables(f.table)}
+  ${extra.join('\n')}
+  <p class="ssg-small"><b>계산식</b> ${escapeHtml(f.formula)}</p>
+  <p class="ssg-small"><b>표본</b> ${escapeHtml(f.sample)} · 측정 주 <b>${escapeHtml(f.week)}</b></p>
+</section>`;
+    })
+    .join('\n');
+
+  const editionLinks = GENRANK_CATEGORIES.map(
+    (c) =>
+      `<a class="ssg-chip" href="${escapeHtml(editionUrl(WEEK, c.key))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} ${escapeHtml(c.name)} 에디션</a>`,
+  ).join('');
+
+  const body = `<section class="ssg-hero">
+  <p class="ssg-kicker">데이터 발견 리포트 · 측정 주 ${escapeHtml(WEEK)} · GenRank.com API v2 · ${escapeHtml(snapshot.meta?.collectedAt ?? '-')} 수집</p>
+  <h1>이 서비스가 아니면 알 수 없던 사실 ${findingsData.findings.length}가지</h1>
+  <p>GenRank ${escapeHtml(WEEK)} 주간 순위 스냅샷(관광·문화·쇼핑 각 top 50, API v2 실데이터)과 대표 출발지 6곳(상도동·서울역·강남역·홍대입구·판교역·수원역) 좌표, 카탈로그 장소 ${Object.keys(
+    catalog.places,
+  ).length}곳으로 스크립트가 직접 계산한 값만 담았습니다. 모든 숫자는 <code>src/lib/findings.js</code>의 <code>computeFindings()</code> 결과이며 하드코딩하지 않았습니다.</p>
+  <div class="ssg-cta-row">
+    <a class="ssg-cta ssg-cta--primary" href="../">앱에서 출발지 바꿔 보기</a>
+    <a class="ssg-cta" href="../compare/sangdo/family-young/">상도동 대표 비교 페이지</a>
+    <a class="ssg-cta" href="../findings/">이 리포트 (${escapeHtml(WEEK)})</a>
+  </div>
+  <div class="ssg-links">${editionLinks}</div>
+</section>
+
+<section class="ssg-section">
+  <h2>발견 요약</h2>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide">
+    <thead><tr><th>#</th><th>발견</th><th>실수치</th><th>표본</th></tr></thead>
+    <tbody>${findingsData.findings
+      .map(
+        (f, i) =>
+          `<tr><td data-label="#">${i + 1}</td><td data-label="발견"><a href="#${escapeHtml(f.id)}">${escapeHtml(f.title)}</a></td><td data-label="실수치"><b>${escapeHtml(
+            f.stat,
+          )}</b></td><td data-label="표본">${escapeHtml(f.sample.split('×')[0].trim())}</td></tr>`,
+      )
+      .join('')}</tbody>
+  </table></div>
+</section>
+
+<section class="ssg-section">
+  ${sections}
+</section>
+
+<section class="ssg-section">
+  <h2>재현 방법</h2>
+  <p class="ssg-small"><code>npm ci &amp;&amp; npm run build</code> → <code>node scripts/prerender.mjs</code>가 이 페이지를 다시 계산합니다. <code>npm test</code>에서 <code>tests/ssg-v2.test.mjs</code>가 발견 수치·표본·측정 주·GenRank 링크를 검증합니다.</p>
+  <p class="ssg-small">측정 주 ${escapeHtml(WEEK)} · 주 시작 ${escapeHtml(WEEK_START ?? '-')} · 수집 시각 ${escapeHtml(
+    snapshot.meta?.collectedAtTime ? formatKstDateTime(snapshot.meta.collectedAtTime) : snapshot.meta?.collectedAt ?? '-',
+  )} · API 버전 ${escapeHtml(snapshot.meta?.apiVersion ?? 'v2')} · 방법론 ${escapeHtml(snapshot.meta?.methodologyVersion ?? '-')}</p>
+</section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Report',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: 'ko-KR',
+    datePublished: snapshot.meta?.collectedAt ?? WEEK_START,
+  };
+  return { html: standalonePage({ title, description, canonical, prefix, active: 'findings', body, jsonLd }), relDir: 'findings', canonical };
+}
+
+/* ── 4. 홈 docs/index.html 주입 ─────────────── */
+const defaultRes = results.get('sangdo:family:young');
+
+function homeResultHtml(res) {
+  const route = res.route;
+  const ai = res.ai;
+  const firstStop = route.stops[0];
+  const dir = directionsLinks(res.departure, firstStop);
+  const icsName = icsFileName(res, BUILD_DATE);
+  return `<div class="action-bar" aria-label="이 코스로 바로 하기">
+  <a class="action-btn action-btn--primary" href="./calendar/sangdo-family-young.ics" download="${escapeHtml(icsName)}">캘린더에 추가 (.ics)</a>
+  <span class="action-group"><span>출발지 → ${escapeHtml(firstStop.name)} 길찾기</span>
+    <a href="${escapeHtml(dir.naver)}" target="_blank" rel="noopener noreferrer">네이버지도</a>
+    <a href="${escapeHtml(dir.kakao)}" target="_blank" rel="noopener noreferrer">카카오맵</a>
+    <a href="${escapeHtml(dir.google)}" target="_blank" rel="noopener noreferrer">구글맵</a>
+  </span>
+  <a class="action-btn" href="${escapeHtml(appUrlFor(res))}">동행에게 보낼 링크</a>
+</div>
+<section class="compare" aria-label="이동 비교">
+  <div class="compare-row"><span class="course-key course-key--route"></span><span class="cmp-name">내 동네 동선</span><span class="cmp-val">${escapeHtml(
+    route.totalKmLabel,
+  )} · ${escapeHtml(route.totalTimeLabel)}</span></div>
+  <div class="compare-row"><span class="course-key course-key--ai"></span><span class="cmp-name">서울 인기 코스</span><span class="cmp-val">${escapeHtml(
+    ai.totalKmLabel,
+  )} · ${escapeHtml(ai.totalTimeLabel)}</span></div>
+  <p class="compare-note">${escapeHtml(compareSummaryNote(res))}</p>
+</section>
+${staticCourseHtml(route, prefixFor(''), './')}
+${staticCourseHtml(ai, prefixFor(''), './')}
+<p class="result-note">이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 조건을 바꾸면 자바스크립트가 지도와 타임라인을 다시 그립니다.</p>`;
+}
+
+function staticCourseHtml(course, prefix, _base) {
+  const tone = course.kind;
+  const stopRows = course.stops
+    .map((stop, index) => {
+      const meta = placeMeta.get(stop.placeId);
+      const links = [];
+      if (meta?.placePath) links.push(`<a href="${prefix}${meta.placePath}">장소 페이지</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.naver)}" target="_blank" rel="noopener">네이버지도</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.kakao)}" target="_blank" rel="noopener">카카오맵</a>`);
+      links.push(`<a href="${escapeHtml(stop.mapLinks.google)}" target="_blank" rel="noopener">구글맵</a>`);
+      const slug = stop.genrankSlug ?? meta?.slug;
+      if (slug) links.push(`<a href="${escapeHtml(entityUrl(slug))}" target="_blank" rel="noopener noreferrer">GenRank.com</a>`);
+      return `<li class="tl-stop tl-stop--${tone}">
+  <span class="tl-dot tl-dot--num" aria-hidden="true">${index + 1}</span>
+  <div class="tl-text">
+    <div class="stop-head"><span class="stop-slot">${escapeHtml(stop.slot)}</span><h3>${escapeHtml(stop.name)}</h3></div>
+    <p class="stop-meta">${escapeHtml(stop.category)} · ${escapeHtml(stop.area)} ${badgesHtml(stop, prefix, { includeEntity: false })}</p>
+    <p class="leg-main">${escapeHtml(stop.fromLabel)}에서 ${escapeHtml(formatLegSummary(stop.leg))}</p>
+    ${stop.note ? `<p class="stop-note">${escapeHtml(stop.note)}</p>` : ''}
+    ${stop.caution ? `<p class="stop-caution"><b>주의</b> ${escapeHtml(stop.caution)}</p>` : ''}
+    ${stop.selectionReason ? `<p class="stop-reason">${escapeHtml(stop.selectionReason)}</p>` : ''}
+    <p class="stop-links">${links.join(' ')}</p>
+  </div>
+</li>`;
+    })
+    .join('');
+  return `<section class="course course--${tone}" aria-label="${escapeHtml(course.title)}">
+  <header class="course-head">
+    <div class="course-title-row"><span class="course-key course-key--${tone}" aria-hidden="true"></span><h2>${escapeHtml(course.title)}</h2></div>
+    <p class="course-total">${escapeHtml(course.totalKmLabel)} · ${escapeHtml(course.totalTimeLabel)}</p>
+    <p class="course-sub">${escapeHtml(course.subtitle)}</p>
+    <p class="course-meta">대중교통 기준 · ${escapeHtml(formatTransfers(course.totalTransfers))}${Number.isFinite(course.totalCarMinutes) ? ` · 차량 ${escapeHtml(formatMinutes(course.totalCarMinutes))}` : ''}</p>
+  </header>
+  ${reasonHtml(course, true)}
+  <ol class="timeline timeline--${tone}">${stopRows}</ol>
+</section>`;
+}
+
+function findingsBlockHtml(data) {
+  const items = data.findings
+    .map(
+      (f, i) => `<div class="ssg-block">
+  <h3 class="ssg-h3">${i + 1}. ${escapeHtml(f.title)}</h3>
+  <p class="ssg-stat">${escapeHtml(f.stat)}</p>
+  <p class="ssg-p">${escapeHtml(f.summary)}</p>
+  <p class="ssg-small"><b>계산식</b> ${escapeHtml(f.formula)}</p>
+  <p class="ssg-small"><b>표본</b> ${escapeHtml(f.sample)} · 측정 주 <b>${escapeHtml(f.week)}</b></p>
+  <p class="ssg-small"><a href="./findings/#${escapeHtml(f.id)}">전체 리포트에서 표·근거 보기 →</a></p>
+</div>`,
+    )
+    .join('');
+  return `<div class="ssg-block">
+  <h2 class="ssg-h2">이번 주 데이터 발견 ${data.findings.length}건 — 이 서비스가 아니면 알 수 없던 사실</h2>
+  <p class="ssg-sub">GenRank ${escapeHtml(WEEK)} API v2 스냅샷과 6개 대표 출발지 좌표로 계산한 값 · <a href="./findings/">전체 리포트</a> · <a href="${escapeHtml(
+    editionUrl(WEEK, 'places-travel-attractions'),
+  )}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} 에디션</a></p>
+  ${items}
+</div>`;
+}
+
+function homeSsgHtml() {
+  const places = matchedPlaceIds
+    .map((id) => {
+      const m = placeMeta.get(id);
+      const b = m.badges[0];
+      return `<a class="ssg-card" href="./${m.placePath}"><b>${escapeHtml(m.place.name)}</b><span>GenRank ${escapeHtml(catShort(b.categoryKey))} ${b.rank}위 · ${b.score}점 · 지난주 ${b.previousRank ?? '-'}위</span></a>`;
+    })
+    .join('');
+  const compareLinks = catalog.departures
+    .map((dep) => {
+      const cards = PROFILES.map((prof) => {
+        const r = results.get(`${dep.id}:${prof.key}`);
+        return `<a class="ssg-card" href="./compare/${dep.id}/${prof.slug}/"><b>${escapeHtml(r.profileLabel)}</b><span>${escapeHtml(
+          r.route.totalKmLabel,
+        )}·${escapeHtml(r.route.totalTimeLabel)} vs ${escapeHtml(r.ai.totalKmLabel)}·${escapeHtml(r.ai.totalTimeLabel)}</span></a>`;
+      }).join('');
+      return `<h3 class="ssg-h3">${escapeHtml(dep.name)} 출발</h3><div class="ssg-cards">${cards}</div>`;
+    })
+    .join('');
+  const editions = GENRANK_CATEGORIES.map(
+    (c) =>
+      `<a class="ssg-chip" href="${escapeHtml(editionUrl(WEEK, c.key))}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(WEEK)} ${escapeHtml(c.name)} 에디션</a>`,
+  ).join('');
+  return `${findingsBlockHtml(findingsData)}
+<div class="ssg-block">
+  <h2 class="ssg-h2">기본 조건 코스 요약 — ${escapeHtml(defaultRes.departure.name)} 출발 · ${escapeHtml(defaultRes.profileLabel)}</h2>
+  <table class="ssg-table">
+    <thead><tr><th>코스</th><th>경유지</th><th>이동</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ssg-pill ssg-pill--route">내 동네 동선</span></td><td>${defaultRes.route.stops
+        .map((s) => escapeHtml(s.name))
+        .join(' → ')}</td><td>${escapeHtml(defaultRes.route.totalKmLabel)} · ${escapeHtml(defaultRes.route.totalTimeLabel)}</td></tr>
+      <tr><td><span class="ssg-pill ssg-pill--ai">서울 인기 코스</span></td><td>${defaultRes.ai.stops
+        .map((s) => escapeHtml(s.name))
+        .join(' → ')}</td><td>${escapeHtml(defaultRes.ai.totalKmLabel)} · ${escapeHtml(defaultRes.ai.totalTimeLabel)}</td></tr>
+    </tbody>
+  </table>
+  <p class="ssg-small">${escapeHtml(compareSummaryNote(defaultRes))} · <a href="./compare/sangdo/family-young/">이 조건 전체 비교 페이지</a> · <a href="./compare/sangdo/family-young/course.ics" download>캘린더(.ics)</a></p>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">GenRank ${escapeHtml(WEEK)} API에 실제 매칭된 장소 ${matchedPlaceIds.length}곳</h2>
+  <p class="ssg-sub">순위·점수·지난주 변동은 GenRank.com API v2 응답 값 그대로이며, 누르면 장소별 상세 페이지(원문 /ko-kr/e/&#123;slug&#125; 링크 포함)로 갑니다.</p>
+  <div class="ssg-cards">${places}</div>
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">출발지 6곳 × 동행·연령 5종 — 코스 비교 페이지 ${catalog.departures.length * PROFILES.length}개</h2>
+  <p class="ssg-sub">각 페이지에 이동 비교표·코스 타임라인·GenRank 가중 선택 근거·.ics·길찾기 링크가 정적으로 들어 있습니다.</p>
+  ${compareLinks}
+</div>
+<div class="ssg-block">
+  <h2 class="ssg-h2">GenRank.com 출처 — 측정 주 ${escapeHtml(WEEK)}</h2>
+  <div class="ssg-links">${editions}</div>
+  <p class="ssg-small">측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 수집 ${escapeHtml(
+    snapshot.meta?.collectedAtTime ? formatKstDateTime(snapshot.meta.collectedAtTime) : snapshot.meta?.collectedAt ?? '-',
+  )} · API v2 · 방법론 ${escapeHtml(snapshot.meta?.methodologyVersion ?? '-')} · <a href="./findings/">데이터 발견 전체 리포트</a></p>
+</div>`;
+}
+
+function injectHome() {
+  let html = readFileSync(join(docsDir, 'index.html'), 'utf8');
+  const teaser = renderFindingsTeaser(findingsData, { base: './' });
+  if (!html.includes('<!-- SSG_FINDINGS_TEASER -->')) {
+    throw new Error('docs/index.html에 SSG_FINDINGS_TEASER 자리표시자가 없습니다');
+  }
+  html = html.replace('<!-- SSG_FINDINGS_TEASER -->', teaser);
+  const resultRe = /(<div id="result" class="result" aria-live="polite">)(<\/div>)/;
+  if (!resultRe.test(html)) throw new Error('docs/index.html에서 #result 컨테이너를 찾지 못했습니다');
+  html = html.replace(resultRe, `$1${homeResultHtml(defaultRes)}$2`);
+  if (!html.includes('<!-- SSG_HOME -->')) throw new Error('docs/index.html에 SSG_HOME 자리표시자가 없습니다');
+  html = html.replace('<!-- SSG_HOME -->', homeSsgHtml());
+  // 홈 기본 코스 .ics
+  writeFileIn('calendar', 'sangdo-family-young.ics', buildCourseIcs({ result: defaultRes, date: BUILD_DATE, pageUrl: `${SITE_ORIGIN}/compare/sangdo/family-young/` }));
+  writeFileSync(join(docsDir, 'index.html'), html);
+}
+
+/* ── 5. sitemap.xml · robots.txt ────────────── */
+function renderSitemap(urls) {
+  const lastmod = WEEK_START ?? snapshot.meta?.collectedAt ?? '2026-12-27';
+  const body = urls
+    .map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <lastmod>${escapeHtml(lastmod)}</lastmod>\n    <changefreq>${u.changefreq ?? 'weekly'}</changefreq>\n    <priority>${u.priority ?? '0.7'}</priority>\n  </url>`)
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+function main() {
+  // 1) 홈 주입
+  injectHome();
+
+  // 2) compare 30
+  const compareUrls = [];
+  for (const dep of catalog.departures) {
+    for (const prof of PROFILES) {
+      const out = renderComparePage(dep, prof);
+      if (!out) continue;
+      writePage(out.relDir, out.html);
+      compareUrls.push({ loc: out.canonical, priority: '0.8' });
+    }
+  }
+
+  // 3) place
+  const placeUrls = [];
+  for (const id of matchedPlaceIds) {
+    const out = renderPlacePage(placeMeta.get(id));
+    writePage(out.relDir, out.html);
+    placeUrls.push({ loc: out.canonical, priority: '0.6' });
+  }
+
+  // 4) findings
+  const findingsOut = renderFindingsPage();
+  writePage(findingsOut.relDir, findingsOut.html);
+
+  // 5) sitemap · robots
+  const urls = [
+    { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
+    { loc: findingsOut.canonical, priority: '0.9' },
+    ...compareUrls,
+    ...placeUrls,
+  ];
+  writeFileSync(join(docsDir, 'sitemap.xml'), renderSitemap(urls));
+  writeFileSync(
+    join(docsDir, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
+  );
+  // .nojekyll 보장
+  writeFileSync(join(docsDir, '.nojekyll'), '\n');
+
+  const summary = {
+    week: WEEK,
+    comparePages: compareUrls.length,
+    placePages: placeUrls.length,
+    findingsPages: 1,
+    totalHtml: 1 + compareUrls.length + placeUrls.length + 1,
+    sitemapUrls: urls.length,
+    findings: findingsData.findings.map((f) => ({ id: f.id, stat: f.stat })),
+  };
+  writeFileSync(join(docsDir, 'ssg-manifest.json'), `${JSON.stringify(summary, null, 2)}\n`);
+  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL`);
+  for (const f of summary.findings) console.log(`  · ${f.id}: ${f.stat}`);
+}
+
+main();
