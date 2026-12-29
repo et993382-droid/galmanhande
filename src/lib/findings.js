@@ -9,6 +9,7 @@ import {
   editionUrl,
   entityUrl,
 } from './genrank.js';
+import { computeDepartureReversals } from './reversal.js';
 
 const FINDING_CATEGORIES = ['places-travel-attractions', 'places-cultural', 'places-shopping'];
 const CATEGORY_SHORT = {
@@ -511,6 +512,7 @@ export function computeFindings({ snapshot, catalog, week = null } = {}) {
     buildWeightFlipFinding({ snapshot, catalog, week: measuredWeek, departures }),
   ];
   const paradox = buildParadoxFacts({ snapshot, catalog, week: measuredWeek, departures });
+  const reversals = computeDepartureReversals({ snapshot, catalog });
   return {
     week: measuredWeek,
     weekStart: snapshot.meta?.weekStart ?? null,
@@ -520,6 +522,7 @@ export function computeFindings({ snapshot, catalog, week = null } = {}) {
     apiConnected: snapshot.meta?.apiConnected === true,
     findings,
     paradox,
+    reversals,
     editions: FINDING_CATEGORIES.map((key) => ({
       key,
       name: CATEGORY_SHORT[key],
@@ -537,6 +540,14 @@ export function renderFindingsTeaser(findingsData, { base = './' } = {}) {
         paradox.shortStat ?? paradox.stat,
       )}</span></a>`
     : '';
+  const revChip =
+    findingsData.reversals?.best && findingsData.reversals?.worst
+      ? `<a class="signal-finding signal-reversal" href="${base}findings/#reversals"><span class="signal-reversal-tag">역전</span><span class="signal-finding-stat">${escapeHtml(
+          findingsData.reversals.worst.departureName,
+        )} ${findingsData.reversals.worst.percent}% ↔ ${escapeHtml(findingsData.reversals.best.departureName)} ${
+          findingsData.reversals.best.percent
+        }% 순서 뒤바뀜</span></a>`
+      : '';
   const items = findingsData.findings
     .map((f) => {
       const stat = String(f.stat);
@@ -545,7 +556,7 @@ export function renderFindingsTeaser(findingsData, { base = './' } = {}) {
       )}</span><span class="signal-finding-stat">${escapeHtml(stat)}</span></a>`;
     })
     .join('');
-  return `<span class="signal-label">이번 주 데이터 발견</span>${paradoxChip}${items}<a class="signal-more" href="${base}findings/">전체 리포트</a>`;
+  return `<span class="signal-label">이번 주 데이터 발견</span>${paradoxChip}${revChip}${items}<a class="signal-more" href="${base}findings/">전체 리포트</a>`;
 }
 
 function escapeHtml(text) {

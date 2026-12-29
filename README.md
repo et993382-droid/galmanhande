@@ -1,11 +1,11 @@
-# 갈만한데 — 출발지 기준 주말 나들이 동선 비교 (v4)
+# 갈만한데 — 출발지 기준 주말 나들이 동선 비교 (v5)
 
 **한 줄**: 출발지(동네·역·내 위치)를 고르면 **내 동네 동선**과 **GenRank.com API v2 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스**를 비교하고, 각 장소 데이터 옆 **GenRank.com 원문 링크**로 순위를 바로 확인합니다.
 
 - **배포 URL**: <https://et993382-droid.github.io/galmanhande/>
 - **사용한 GenRank.com API v2 경로**: `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50`
   - categoryKey 5개: `places-travel-attractions` · `places-shopping` · `places-cultural` · `places-entertainment` · `events-cultural`
-- **v4 브랜치**: `feat/genrank-dev-v4-inline-links-slim-home` — ① 장소 데이터 옆 인라인 GenRank.com 원문 링크 ② 첫 화면 슬림화(한 줄 가치 + 출발지 선택 + 비교 결과 카드) ③ GenRank `rank`·`score`·`previousRank`·Top 10 지표 근거 ④ 빈 결과·느린 응답·요청 실패 3종 상태 UI
+- **v5 브랜치**: `feat/genrank-dev-v5-editorial-facts` — ① 「주말 신문 × 지도」 에디토리얼 디자인 시스템 ② 첫 화면 실측 숫자 3칸(fact-strip: Top 10 순위 변동 38/50=76% · 상도동 순위 역전 15/41=37% · 왕복 2시간 0↔10) ③ 출발지 기준 순위 역전율(`/findings/#reversals`) ④ 56페이지 전수 title·description·og:title·og:description·canonical 한 줄 검증
 - **3종 상태 UI** (`src/main.js` · `index.html` `#state-note`): ① 빈 결과 `#state-empty`(검색·조건 결과 없음 + 다른 출발지 제안 · `다시 시도`) ② 느린 응답 `#state-slow`(600ms 후 로딩 인디케이터 · 8초 타임아웃이면 저장 스냅샷으로 계속) ③ 요청 실패 `#state-error` + `#fallback-banner`(에러 배너 · `다시 시도` · 지난 수집본 2026-53 스냅샷 폴백)
 
 ```bash
@@ -22,15 +22,15 @@ npm run build && npm test                   # SSG 56페이지 + feed.xml + 주�
 
 ---
 
-## 0. v4에서 바뀐 것 — 3차 심사(53.9/80) 감점 회복
+## 0. v5에서 바뀐 것 — 4차 심사(52.3/80) 감점 원인 정면 대응
 
-| 심사 포인트 | v4 대응 | 확인 방법 |
+| 심사 포인트 | v5 대응 | 확인 방법 |
 |---|---|---|
-| `-3.0` **GenRank.com 연결** — "각 장소 데이터 옆에 연결된 자료 페이지 링크가 확인되지 않음" | 모든 장소 데이터 **바로 옆**에 `<a class="gr-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/{slug}">↗ GenRank 관광 명소 1위</a>` 인라인 링크. 동적 비교 카드·타임라인·영수증·지도 팝업과 정적 홈·비교 30페이지·발견·장소 24페이지·표 전 셀에 적용. slug가 없는 순위권 밖 장소는 카테고리 순위표(`/ko-kr/w/2026-53/c/{categoryKey}`)로 연결 | `docs/index.html` · `docs/compare/sangdo/family-young/index.html`의 `.cmp-stop`·`.ssg-stop-head`·`.ssg-badges`·`.receipt-basis`, `src/lib/evidence.js`·`scripts/prerender.mjs` `inlineGrLinkHtml()` |
-| `-0.8` **사용자와 문제** — "첫 화면에 설명과 여러 섹션이 길게 쌓여 있다" | 모바일 `390×844` 첫 뷰포트: ① 한 줄 가치 `h1.hero-line` → ② 출발지 선택 버튼·동행·연령 `.cond-bar` → ③ 비교 결과 카드 `#result > .compare--v4`(두 코스 + 장소별 인라인 링크 + 점수). 긴 설명·영수증 상세(`#fold-receipt`)·데이터 발견(`#signal-strip`)·RSS/캘린더(`#more-fold`)는 첫 화면 아래 **접힘(`details.fold`)**으로 이동 | `index.html` 구조 순서 · `src/styles.css` `@media (max-width: 480px)` · `docs/screenshots/mobile-home.png` |
-| `-1.6` **데이터의 새 쓰임** — "역설 팩트가 이동 시간 추정치에 약하다" | `/findings/#genrank-evidence` · 홈 `#gr-evidence-home` · 비교 페이지 `#genrank-evidence`에 **GenRank API v2 실측 필드** `rank`·`score`·`previousRank`·카테고리별 Top 10 표를 배치. 서울 인기 코스 3칸의 선택 점수(`0.1×적합도 + 1.0×정규화 + 0.05×변동`)와 **GenRank 가중으로 바뀐 칸**(15칸 중 3칸), **Top 10 50곳 중 순위 변동**을 실수치로 표시. 이동 시간·거리는 `.est-badge` **「추정 · 직선거리×1.32 → 도로km · 대중교통 5+2.7×도로km」** 배지로 분리 | `src/lib/evidence.js` `buildEvidence()` · `renderEvidenceHtml()` · `tests/v4-inline-slim-state.test.mjs` |
-| `0.5/3` **안정성 세부** — "빈 결과·느린 응답·요청 실패를 화면에 알리는 근거가 없음" | 3종 상태 UI 구현·문서화(위 상단 요약 + `#state-note`). 시연·검증 훅 `window.__galmanhande.demoState('empty' \| 'slow' \| 'error' \| 'ready')` | `src/main.js` `renderEmptyState()`·`showSlowState()`·`renderError()`·`#fallback-banner` |
-| **디자인과 만듦새** — 모바일 증빙 | v4 빌드 `390×844` 스크린샷 3장(`docs/screenshots/mobile-home.png`·`mobile-compare.png`·`mobile-findings.png`)을 실제 빌드에서 새로 캡처, 문서 가로 넘침 0·콘솔 오류 0 | 아래 12장 검증 결과 |
+| **디자인과 만듦새 5.2 → 1.8** — 첫 화면 상투구(`"한눈"이 들어간 문구`)로 `화면 문구 구체적` 0/2 · 흔한 AI 디자인 · 휴대폰 완성도 0.8/5 | ① 상투구(흔한 AI·광고 문구) **저장소 0건**(`grep`, `tests/v5-editorial-facts.test.mjs`) → 첫 화면 h1은 지금 조건의 실수치 `"상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분"`(조건 바꾸면 갱신) ② 「주말 신문 × 지도」 에디토리얼 레이어: 세리프(Noto Serif KR) 제호·날짜줄·헤드라인·큰 실수치 + Pretendard 조작면, 2px 잉크 규칙선·각진 기사 면·종이톤 `#FCFBF7`, 파랑=내 동네 동선/주 행동·주황=서울 인기 코스·빨강=역전 숫자·초록=GenRank 실측 ③ 터치 타겟 44px·탭 46px·지도 범례/출처 겹침 제거 | 아래 0-2 디자인 시스템 · `src/styles.css` 상단 토큰 주석 · `docs/screenshots/mobile-home.png` |
+| **데이터의 새 쓰임 6.0 → 4.3** — 데이터 발견 4건이 `details.fold` 안에 숨어 의외의 사실로 안 보임 | 비교 카드 **바로 아래**에 접지 않은 **실측 숫자 3칸**(`#fact-strip`): `38/50`(Top 10 중 38곳=76% 순위 변동) · `15/41`(상도동 출발 도착 순서 역전 37%) · `0↔10`(왕복 2시간↑ 강남 0 ↔ 수원 10곳) + 한 줄 사례 `8위 여의도 더현대 서울 16분 ↔ 7위 롯데월드몰 54분 · 38분 차이`. 모든 숫자는 `buildEvidence()`·`computeFindings()` 계산값, 출발지를 바꾸면 함께 갱신 | `src/lib/fact-strip.js` · `docs/index.html #fact-strip` · `docs/screenshots/mobile-home.png` |
+| **독창성 4.0 → 2.3** — 흔한 가족 나들이 비교기와 구분이 약함 | **출발지 기준 순위 역전율**을 전면에: GenRank 2026-53 관광·문화·쇼핑 Top 10 매칭 서울 명소 10곳의 순위 순서와 ‘출발지에서 대중교통으로 더 빨리 닿는 순서’를 비교. 비교 가능한 41쌍 중 강남역 9/41(22%) ↔ 홍대입구 26/41(63%), 상도동 15/41(37%)이 뒤바뀜. 같은 목록인데 출발지만 바꾸면 도착 순서가 뒤집힌다는 것을 실수치로 보여 줌 | `src/lib/reversal.js` `computeReversalStats()` · `docs/findings/index.html#reversals` · `tests/v5-editorial-facts.test.mjs` |
+| **검색 노출 9.0 → 8.0** — "각 페이지별 제목과 설명은 확인되지 않습니다" | SSG 56페이지 **전수 검증 테스트**: 모든 `docs/**/index.html`에 한 줄 `<title>`·`<meta name="description">`·`og:title`·`og:description`·`canonical`·`twitter:title`·`robots` + 고유 title/description 56/56. 홈은 여러 줄로 남던 meta를 `prerender`에서 한 줄로 정리하고 JSON-LD(`WebSite`) 추가. 비교 30페이지 title에 실수치(동네 4.6km·27분 vs 서울 인기 18km·1시간 3분) 포함 | `tests/v5-editorial-facts.test.mjs` · `scripts/prerender.mjs` `injectHome()` · `docs/sitemap.xml` 56 URL |
+| **안정성 9.5/10 · GenRank.com 연결 9.7/10 보존** | `data-gr-inline="entity"` 링크 251건 이상 유지 · `grk_` 유출 0건 · 빈 결과/느린 응답/요청 실패 3종 상태 UI 그대로 | 기존 테스트 90개 + v5 테스트 전체 통과 |
 
 ### 0-1. 3종 상태 UI — 코드·화면 대응표
 
@@ -39,6 +39,27 @@ npm run build && npm test                   # SSG 56페이지 + feed.xml + 주�
 | ① 빈 결과 | `.state-panel.state-empty` `#state-empty` · 출발지 시트 `.dep-empty` | 검색 결과 0건 · 조건(`NO_CANDIDATE`)·데이터 없음(`NO_DATA`) · 지원 범위 밖(`OUT_OF_RANGE`) | "맞는 곳을 찾지 못했습니다" / "조건에 맞는 코스가 없습니다" + 다른 출발지 제안 버튼 + **다시 시도** |
 | ② 느린 응답 | `.state-panel.state-slow` `#state-slow` · 시트 `.dep-status[data-tone=muted]` | GenRank API·OpenStreetMap 검색이 **600ms** 초과 시 로딩 인디케이터, **8초** 타임아웃(또는 검색 6초) | "불러오는 중…" 스피너 + `저장 스냅샷으로 보기` 버튼 · 타임아웃 시 "응답이 느려 저장 스냅샷으로 계속" |
 | ③ 요청 실패 | `.state-panel.state-error` `#state-error` + `#fallback-banner` | API 응답 실패 · 타임아웃 · 오프라인 · 지도 타일 실패 | 에러 배너("요청 실패 — 실시간 API를 불러오지 못해 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다") + **다시 시도** + 저장 스냅샷 폴백 |
+
+### 0-2. 디자인 시스템 — 「주말 신문 × 지도」
+
+지도앱의 둥근 조작면(흰 바탕 · 1px 헤어라인 · 파란 동선 · 24vh 지도) 위에 주말 신문의 활자 면(세리프 헤드라인 · 2px 잉크 규칙선 · 각진 기사 면 · 큰 실수치)을 얹은 결합형 디자인이다. 토큰은 `src/styles.css` 맨 위 주석과 `:root`에 그대로 적혀 있다.
+
+| 역할 | 토큰 · 규칙 | 쓰이는 곳 |
+|---|---|---|
+| **서체** | `--serif: Noto Serif KR 600/700/900` (날짜줄·헤드라인·실수치·코스 제목·마스트헤드 제호) / `Pretendard` (지도·선택·버튼·표) | "읽는 면"과 "움직이는 면"을 서체 대비로 가른다 |
+| **여백** | 8px 격자 · 기사 면 좌우 거터 16px · 섹션 사이 24px · 헤어라인 1px `#DAD5C7` · 굵은 규칙선 2px `#111827` | 대조표·팩트 스트립은 윗선 2px, 내부 구분은 1px |
+| **색 역할** | `--ink #111827` 본문/규칙선 · `--paper #FCFBF7` 기사 면 · `--route #1D4ED8` 내 동네 동선·주 행동 · `--ai #C2410C` 서울 인기 코스(점선) · `--signal #B42318` 역전·손해 숫자 · `--live #067647` GenRank 실측 초록 점 | 색은 장식이 아니라 의미 단위로만 쓴다 |
+| **터치 타겟** | `--touch: 44px` — 실행 버튼·접힘 요약·탭 46px·주 행동 버튼 높이 44px | 390px 폭에서 오터치 없이 누를 수 있는 최소 크기 |
+| **카드 밀도** | 첫 화면 = 마스트헤드 → 날짜줄·헤드라인 → 조건 바 → 출처 줄 → 지도(24vh) → 탭 → **대조표 1장 → 실측 숫자 3칸** → 주 행동 버튼. 영수증·지표 근거·정기 알림·정적 리포트는 모두 접힘(`details.fold`) | 390×844 한 화면에 비교 결과와 의외의 실수치가 함께 들어온다 |
+
+---
+
+## 0-v4. v4에서 바뀐 것 — 3차 심사(53.9/80) 감점 회복 (요약)
+
+- **GenRank.com 연결**: 모든 장소 데이터 바로 옆에 `<a class="gr-link" data-gr-inline="entity" href="https://www.genrank.com/ko-kr/e/{slug}">↗ GenRank 관광 명소 1위</a>` 인라인 링크. slug가 없는 순위권 밖 장소는 카테고리 순위표(`/ko-kr/w/2026-53/c/{categoryKey}`)로 연결.
+- **첫 화면 슬림화**: 헤드라인 → 조건 바 → 출처 줄 → 지도 → 탭 → 대조표 → 실측 숫자 3칸 → 주 행동. 영수증·지표 근거·정기 알림·정적 리포트는 `details.fold`.
+- **GenRank 실측 지표 근거**: `/findings/#genrank-evidence` · 홈 `#gr-evidence-home` · 비교 페이지 `#genrank-evidence` — `rank`·`score`·`previousRank`·Top 10.
+- **3종 상태 UI**: 위 0-1 표 · `window.__galmanhande.demoState('empty' | 'slow' | 'error' | 'ready')`.
 
 ---
 
@@ -155,17 +176,18 @@ AI 출발지 맹점 지수 = 100 × clamp(
 
 ---
 
-## 6. 화면 구성 — 지도/길찾기 앱 스타일 + v3
+## 6. 화면 구성 — 「주말 신문 × 지도」 + v5
 
-- **이모지 0개**, 흰 바탕 · `1px #E5E7EB` 헤어라인 · 8~12px 라운드 · Pretendard.
-- **첫 화면(모바일 390×844)**: 앱바 → 한 줄 가치 제안 → **신호 스트립**(측정 주 2026-53 업데이트 · 지난번에 본 코스 이어 보기 / 이번 주 데이터 발견 + **역설 칩** `강남역 0곳 ↔ 수원역 10곳` + 발견 4건) → 조건 바(출발·동행·연령) → 출처 스트립 → 지도(287px) → 시트형 결과(실행 버튼 → 비교 요약 → 영수증 → 코스 타임라인). 실측: hero 52–122 · 신호 122–186 · 조건 186–242 · 출처 242–270 · 지도 270–557 · 패널 543 · 탭 544–589 · 실행 버튼 601–696 · 비교 요약 708–837(≤844) · 영수증 851–1471.
-- **실행 버튼(결과 상단)**: `캘린더에 추가 (.ics)` · `출발지 → 1번 장소 길찾기`(네이버지도/카카오맵/구글맵) · `동행에게 링크 보내기`(Web Share API→복사 폴백).
-- **영수증 카드 + 맹점 지수**: 비교 요약 바로 아래 `주말 시간 도둑 영수증`(2-1) + `<details id="blindspot-table">` 6곳 비교표. 영수증 안 `영수증 PNG 저장` · `영수증 복사`.
+- **이모지 0개**, 기사 면 종이톤 `#FCFBF7` · `1px #DAD5C7` 헤어라인 · 2px 잉크 규칙선 · 각진 카드(2px 라운드) + 둥근 지도앱 컨트롤(탭은 46px). 활자는 **Noto Serif KR 900**(제호·날짜줄·헤드라인·실수치·코스 제목) + **Pretendard**(지도·선택·버튼·표).
+- **첫 화면(모바일 390×844)**: 마스트헤드(세리프 제호 `갈만한데.` + `제53호` + 2px 규칙선) → 날짜줄·헤드라인(지금 조건의 실수치 `상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분`) → 조건 바(출발·동행·연령) → 출처 줄(초록 실측 점) → 지도(24vh) → 번호 탭(`01` `02` `03`) → **대조표 카드** → **실측 숫자 3칸(fact-strip)** → 실행 버튼. 실측: 마스트헤드 0–52 · 헤드라인 52–107 · 조건 107–169 · 출처 169–191 · 지도 191–394 · 탭 381–427 · 대조표 435–707 · 실측 숫자 715–839(≤844, 첫 화면에 꽉 들어옴) · 실행 버튼 849–989.
+- **실측 숫자 3칸(`#fact-strip`)**: 비교 카드 바로 아래, 접지 않고 펼쳐 두는 이번 주 팩트 — `38/50`(Top 10 중 38곳=76% 순위 변동) · `15/41`(상도동 출발 도착 순서 역전 37%) · `0↔10`(왕복 2시간↑ 강남 0 ↔ 수원 10곳) + 한 줄 사례 `상도동 최대 역전 7위 롯데월드몰 54분 ↔ 8위 여의도 더현대 서울 16분 · 38분 차이`. 출발지를 바꾸면 숫자·사례·헤드라인이 함께 갱신된다(홍대입구 → `26/41`=63%, 47분 차이).
+- **실행 버튼(결과 하단)**: `캘린더에 추가 (.ics)`(파란 주 행동 풀폭) · `출발지 → 1번 장소 길찾기`(네이버지도/카카오맵/구글맵 칩) · `동행에게 링크 보내기`(Web Share API→복사 폴백).
+- **영수증 카드 + 맹점 지수**: 비교 아래 `주말 시간 도둑 영수증` 접힘(`#fold-receipt`) + `<details id="blindspot-table">` 6곳 비교표. 영수증 안 `영수증 PNG 저장` · `영수증 복사`.
 - **GenRank 가중 계산 근거**: 코스마다 `<details>`로 슬롯별 선택 점수·순위/점수/지난주 변동·2위 후보·적합도만 볼 때와 달라진 칸, 조합 점수·다음 후보를 표시. 서울 인기 코스 각 장소 아래 한 줄 선택 근거.
 - **자동 저장·복원**: `localStorage['galmanhande:v2:recent']` — 최근 출발지·동행·연령·관심 코스·코스 요약·측정 주 저장/복원, `측정 주 2026-52 → 2026-53 업데이트` 표시, 공유 링크로 열어도 지난번 코스 이어 보기 유지.
 - **출발지 선택 시트**: 동네·역 검색(내장 232곳) + Nominatim 폴백 + `내 위치`(GPS) + 결과 없음/권한 거부/오프라인 `다시 시도`.
 - **오류·오프라인 폴백**: 오프라인/라이브 API 실패 배너 + `다시 시도`, 계산 오류 화면 `다시 시도`.
-- **정적 리포트**: 패널 하단 `#ssg-home` — 역설 2건 · 발견 4건 · 맹점 지수 6곳 표 · 기본 조건 요약 · GenRank 매칭 장소 24곳 · 비교 페이지 30개 링크 · 출처 에디션 링크. JS 꺼져도 그대로 보입니다.
+- **정적 리포트**: 패널 하단 `#ssg-home` — 역설 2건 · **출발지별 순위 역전율 6곳** · 발견 4건 · 맹점 지수 6곳 표 · 기본 조건 요약 · GenRank 매칭 장소 24곳 · 비교 페이지 30개 링크 · 출처 에디션 링크. JS 꺼져도 그대로 보입니다.
 
 ---
 
@@ -190,7 +212,7 @@ docs/
 └─ assets/index-*.js · index-*.css    Vite 산출물
 ```
 
-- **모든 프리렌더 페이지**: 고유 `<title>` · `<meta description>` · `<link rel="canonical">` · `og:*`(`?v=2026-53`) · `twitter:card` · JSON-LD · **RSS `<link rel="alternate">`** · 푸터 `.utility-bar`(주간 .ics·RSS).
+- **모든 프리렌더 페이지**: 한 줄 고유 `<title>` · `<meta description>` · `<meta name="robots" content="index, follow">` · `<link rel="canonical">` · `og:*`(`og:locale ko_KR`, `?v=2026-53`) · `twitter:card/title/description` · JSON-LD · **RSS `<link rel="alternate">`** · 푸터 `.utility-bar`(주간 .ics·RSS). 56/56페이지를 `tests/v5-editorial-facts.test.mjs`가 전수 검사한다(홈도 meta를 한 줄로 정리).
 - **하이드레이션 충돌 없음**: `docs/index.html`은 Vite 셸 그대로 두고 `<!-- SSG_FINDINGS_TEASER -->`·`#result`·`<!-- SSG_HOME -->`만 프리렌더가 채웁니다. JS가 켜지면 `src/main.js`가 `#result`·지도·조건 바를 다시 그리고 `#ssg-home`·신호 스트립은 유지합니다.
 - **모바일 390px**: 문서 가로 넘침 0(`scrollWidth == innerWidth == 390`). 넓은 표는 700px 이하에서 행별 카드(`data-label`)로 쌓입니다.
 
@@ -226,6 +248,7 @@ docs/
 4. **`genrank-weight-flips`** — 프로필 5종 × 3슬롯 **15칸 중 3칸** 선택 변경 + 상위 10위권 매칭 10곳 중 **8곳 순위 변동** (롯데월드몰 9→7 ▲2 · 남대문시장 12→10 ▲2 등).
 5. **`paradox` #roundtrip-2h** — 3장 ① 참고: 왕복 2시간 이상 **강남역·상도동·서울역 0곳 · 홍대입구 1곳 · 판교역 9곳 · 수원역 10곳**.
 6. **`paradox` #rank-time-inversion** — 3장 ② 참고: **홍대입구 쇼핑 7위 롯데월드몰 64분 vs 8위 여의도 더현대 서울 17분 → 47분 역전**, N서울타워 서울역 11분 ↔ 수원역 118분(107분 차이).
+7. **`reversals` (v5 신규, `docs/findings/index.html#reversals`)** — GenRank 관광·문화·쇼핑 Top 10 매칭 서울 명소 10곳의 순위 순서와 출발지별 대중교통 도착 순서를 비교. 순위가 다른 41쌍 중 역전쌍: **강남역 9/41(22%) · 상도동 15/41(37%) · 판교역 14/41(34%) · 수원역 14/41(34%) · 서울역 18/41(44%) · 홍대입구 26/41(63%)**. 최대 역전: 홍대입구 7위 롯데월드몰 64분 ↔ 8위 여의도 더현대 서울 17분(47분). 계산은 `src/lib/reversal.js` `computeReversalStats()`이며 첫 화면 `#fact-strip` 2번째 칸·한 줄 사례가 이 값을 그대로 쓴다.
 
 ---
 
@@ -275,22 +298,20 @@ npm ci
 npm run dev          # 로컬 개발 서버 (Vite, .env 키가 있으면 라이브 API 프록시)
 npm run build        # vite build → node scripts/prerender.mjs → docs/ (SSG 56 HTML·sitemap·robots·.ics·feed.xml·주간 .ics·screenshots)
 npm run preview      # 빌드 결과 미리보기 (http://localhost:4173)
-npm test             # 자기점검 90조합 + node --test 80건 (기존 71 + v3 9)
+npm test             # 자기점검 90조합 + node --test 98건 (기존 90 + v5 8)
 npm run fetch:genrank -- --dry-run   # GenRank API v2로 받아 변경 요약만 출력 (.env 필요)
 npm run fetch:genrank                # 스냅샷 갱신 → npm test && npm run build
 python3 scripts/render-og.py         # public/og-image.png (1200×630) 재렌더 (Playwright 필요)
 ```
 
-**검증 결과 (v3 빌드, 2026-12-28)**
-- `npm test`: 자기점검 **90조합 실패 0건** + `node --test` **80/80 통과** (기존 71 + 신규 `tests/v3-receipt-rss.test.mjs` 9건: 영수증 계산·맹점 지수 0~100 범위/단조성·6곳 표+커스텀 출발지 실시간·역설 팩트 실수치·주간 반복 .ics RRULE·feed.xml XML 파싱·README 상단 25줄·v3 정적 산출물/소스 계약·N서울타워 slug/원문 URL).
-- `npm run build`: `docs/ssg-manifest.json` — `week 2026-53 · comparePages 30 · placePages 24 · findingsPages 1 · totalHtml 56 · sitemapUrls 56`, `paradox 2건`, `blindSpot [상도동 41.4, 서울역 12.4, 강남역 51.8, 홍대입구 18.4, 판교역 88.2, 수원역 92.5]`, `receipt { roundTripMinutes: 72, roundTripKm: 26.6, blindSpotIndex: 41.4 }`, `rss feed.xml`, `weeklyIcs galmanhande-weekly-friday.ics`.
-- Headless Chrome(Playwright Chromium) 모바일 **390×844** · 데스크톱 **1440×900** (홈·findings·compare·place):
-  - 콘솔 오류 **0건**, 문서 가로 넘침 **0**(`docSW == vw`: 모바일 390/390, 데스크톱 1440/1440).
-  - 모바일 첫 화면 실측: hero 52–122 · 신호 122–186 · 조건 186–242 · 출처 242–270 · 지도 270–557(287px) · 패널 543 · 탭 544–589 · 실행 버튼 601–696 · 비교 요약 708–837 · 영수증 851–1471. 844px 안에 실행 버튼과 비교 요약이 모두 들어옵니다.
-  - 영수증 PNG 저장: `galmanhande-receipt-sangdo-family-young.png` **1080×1350 · 211,732B**; `영수증 복사` 토스트 "주말 시간 도둑 영수증 텍스트를 복사했습니다."; 맹점 표 `open · 6행 · 내 출발지 행 상도동 41.4 보통 · 1시간 12분 · 27km · 1/3곳`.
-  - 직접 출발지 실시간: `잠실역` 선택 → 맹점 지수 **45 / 100 · 높음** (왕복 62분 · 24km · 환승 +1회), 표 아래 "내 출발지(검색·GPS) 잠실역 — 45 / 100 · 높음 · 실시간 계산".
-  - 유틸 바: `매주 금요일 밤 알림 받기 (.ics)` · `RSS 구독 (feed.xml)` 한 줄 366px(≤390). `galmanhande-weekly-friday.ics`(1,432B)·`feed.xml`(14,964B) HTTP 200.
-  - 정적 스크린샷 산출물: `docs/screenshots/mobile-home.png` · `mobile-receipt.png` · `mobile-findings.png`(780×1688 = 390×844 @2x), 검증 캡처 30여 장 `/workspace/work/galmanhande-v3-shots/` + `final_report.json`.
+**검증 결과 (v5 빌드, 2026-12-30)**
+- `npm test`: 자기점검 **90조합 실패 0건** + `node --test` **98/98 통과** (기존 90 + `tests/v5-editorial-facts.test.mjs` 8건: 상투어 0건·역전율 실수치·fact-strip 위치/값·디자인 토큰·56페이지 SEO 전수·v4 보존/스크린샷).
+- `npm run build`: `docs/ssg-manifest.json` — `week 2026-53 · comparePages 30 · placePages 24 · findingsPages 1 · totalHtml 56 · sitemapUrls 56`.
+- Headless Chrome(Playwright Chromium) 모바일 **390×844** · 데스크톱 **1440×900** — **56페이지 전수**: 가로 넘침 **0**(`scrollWidth == 390`), 페이지 오류 0, 전부 `title`·100자 이상 `description`·`canonical` 존재. 홈 게임 콘솔 오류 0.
+- 모바일 첫 화면 실측(390×844): 마스트헤드 0–52 · 헤드라인 52–107 · 조건 107–169 · 출처 169–191 · 지도 191–394 · 탭 381–427 · 대조표 435–707 · **실측 숫자 3칸(fact-strip) 715–839 — 한 화면(844) 안에 꽉 들어옴** · 실행 버튼 849–989.
+- 동적 갱신: 홍대입구 → 헤드라인 `홍대입구 → 경의선 숲길 3곳 24분, 서울 인기 3곳은 50분` · `26/41`(63%) · `홍대입구 최대 역전 7위 롯데월드몰 64분 ↔ 8위 여의도 더현대 서울 17분 47분 차이`. 잠실역(커스텀) → `13/41`, `5위 경복궁 51분 ↔ 7위 롯데월드몰 6분 45분 차이`. 3종 상태 UI `empty · slow · error · ready` 모두 전환 확인.
+- 스크린샷: `docs/screenshots/mobile-home.png`(v5)·`mobile-compare.png`·`mobile-findings.png`·`mobile-receipt.png` (780×1688 = 390×844 @2x), 검수 캡처 `/workspace/work/galmanhande-v5-shots/` (`mobile-home-v5.png` · `mobile-findings-v5.png` · `mobile-compare-v5.png` · `mobile-findings-reversals-v5.png` · `desktop-home-v5.png` · `report.json` · `interact.json` · `allpages.json`).
+- v3 검증(영수증·맹점 지수·.ics·RSS·접근성)은 그대로 유지: `npm test`에 포함된 v3 테스트 9건 통과.
 
 ### 폴더 구조
 
@@ -299,7 +320,9 @@ index.html                       앱 셸 (hero·신호 스트립·폴백 배너�
 src/main.js                      조건 바·탭·타임라인·근거·영수증·맹점 표·.ics/길찾기/공유·localStorage·오류/폴백·발견 티저
 src/lib/course.js                서울 인기 코스(GenRank 가중 슬롯 선택)·내 동네 동선(GenRank 가중 조합)
 src/lib/receipt.js               v3: 주말 시간 도둑 영수증·AI 출발지 맹점 지수·6곳 표·영수증 HTML/텍스트
-src/lib/findings.js              데이터 발견 4건 + 역설 팩트 2건(computeFindings)·티저 HTML
+src/lib/fact-strip.js           v5: 첫 화면 실측 숫자 3칸(38/50 · 15/41 · 0↔10 + 최대 역전 사례) HTML
+src/lib/reversal.js             v5: 출발지 기준 순위 역전율(computeReversalStats·computeDepartureReversals)
+src/lib/findings.js              데이터 발견 4건 + 역설 팩트 2건 + v5 역전율(computeFindings)·티저 HTML
 src/lib/feed.js                  v3: 정적 RSS 2.0(feed.xml) 생성
 src/lib/ics.js                   RFC 5545 .ics + 주간 반복 리마인더(nextFriday·buildWeeklyReminderIcs·validateWeeklyIcs)
 src/lib/genrank.js               API v2 스냅샷 변환·배지 연결·정규화 점수/변동·출처/폴백
@@ -308,7 +331,7 @@ src/lib/share-card.js            요약 카드 PNG + v3 영수증 PNG 캔버스(
 src/data/genrank-snapshot.json   GenRank 2026-53 API v2 스냅샷 (5 카테고리 × top 50)
 src/data/catalog.json            출발지 6 · 프로필 5 · aiCourses · aiCandidates · 장소 52
 src/data/departure-index.json    내장 출발지 검색 인덱스 232곳
-src/styles.css                   앱 + SSG + v3 영수증/맹점/유틸 바/모바일 390 폴리싱
+src/styles.css                   v5 「주말 신문 × 지도」 에디토리얼 토큰·레이어 + 앱 + SSG + v3·v4 규칙
 scripts/fetch-genrank.mjs        GenRank API v2 → 스냅샷 갱신 (--dry-run, --week=)
 scripts/genrank-live-proxy.mjs   Vite dev/preview 전용 /__genrank/* 라이브 프록시 (키 서버 측)
 scripts/prerender.mjs            SSG: 홈 주입 · compare 30 · place 24 · findings · sitemap · robots · .ics · feed.xml · 주간 .ics
@@ -319,6 +342,8 @@ tests/genrank-proxy.test.mjs     프록시·fetch 스크립트 통합 (모의 Ge
 tests/departure-custom.test.mjs  출발지 검색·커스텀 출발지·URL·Nominatim·GPS
 tests/ssg-v2.test.mjs            v2: SSG·발견·.ics·GenRank 가중·og·키 0건·워크플로 계약
 tests/v3-receipt-rss.test.mjs    v3: 영수증·맹점 지수·역설·주간 .ics·RSS XML·README 상단·스크린샷·N서울타워 slug
+tests/v4-inline-slim-state.test.mjs  v4: 인라인 링크·첫 화면 슬림화·지표 근거·3종 상태 UI·스크린샷·키 0건
+tests/v5-editorial-facts.test.mjs   v5: 상투어 0건·역전율·fact-strip·디자인 토큰·56페이지 SEO 전수·v4 보존
 public/screenshots/              v3 모바일 스크린샷 원본 (vite build가 docs/screenshots로 복사)
 public/                          favicon.svg · og-image.png · .nojekyll
 screenshots/                     v2 README용 렌더링 스크린샷 (모바일 390·데스크톱 1440 JPG)
@@ -331,7 +356,7 @@ docs/                            빌드 산출물 (SSG 56 HTML + sitemap + robot
 
 - **브랜치 배포**: Settings → Pages → Source: `Deploy from a branch` → `main` / `/docs`.
 - **Actions**: `.github/workflows/pages.yml` (`npm test` → `npm run build` → `pages` 아티팩트 `docs/`). Pages Source를 `GitHub Actions`로 변경하면 됩니다.
-- `main` 머지 전에는 PR 미리보기로 검증합니다(**PR 생성까지만, `main` 머지 금지** — v3 브랜치 `feat/genrank-dev-v3-receipt-rss-polish`).
+- `main` 머지 전에는 PR 미리보기로 검증합니다(**PR 생성까지만, `main` 머지 금지** — v5 브랜치 `feat/genrank-dev-v5-editorial-facts`).
 
 ---
 

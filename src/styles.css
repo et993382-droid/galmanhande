@@ -1,6 +1,16 @@
-/* 갈만한데 — 지도/길찾기 앱 스타일.
-   흰 바탕 · 1px 헤어라인(#E5E7EB) · 차분한 지도 앱 톤.
-   내 동네 동선 = 경로 블루(#2563EB), 서울 인기 코스 = 오렌지브라운 점선(#C2410C), 출발지 = 딥차콘(#111827). */
+/* 갈만한데 — 「주말 신문 × 지도」 에디토리얼 디자인 시스템 (v5)
+   ─────────────────────────────────────────────────────────────
+   의도: 지도앱의 둥근 조작면(흰 바탕 · 1px 헤어라인 · 파란 동선) 위에
+         주말 신문의 활자 면(세리프 헤드라인 · 각진 규칙선 · 큰 실수치)을 얹는다.
+   · 서체   --serif Noto Serif KR 900 → 날짜줄·헤드라인·큰 실측 숫자·코스 제목
+            Pretendard                 → 지도·선택·버튼·표 (움직이는 면)
+   · 여백   8px 격자 · 기사 면 거터 16px · 섹션 24px · 굵은 규칙선 2px(--rule)
+   · 색 역할 --ink #111827 본문/규칙선 · --paper #FCFBF7 기사 면 · --paper-line #DAD5C7
+            --route #1D4ED8 내 동네 동선·주 행동 · --ai #C2410C 서울 인기 코스
+            --signal #B42318 역전·손해 숫자 · --live #067647 GenRank 실측 값
+   · 터치   버튼·탭·칩 최소 높이 44px(--touch), 탭 46px
+   · 밀도   첫 화면은 대조표 1장 + 실측 숫자 3칸. 나머지(영수증·지표 근거·
+            정기 알림·정적 리포트)는 접힘(details.fold)으로 내린다. */
 
 :root {
   --bg: #ffffff;
@@ -3185,5 +3195,665 @@ h1.hero-line {
   .state-panel {
     margin: 6px 10px 0;
     font-size: 11px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v5 「주말 신문 × 지도」 에디토리얼 레이어
+   위쪽 :root 주석의 토큰(서체·여백·색 역할·터치 44px·카드 밀도)을 실제 규칙으로 옮긴다.
+   지도·조작은 둥글게(지도앱), 읽는 면은 각지게(신문) — 두 성격의 대비가 이 화면의 정체성이다.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --serif: 'Noto Serif KR', 'Noto Serif CJK KR', 'Nanum Myeongjo', 'AppleMyungjo', Georgia, serif;
+  --paper: #fcfbf7; /* 기사 면 — 지도앱의 흰 바탕과 구분되는 종이 톤 */
+  --paper-line: #dad5c7; /* 기사 면 헤어라인 */
+  --rule: #111827; /* 2px 굵은 규칙선 */
+  --route: #1d4ed8; /* 내 동네 동선 · 주 행동 */
+  --signal: #b42318; /* 역전·손해 숫자 */
+  --live: #067647; /* GenRank 실측 값 */
+  --touch: 44px; /* 휴대폰 최소 터치 타겟 */
+  --gutter: 16px;
+}
+
+/* ── 마스트헤드: 세리프 제호 + 빨간 점 + 호수 배지 + 2px 규칙선 ── */
+.appbar {
+  height: 52px;
+  padding: 0 14px;
+  gap: 8px;
+  border-bottom: 2px solid var(--rule);
+}
+.brand {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.brand::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  background: var(--signal);
+  vertical-align: 3px;
+}
+.appbar-issue {
+  flex: none;
+  font-family: var(--serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: 1px 5px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.appbar-nav {
+  margin-left: auto;
+  margin-right: 0;
+  gap: 10px;
+  font-size: 11px;
+}
+.appbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+.appbar-meta .demo-tag {
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+/* ── 날짜줄 + 헤드라인 (신문 1면 머리기사) ── */
+.hero-strip {
+  padding: 9px var(--gutter) 10px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.hero-dateline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.hero-dot {
+  color: var(--signal);
+  font-weight: 900;
+}
+.hero-line {
+  font-family: var(--serif);
+  font-size: 17.5px;
+  font-weight: 900;
+  line-height: 1.34;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+/* ── 조건 바: 선택 항목은 앱 컨트롤, 라벨은 작은 활자 ── */
+.cond-bar {
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+.cond {
+  padding: 4px 10px 4px 8px;
+}
+.cond-label {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.cond-btn,
+.cond select {
+  min-height: 32px;
+}
+.cond-btn {
+  align-items: center;
+}
+
+/* ── 출처 줄: 실측 초록 점 + 각주 활자 ── */
+.source-strip {
+  padding: 4px var(--gutter);
+  font-size: 10.5px;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.source-strip::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+/* ── 지도: 둥근 앱 컨트롤, 범례·출처 겹침 제거 ── */
+.map-pane {
+  border-bottom: 1px solid var(--line);
+}
+.map-legend {
+  border-radius: 999px;
+}
+.map-note {
+  right: 6px;
+  left: auto;
+  bottom: 6px;
+  max-width: 46%;
+  text-align: right;
+  font-size: 8.5px;
+  line-height: 1.3;
+  background: rgba(255, 255, 255, 0.86);
+  border-radius: 4px;
+}
+
+/* ── 시트(기사 면) · 번호 붙은 탭 ── */
+.panel {
+  background: var(--paper);
+  border-top: 1px solid var(--paper-line);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 18px rgba(17, 24, 39, 0.07);
+}
+.tabs {
+  background: var(--paper);
+  border-bottom: 1px solid var(--paper-line);
+  padding: 0 12px;
+  border-radius: 12px 12px 0 0;
+}
+.tabs button {
+  min-height: 46px;
+  padding: 0 4px;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.tabs button::before {
+  content: attr(data-no);
+  margin-right: 4px;
+  font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0.8;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--signal);
+}
+.tabs button[aria-selected='true']::before {
+  color: var(--signal);
+  opacity: 1;
+}
+.result {
+  padding: 8px 12px 0;
+}
+
+/* ── 대조표 카드: 2px 잉크 윗선 + 각진 모서리 + 세리프 수치 ── */
+.compare.compare--v4 {
+  margin: 0 0 8px;
+  padding: 9px 12px 10px;
+  gap: 5px;
+  background: var(--paper);
+  border: 1px solid var(--paper-line);
+  border-top: 2px solid var(--rule);
+  border-radius: 2px;
+}
+.compare-head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--paper-line);
+}
+.compare-kicker {
+  font-family: var(--serif);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.compare-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 5px;
+  background: var(--signal);
+  vertical-align: middle;
+}
+.compare-head .est-badge {
+  white-space: nowrap;
+  padding: 0 5px;
+  font-size: 8.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  background: #fff;
+  border-color: var(--paper-line);
+}
+.compare-row {
+  gap: 6px;
+  font-size: 12.5px;
+}
+.cmp-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+.cmp-name small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cmp-val {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.cmp-stops {
+  gap: 1px;
+  margin: 0 0 1px;
+  padding: 0 0 2px 2px;
+}
+.cmp-stop {
+  gap: 2px 5px;
+  font-size: 11px;
+  line-height: 1.36;
+}
+.cmp-stop-num {
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  font-size: 9px;
+}
+.cmp-stop-name {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.cmp-stop-score {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.compare-gr {
+  display: none; /* v4 접힘 안내선은 v5 팩트 스트립으로 승격 */
+}
+.compare-note {
+  margin: 1px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--paper-line);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ── 첫 화면 실측 숫자 3칸 (fact-strip) — 접답 대신 펼쳐 둔 데이터 발견 ── */
+.fact-strip {
+  margin: 0 0 10px;
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-top: 2px solid var(--rule);
+  border-radius: 2px;
+}
+.fact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px 5px;
+  border-bottom: 1px solid var(--paper-line);
+}
+.fact-kicker {
+  font-family: var(--serif);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.fact-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 5px;
+  background: var(--signal);
+  vertical-align: middle;
+}
+.fact-source {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fact-source:hover {
+  color: var(--blue-deep);
+  text-decoration: underline;
+}
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fact {
+  display: block;
+  min-height: var(--touch);
+  padding: 6px 8px 7px 10px;
+  color: var(--ink);
+  text-decoration: none;
+  border-right: 1px solid var(--paper-line);
+}
+.fact:last-child {
+  border-right: none;
+}
+.fact:hover,
+.fact:focus-visible {
+  background: #fff7ed;
+}
+.fact-num {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fact-den {
+  margin-left: 1px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.fact-arrow {
+  margin: 0 1px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.fact-label {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-2);
+  word-break: keep-all;
+}
+.fact-label b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.fact-foot {
+  margin: 0;
+  padding: 5px 10px 6px;
+  border-top: 1px solid var(--paper-line);
+  background: var(--paper);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.fact-foot b {
+  color: var(--ink);
+  font-weight: 800;
+}
+.fact-diff {
+  color: var(--signal);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── 실행 버튼: 파란 주 행동 하나 + 보조 링크 칩 ── */
+.action-bar {
+  margin: 2px 0 10px;
+  gap: 6px;
+}
+.action-btn {
+  min-height: var(--touch);
+  padding: 0 14px;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.action-btn--primary {
+  flex: 1 1 100%;
+  background: var(--route);
+  border-color: var(--route);
+  font-weight: 800;
+}
+.action-btn--primary:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+.action-group {
+  flex: 1 1 100%;
+  min-height: 40px;
+  padding: 0;
+  gap: 4px;
+  border: none;
+  border-radius: 0;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+.action-group::-webkit-scrollbar {
+  display: none;
+}
+.action-group > span {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.action-group a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  white-space: nowrap;
+}
+#btn-share-course {
+  flex: 1 1 auto;
+}
+
+/* ── 접힘 패널 · 코스 타임라인 · 정적 리포트 (읽는 면 활자) ── */
+.fold {
+  border-color: var(--paper-line);
+  border-radius: 2px;
+}
+.fold > summary {
+  min-height: var(--touch);
+  padding: 6px 10px;
+}
+.course-head h2 {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+.course-total {
+  font-family: var(--serif);
+  font-weight: 900;
+}
+.stop-head h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.stop-slot {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+.panel-foot,
+.ssg-home {
+  background: var(--paper);
+}
+
+/* ── 정적 리포트(비교·장소·발견)도 같은 「주말 신문」 면으로 ── */
+body.ssg-body {
+  background: var(--paper);
+}
+.ssg-header {
+  background: rgba(252, 251, 247, 0.96);
+  border-bottom: 2px solid var(--rule);
+}
+.ssg-header .brand {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 900;
+}
+.ssg-hero {
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-top: 2px solid var(--rule);
+  border-radius: 2px;
+}
+.ssg-hero h1 {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.ssg-kicker {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--signal);
+}
+.ssg-section {
+  background: #fff;
+  border: 1px solid var(--paper-line);
+  border-radius: 2px;
+}
+.ssg-section > h2,
+.ssg-finding h2,
+.ssg-h2,
+.ssg-h3,
+.paradox-card h3,
+.ssg-course-head h3 {
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+.ssg-stat {
+  font-family: var(--serif);
+  font-weight: 900;
+  color: var(--signal);
+}
+.rev-pct {
+  color: var(--signal);
+}
+.ssg-cta {
+  min-height: 40px;
+  border-radius: 999px;
+}
+.ssg-card {
+  border-radius: 2px;
+}
+.ssg-compare-table td.ssg-rowhead {
+  width: 1%;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  background: var(--paper);
+}
+.ssg-compare-table td,
+.ssg-compare-table th {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+@media (max-width: 700px) {
+  .ssg-compare-table td,
+  .ssg-compare-table th {
+    font-size: 11.5px;
+  }
+}
+.signal-reversal {
+  color: var(--signal);
+}
+.signal-reversal-tag {
+  flex: none;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--signal);
+  border-radius: 4px;
+}
+.signal-reversal .signal-finding-stat {
+  color: var(--signal);
+}
+
+/* ── 모바일 390×844 첫 화면 밀도 ── */
+@media (max-width: 480px) {
+  .map-pane {
+    height: 24vh;
+    min-height: 176px;
+    max-height: 220px;
+  }
+  .map-legend {
+    bottom: 18px;
+    left: 8px;
+    padding: 3px 8px;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .map-note {
+    bottom: 18px;
+    right: 6px;
+    max-width: 42%;
+    font-size: 8px;
+    line-height: 1.25;
+    text-align: right;
+  }
+  .map-note-extra {
+    display: none;
+  }
+  .cmp-stops--route .gr-link--edition {
+    color: var(--muted);
+    background: #fff;
+    border-color: var(--paper-line);
+  }
+  .hero-line {
+    font-size: 17px;
+  }
+  .panel-foot {
+    padding: 14px 12px 0;
+  }
+}
+
+/* ── 데스크톱: 머리기사를 한 줄 띠로 ── */
+@media (min-width: 960px) {
+  .hero-strip {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 24px;
+  }
+  .hero-dateline {
+    flex: none;
+    margin: 0;
+  }
+  .hero-line {
+    font-size: 19px;
   }
 }

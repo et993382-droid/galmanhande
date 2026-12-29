@@ -36,6 +36,7 @@ import {
 import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl, downloadReceiptCard, receiptCardDataUrl } from './lib/share-card.js';
 import { computeFindings, renderFindingsTeaser } from './lib/findings.js';
+import { renderFactStripHtml } from './lib/fact-strip.js';
 import { buildCourseIcs, icsFileName } from './lib/ics.js';
 import {
   computeReceipt,
@@ -599,7 +600,9 @@ function inlineGrLink(stop, week, { compact = false } = {}) {
     ? g
       ? `↗ GenRank ${RANK_SHORT[g.categoryKey] ?? g.categoryName} ${g.rank}위`
       : '↗ GenRank 장소 페이지'
-    : `↗ GenRank ${week ?? ''} 순위표`;
+    : compact
+      ? '↗ 순위표'
+      : `↗ GenRank ${week ?? ''} 순위표`;
   const title = entityHref
     ? `${stop.name} — GenRank.com 원문 장소 페이지${
         g
@@ -872,15 +875,11 @@ function compareHtml(res) {
         ${escapeHtml(formatMinutes(c.roundTripMinutesDiff))} 차이 (추정).${
           c.minutesDiff < 10 ? ' 출발지가 인기 코스 권역과 가까우면 차이가 작아집니다.' : ''
         }`;
-  const ev = state.evidence;
-  const flipLine = ev
-    ? `<p class="compare-gr">GenRank ${escapeHtml(String(week))} 실측 지표로 서울 인기 코스 <b>${ev.slotCount}칸 중 ${ev.flipCount}칸</b> 선택 변경 · Top 10 <b>${ev.top10Count}곳 중 ${ev.moverCount}곳</b> 순위 변동 — <a href="#fold-evidence">지표 근거 보기</a></p>`
-    : '';
   return `
     <section class="compare compare--v4" aria-label="이동 비교">
       <div class="compare-head">
-        <span class="compare-kicker">같은 출발지 기준 · 두 코스 비교</span>
-        <span class="est-badge" data-est="move-model">이동 시간·거리 추정 · 직선×1.32 → 도로km · 대중교통 5+2.7×도로km</span>
+        <span class="compare-kicker">같은 출발지 · 대조표</span>
+        <span class="est-badge" data-est="move-model" title="${escapeHtml(ESTIMATE_BADGE_TEXT)}">이동 추정 · 직선×1.32→도로km · 5+2.7×도로km</span>
       </div>
       <div class="compare-row compare-row--route">
         <span class="course-key course-key--route" aria-hidden="true"></span>
@@ -898,9 +897,19 @@ function compareHtml(res) {
       ${compareStopsHtml(res.ai, week, 'ai')}`
           : ''
       }
-      ${flipLine}
       <p class="compare-note">${note}</p>
     </section>`;
+}
+
+/** 첫 화면 헤드라인을 지금 조건의 실수치로 바꾼다 — 「상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분」. */
+function syncHeroLine(res) {
+  const el = document.querySelector('.hero-line');
+  if (!el || !res || res.error) return;
+  const first = res.route?.stops?.[0];
+  const routePart = `${res.departure.name} → ${first?.name ?? '동네'} ${res.route.stops.length}곳 ${res.route.totalTimeLabel}`;
+  el.textContent = res.ai
+    ? `${routePart}, 서울 인기 ${res.ai.stops.length}곳은 ${res.ai.totalTimeLabel}`
+    : routePart;
 }
 
 function departureNoteHtml(res) {
@@ -966,17 +975,20 @@ function renderResult(res) {
   }
   const receipt = receiptSectionHtml(res);
   const evidence = evidenceFoldHtml();
+  const fact = renderFactStripHtml({ evidence: state.evidence, findings: state.findings, base: './' });
+  syncHeroLine(res);
   const disclaimer = `<p class="result-note"><span class="est-badge" data-est="move-model">${escapeHtml(
     ESTIMATE_BADGE_TEXT,
   )}</span> 이동 시간은 직선거리를 도로 거리로 환산한 추정치이며, 주말 교통 상황·대기 시간은 반영하지 않았습니다. 장소 순위·점수·순위 변동은 GenRank.com API v2 실측값입니다.</p>`;
   if (res.mode === 'route') {
-    el.innerHTML = `${note}${actions}${evidence}${receipt}${courseHtml(res.route, res)}${disclaimer}`;
+    el.innerHTML = `${note}${fact}${actions}${evidence}${receipt}${courseHtml(res.route, res)}${disclaimer}`;
   } else if (res.mode === 'ai') {
-    el.innerHTML = `${note}${actions}${evidence}${receipt}${res.ai ? courseHtml(res.ai, res) : ''}${disclaimer}`;
+    el.innerHTML = `${note}${fact}${actions}${evidence}${receipt}${res.ai ? courseHtml(res.ai, res) : ''}${disclaimer}`;
   } else {
     el.innerHTML = `
       ${note}
       ${compareHtml(res)}
+      ${fact}
       ${actions}
       ${evidence}
       ${receipt}
@@ -1061,6 +1073,10 @@ function endSlowWatch() {
 function demoState(kind) {
   window.clearTimeout(state.slowTimer);
   if (kind === 'slow') {
+    // 이전 시연(빈 결과·오류) 화면이 남아 있으면 정상 결과를 먼저 그린 뒤 느린 응답 배너를 띄운다.
+    hideSlowState();
+    state.uiState = 'ready';
+    generate({ save: false });
     showSlowState('GenRank API 주간 순위를 불러오는 중입니다… (느린 응답 상태 — 8초 뒤 저장된 스냅샷으로 계속)');
     return state.uiState;
   }
@@ -1408,6 +1424,7 @@ function generate({ scroll = false, save = true } = {}) {
       mapController?.render(null);
       return;
     }
+    state.uiState = 'ready';
     renderResult(res);
     renderMapOverlay(res);
     mapController?.render(res);
