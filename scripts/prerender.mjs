@@ -27,6 +27,8 @@ import {
   GENRANK_CATEGORIES,
 } from '../src/lib/genrank.js';
 import { buildEvidence, renderEvidenceHtml, countFlipsAcrossProfiles, ESTIMATE_BADGE_TEXT } from '../src/lib/evidence.js';
+import { renderFactStripHtml } from '../src/lib/fact-strip.js';
+import { computeDepartureReversals } from '../src/lib/reversal.js';
 import { formatKm, formatMinutes, formatLegSummary, formatTransfers, escapeHtml } from '../src/lib/format.js';
 import { haversineKm, estimateLeg, round1 } from '../src/lib/geo.js';
 
@@ -113,6 +115,8 @@ const blindSpotDefault = blindSpotRowsForSelection({ snapshot, catalog, companio
 const blindSpotMatrix = computeBlindSpotMatrix({ snapshot, catalog });
 const defaultEvidence = buildEvidence({ snapshot, catalog, departureId: 'sangdo', companionId: 'family', age: 'young' });
 const profileFlipSummary = countFlipsAcrossProfiles({ snapshot, catalog, departureId: 'sangdo' });
+// v5: 출발지 6곳의 GenRank 순위 vs 대중교통 도착 순서 역전율 (findings #reversals · 첫 화면 팩트 스트립)
+const departureReversals = computeDepartureReversals({ snapshot, catalog });
 
 const rankedByCategory = indexRankings(snapshot).index;
 const catName = (key) => GENRANK_CATEGORIES.find((c) => c.key === key)?.name ?? key;
@@ -179,7 +183,9 @@ function inlineGrLinkHtml(stop, { compact = false } = {}) {
     ? g
       ? `↗ GenRank ${catShort(g.categoryKey)} ${g.rank}위`
       : '↗ GenRank 장소 페이지'
-    : `↗ GenRank ${WEEK} 순위표`;
+    : compact
+      ? '↗ 순위표'
+      : `↗ GenRank ${WEEK} 순위표`;
   const title = entity
     ? `${stop.name} — GenRank.com 원문 장소 페이지${g ? ` · ${g.categoryName} ${g.rank}위 (${g.score}점, 지난주 ${g.previousRank ?? '-'}위)` : ''}`
     : `${stop.name} — GenRank.com ${WEEK} 주간 순위표`;
@@ -319,11 +325,13 @@ function standalonePage({
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}" />
+<meta name="robots" content="index, follow" />
 <link rel="canonical" href="${escapeHtml(canonical)}" />
 <link rel="alternate" type="application/rss+xml" title="갈만한데 — 주말 시간 도둑 리포트 (측정 주 ${escapeHtml(WEEK)})" href="${prefix}${RSS_FEED_NAME}" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="갈만한데" />
+<meta property="og:locale" content="ko_KR" />
 <meta property="og:url" content="${escapeHtml(canonical)}" />
 <meta property="og:title" content="${escapeHtml(ogTitle ?? title)}" />
 <meta property="og:description" content="${escapeHtml(ogDescription ?? description)}" />
@@ -334,6 +342,9 @@ function standalonePage({
 <meta name="twitter:title" content="${escapeHtml(ogTitle ?? title)}" />
 <meta name="twitter:image" content="${escapeHtml(OG_IMAGE)}" />
 <link rel="icon" type="image/svg+xml" href="${prefix}favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="${prefix}${CSS_ASSET}" />
 ${ld}
@@ -494,7 +505,7 @@ function renderComparePage(dep, prof) {
   const route = res.route;
   const ai = res.ai;
   const diff = res.compare;
-  const title = `${dep.name} 출발 · ${res.profileLabel} 주말 코스 비교 — 갈만한데`;
+  const title = `${dep.name} 출발 ${res.profileLabel} 주말 코스 — 동네 ${route.totalKmLabel}·${route.totalTimeLabel} vs 서울 인기 ${ai.totalKmLabel}·${ai.totalTimeLabel} · 갈만한데`;
   const description =
     diff.kmDiff === 0 && diff.minutesDiff === 0
       ? `${dep.name} 출발 ${res.profileLabel}: 내 동네 동선 ${route.totalKmLabel}·${route.totalTimeLabel}와 서울 인기 코스 ${ai.totalKmLabel}·${ai.totalTimeLabel}가 같은 권역입니다. GenRank ${WEEK} 순위 가중 코스·이동 비교.`
@@ -513,16 +524,16 @@ function renderComparePage(dep, prof) {
   const bsTableHtml = renderBlindSpotTableHtml(bsTable, { currentDepartureId: dep.id });
 
   // 이동 비교표
-  const compareTable = `<div class="ssg-table-wrap"><table class="ssg-table">
+  const compareTable = `<div class="ssg-table-wrap ssg-compare-table"><table class="ssg-table">
   <thead><tr><th>구분</th><th>내 동네 동선</th><th>서울 인기 코스</th></tr></thead>
   <tbody>
-    <tr><td><b>경유지</b></td><td>${route.stops.map((s) => stopInlineCellHtml(s)).join(' → ')}</td><td>${ai.stops.map((s) => stopInlineCellHtml(s)).join(' → ')}</td></tr>
-    <tr><td><b>총 이동거리</b></td><td>${escapeHtml(route.totalKmLabel)}</td><td>${escapeHtml(ai.totalKmLabel)}</td></tr>
-    <tr><td><b>대중교통 시간</b></td><td>${escapeHtml(route.totalTimeLabel)}</td><td>${escapeHtml(ai.totalTimeLabel)}</td></tr>
-    <tr><td><b>차량 시간</b></td><td>${escapeHtml(formatMinutes(route.totalCarMinutes))}</td><td>${escapeHtml(formatMinutes(ai.totalCarMinutes))}</td></tr>
-    <tr><td><b>환승</b></td><td>${escapeHtml(formatTransfers(route.totalTransfers))}</td><td>${escapeHtml(formatTransfers(ai.totalTransfers))}</td></tr>
-    <tr><td><b>출발지 → 첫 장소</b></td><td>${escapeHtml(formatLegSummary(firstStop.leg))} <span class="est-badge" data-est="move-model">추정</span></td><td>${escapeHtml(formatLegSummary(ai.stops[0].leg))} <span class="est-badge" data-est="move-model">추정</span></td></tr>
-    <tr><td><b>차이(편도)</b></td><td colspan="2">${escapeHtml(compareSummaryNote(res))}</td></tr>
+    <tr><td class="ssg-rowhead"><b>경유지</b></td><td>${route.stops.map((s) => stopInlineCellHtml(s)).join(' → ')}</td><td>${ai.stops.map((s) => stopInlineCellHtml(s)).join(' → ')}</td></tr>
+    <tr><td class="ssg-rowhead"><b>총 이동거리</b></td><td>${escapeHtml(route.totalKmLabel)}</td><td>${escapeHtml(ai.totalKmLabel)}</td></tr>
+    <tr><td class="ssg-rowhead"><b>대중교통 시간</b></td><td>${escapeHtml(route.totalTimeLabel)}</td><td>${escapeHtml(ai.totalTimeLabel)}</td></tr>
+    <tr><td class="ssg-rowhead"><b>차량 시간</b></td><td>${escapeHtml(formatMinutes(route.totalCarMinutes))}</td><td>${escapeHtml(formatMinutes(ai.totalCarMinutes))}</td></tr>
+    <tr><td class="ssg-rowhead"><b>환승</b></td><td>${escapeHtml(formatTransfers(route.totalTransfers))}</td><td>${escapeHtml(formatTransfers(ai.totalTransfers))}</td></tr>
+    <tr><td class="ssg-rowhead"><b>출발지 → 첫 장소</b></td><td>${escapeHtml(formatLegSummary(firstStop.leg))} <span class="est-badge" data-est="move-model">추정</span></td><td>${escapeHtml(formatLegSummary(ai.stops[0].leg))} <span class="est-badge" data-est="move-model">추정</span></td></tr>
+    <tr><td class="ssg-rowhead"><b>차이(편도)</b></td><td colspan="2">${escapeHtml(compareSummaryNote(res))}</td></tr>
   </tbody>
 </table></div>`;
 
@@ -850,6 +861,66 @@ function renderPlacePage(meta) {
 }
 
 /* ── 3. findings/index.html ─────────────────── */
+function reversalsTableHtml(rev) {
+  if (!rev?.rows?.length) return '';
+  const rows = rev.rows
+    .map(
+      (r) => `<tr>
+  <td data-label="출발지"><b>${escapeHtml(r.departureName)}</b></td>
+  <td data-label="역전쌍"><b>${r.invertedPairs}/${r.pairsTotal}</b></td>
+  <td data-label="역전율"><b class="rev-pct">${r.percent}%</b></td>
+  <td data-label="최대 역전 사례">${
+    r.example
+      ? `${r.example.higher.rank}위 ${escapeHtml(r.example.higher.name)} ${r.example.higher.minutes}분 ↔ ${r.example.lower.rank}위 ${escapeHtml(
+          r.example.lower.name,
+        )} ${r.example.lower.minutes}분 · <b>${r.example.diff}분 차이</b>`
+      : '-'
+  }</td>
+  <td data-label="가장 빠른 곳">${r.fastest ? `${r.fastest.rank}위 ${escapeHtml(r.fastest.name)} · ${r.fastest.minutes}분` : '-'}</td>
+</tr>`,
+    )
+    .join('');
+  return `<div class="ssg-table-wrap"><table class="ssg-table ssg-table--wide rev-table">
+  <thead><tr><th>출발지</th><th>역전쌍</th><th>역전율</th><th>최대 역전 사례 (GenRank 순위 → 도착 시간)</th><th>가장 빠른 곳</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table></div>`;
+}
+
+function reversalsSectionHtml(rev) {
+  if (!rev?.rows?.length) return '';
+  const best = rev.best;
+  const worst = rev.worst;
+  return `<section class="ssg-section" id="reversals">
+  <h2>출발지 기준 순위 역전율 — 같은 Top 10, 출발지를 바꾸면 도착 순서가 ${worst.percent}%~${best.percent}% 뒤바뀐다</h2>
+  <p class="ssg-stat">${escapeHtml(worst.departureName)} ${worst.invertedPairs}/${rev.pairsTotal}쌍(${worst.percent}%) ↔ ${escapeHtml(best.departureName)} ${best.invertedPairs}/${rev.pairsTotal}쌍(${best.percent}%)</p>
+  <p class="ssg-p">GenRank ${escapeHtml(WEEK)} 관광·문화·쇼핑 Top 10에 카탈로그 좌표로 매칭된 서울 명소 ${rev.topCount}곳(중복 제거)을 두 순서로 늘어놓았습니다. ① GenRank.com 순위 순서, ② 출발지에서 대중교통으로 더 빨리 닿는 순서. 순위가 다른 두 장소를 쌍으로 묶으면 ${rev.pairsTotal}쌍(같은 순위 1위 3곳·2위 2곳 사이는 제외)이고, 높은 순위 장소가 더 오래 걸리는 쌍이 '역전쌍'입니다. 같은 목록인데 ${escapeHtml(
+    worst.departureName,
+  )} 출발은 ${worst.percent}%만 어긋나고 ${escapeHtml(best.departureName)} 출발은 ${best.percent}%가 어긋납니다.${
+    best.example
+      ? ` 가장 큰 역전은 ${escapeHtml(best.departureName)}의 ${best.example.higher.rank}위 ${escapeHtml(best.example.higher.name)}(${best.example.higher.minutes}분)보다 ${best.example.lower.rank}위 ${escapeHtml(
+          best.example.lower.name,
+        )}(${best.example.lower.minutes}분)이 ${best.example.diff}분 더 빠른 경우입니다.`
+      : ''
+  }</p>
+  ${reversalsTableHtml(rev)}
+  <p class="ssg-small"><b>계산식</b> 같은 출발지·순위가 다른 두 장소 a(높은 순위)·b(낮은 순위)에 대해 대중교통 편도 분(a) &gt; 편도 분(b)이면 역전쌍 1개. 편도 분 = 앱 추정식(대중교통 5 + 2.7×도로km, 직선 0.9km 미만은 도보 14분/km, 도로km = 직선km×1.32). 역전율 = 역전쌍 ÷ 비교 가능한 쌍(${rev.pairsTotal}).</p>
+  <p class="ssg-small"><b>표본</b> GenRank ${escapeHtml(WEEK)} 관광 명소·박물관 및 문화 명소·쇼핑 거리 및 쇼핑 명소 각 Top 10 중 카탈로그 매칭 서울 명소 ${rev.topCount}곳 × 대표 출발지 ${rev.rows.length}곳 · 측정 주 <b>${escapeHtml(WEEK)}</b>. 이동 시간은 앱 추정치이며 GenRank 응답 값이 아닙니다.</p>
+</section>`;
+}
+
+function reversalsBlockHtml(rev) {
+  if (!rev?.rows?.length) return '';
+  const best = rev.best;
+  const worst = rev.worst;
+  return `<div class="ssg-block" id="ssg-reversals">
+  <h3 class="ssg-h3">출발지 기준 순위 역전율 — 출발지를 바꾸면 ${worst.percent}%~${best.percent}%가 뒤바뀐다</h3>
+  <p class="ssg-stat">${escapeHtml(worst.departureName)} ${worst.invertedPairs}/${rev.pairsTotal}쌍(${worst.percent}%) ↔ ${escapeHtml(best.departureName)} ${best.invertedPairs}/${rev.pairsTotal}쌍(${best.percent}%)</p>
+  <p class="ssg-p">GenRank ${escapeHtml(WEEK)} 관광·문화·쇼핑 Top 10에 매칭된 서울 명소 ${rev.topCount}곳의 순위 순서와 출발지별 대중교통 도착 순서를 비교했습니다. "같은 Top 10인데 우리 동네에서는 순서가 이만큼 뒤바뀐다"는 값입니다.</p>
+  ${reversalsTableHtml(rev)}
+  <p class="ssg-small"><a href="./findings/#reversals">계산식·표본·표 전체 보기 →</a></p>
+</div>`;
+}
+
 function renderFindingsPage() {
   const prefix = '../';
   const canonical = `${SITE_ORIGIN}/findings/`;
@@ -1010,6 +1081,8 @@ ${tables(f.table)}`,
   ${paradoxHtml}
 </section>
 
+${reversalsSectionHtml(departureReversals)}
+
 <section class="ssg-section" id="blindspot">
   <h2>AI 출발지 맹점 지수 (0~100) — 출발지 6곳 비교</h2>
   <p class="ssg-p">출발지가 서울 인기 코스(AI 추천)를 그대로 따를 때 얼마나 손해를 보는지 <b>왕복 이동 시간 · 왕복 추가 거리 · 환승 차이 · 대중교통 30분 내 도착 비율</b>로 0~100점으로 계산했습니다. 점수가 높을수록 AI 추천 코스가 내 동네와 멀다는 뜻입니다. 직접 검색하거나 GPS로 고른 출발지도 앱에서 같은 식으로 실시간 계산됩니다.</p>
@@ -1083,7 +1156,9 @@ function staticCompareStopsHtml(course, tone) {
 
 function staticCompareCardHtml(res) {
   return `<section class="compare compare--v4" aria-label="이동 비교">
-  <div class="compare-head"><span class="compare-kicker">같은 출발지 기준 · 두 코스 비교</span><span class="est-badge" data-est="move-model">이동 시간·거리 추정 · 직선×1.32 → 도로km · 대중교통 5+2.7×도로km</span></div>
+  <div class="compare-head"><span class="compare-kicker">같은 출발지 · 대조표</span><span class="est-badge" data-est="move-model" title="${escapeHtml(
+    ESTIMATE_BADGE_TEXT,
+  )}">이동 추정 · 직선×1.32→도로km · 5+2.7×도로km</span></div>
   <div class="compare-row compare-row--route"><span class="course-key course-key--route"></span><span class="cmp-name">내 동네 동선 <small>${res.route.stops.length}곳</small></span><span class="cmp-val">${escapeHtml(
     res.route.totalKmLabel,
   )} · ${escapeHtml(res.route.totalTimeLabel)}</span></div>
@@ -1092,7 +1167,6 @@ function staticCompareCardHtml(res) {
     res.ai.totalKmLabel,
   )} · ${escapeHtml(res.ai.totalTimeLabel)}</span></div>
   ${staticCompareStopsHtml(res.ai, 'ai')}
-  <p class="compare-gr">GenRank ${escapeHtml(WEEK)} 실측 지표로 서울 인기 코스 <b>${defaultEvidence.slotCount}칸 중 ${defaultEvidence.flipCount}칸</b> 선택 변경 · Top 10 <b>${defaultEvidence.top10Count}곳 중 ${defaultEvidence.moverCount}곳</b> 순위 변동 — <a href="#fold-evidence">지표 근거 보기</a></p>
   <p class="compare-note">${escapeHtml(compareSummaryNote(res))}</p>
 </section>`;
 }
@@ -1120,6 +1194,7 @@ function homeResultHtml(res) {
   <div class="fold-body">${renderEvidenceHtml(defaultEvidence, { top10Open: false })}</div>
 </details>`;
   return `${staticCompareCardHtml(res)}
+${renderFactStripHtml({ evidence: defaultEvidence, findings: findingsData, base: './' })}
 <div class="action-bar" aria-label="이 코스로 바로 하기">
   <a class="action-btn action-btn--primary" href="./calendar/sangdo-family-young.ics" download="${escapeHtml(icsName)}">캘린더에 추가 (.ics)</a>
   <span class="action-group"><span>출발지 → ${escapeHtml(firstStop.name)} 길찾기</span>
@@ -1264,7 +1339,7 @@ function homeSsgHtml() {
 </div>
 <details class="fold ssg-fold" id="home-fold-findings">
   <summary>이번 주 데이터 발견 ${findingsData.findings.length}건 · 역설 ${(findingsData.paradox ?? []).length}가지 펼치기</summary>
-  ${paradoxBlockHtml(findingsData)}${findingsBlockHtml(findingsData)}
+  ${paradoxBlockHtml(findingsData)}${reversalsBlockHtml(departureReversals)}${findingsBlockHtml(findingsData)}
 </details>
 <details class="fold ssg-fold" id="home-fold-blindspot">
   <summary>주말 시간 도둑 영수증 · AI 출발지 맹점 지수 표 펼치기</summary>
@@ -1307,6 +1382,9 @@ function homeSsgHtml() {
 
 function injectHome() {
   let html = readFileSync(join(docsDir, 'index.html'), 'utf8');
+  // v5 SEO: 헤드의 <meta>/<link> 태그를 한 줄로 정리한다(Vite가 여러 줄로 남긴 태그를
+  // 단순 정규식 크롤러도 읽을 수 있게). 모든 56페이지가 한 줄 description·og를 갖는다.
+  html = html.replace(/<(meta|link)\b[\s\S]*?>/g, (tag) => tag.replace(/\s*\r?\n\s*/g, ' ').replace(/ >/g, '>'));
   const teaser = renderFindingsTeaser(findingsData, { base: './' });
   if (!html.includes('<!-- SSG_FINDINGS_TEASER -->')) {
     throw new Error('docs/index.html에 SSG_FINDINGS_TEASER 자리표시자가 없습니다');

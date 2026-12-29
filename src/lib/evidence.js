@@ -8,6 +8,7 @@
 import { buildResult } from './course.js';
 import { entityUrl, editionUrl } from './genrank.js';
 import { escapeHtml } from './format.js';
+import { computeReversalStats } from './reversal.js';
 
 export const CATEGORY_SHORT = {
   'places-travel-attractions': '관광 명소',
@@ -82,6 +83,19 @@ export function buildEvidence({
   const week = snapshot?.meta?.measuredWeek ?? null;
   const res = buildResult({ snapshot, catalog, departureId, companionId, mode: 'both', age, custom });
   const categories = categoryTopN(snapshot, 10);
+  // v5: 선택한 출발지 기준 '순위 vs 도착 순서 역전' 실측 통계 (출발지가 바뀌면 함께 바뀐다).
+  let reversals = null;
+  try {
+    if (!res.error && res.departure && Number.isFinite(res.departure.lat) && Number.isFinite(res.departure.lng)) {
+      reversals = computeReversalStats({
+        snapshot,
+        catalog,
+        point: { lat: res.departure.lat, lng: res.departure.lng },
+      });
+    }
+  } catch {
+    reversals = null;
+  }
   const allRows = categories.flatMap((c) =>
     c.rows.map((r) => ({ ...r, categoryKey: c.key, categoryShort: c.short })),
   );
@@ -160,6 +174,7 @@ export function buildEvidence({
     flipCount: flips.length,
     slotCount: slots.length,
     selectedSlots: slots.length,
+    reversals,
     source: 'GenRank.com API v2',
   };
 }
