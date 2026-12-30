@@ -51,11 +51,11 @@ test('상투어 0건: "한눈에"·"쉽고 빠른"·"맞춤 추천"·"간편하�
       assert.ok(!text.includes(word), `${word} 발견: ${f}`);
     }
   }
-  // 첫 화면 헤드라인은 지금 조건의 실수치 (장소·분)
+  // 첫 화면 헤드라인은 v6 짧은 질문 한 줄 (실수치는 바로 아래 판정 카드가 보여 준다)
   const hero = indexShell.match(/<h1 class="hero-line">([^<]+)<\/h1>/);
   assert.ok(hero, 'hero-line h1');
-  assert.ok(hero[1].includes('상도동') && hero[1].includes('27분') && hero[1].includes('1시간 3분'), hero[1]);
-  assert.ok(home.includes('상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분'));
+  assert.equal(hero[1], '인기 1위, 상도동에선 손해일까?');
+  assert.ok(home.includes('인기 1위, 상도동에선 손해일까?'));
 });
 
 /* ── 2. 출발지 기준 순위 역전율 ──────────────────── */
@@ -229,7 +229,7 @@ test('SEO 56페이지 전수: 한 줄 description·고유 title/description·og:
   }
   // 홈
   assert.ok(htmlPages.includes(join(docs, 'index.html')));
-  assert.ok(home.includes('<title>갈만한데 — 상도동 출발 주말 코스 4.6km·27분 vs 서울 인기 18km·1시간 3분</title>'));
+  assert.ok(home.includes('<title>지금 가면 손해? — 인기 1위 N서울타워 왕복 56분 vs 상도동 10분컷 18분 · 갈만한데</title>'));
   assert.ok(home.includes('<meta property="og:locale" content="ko_KR" />'));
   assert.ok(home.includes('"@type":"WebSite"'));
   // sitemap 56 URL

@@ -37,6 +37,19 @@ import { createMapController } from './lib/map.js';
 import { downloadShareCard, shareCardDataUrl, downloadReceiptCard, receiptCardDataUrl } from './lib/share-card.js';
 import { computeFindings, renderFindingsTeaser } from './lib/findings.js';
 import { renderFactStripHtml } from './lib/fact-strip.js';
+import {
+  buildVerdict,
+  renderVerdictHtml,
+  renderVerdictErrorHtml,
+  renderVerdictQuickHtml,
+  renderSavedVerdictsHtml,
+  verdictShareText,
+  verdictSavedEntry,
+  upsertSavedVerdict,
+  removeSavedVerdict,
+  parseSavedVerdicts,
+  VERDICT_STORAGE_KEY,
+} from './lib/verdict.js';
 import { buildCourseIcs, icsFileName } from './lib/ics.js';
 import {
   computeReceipt,
@@ -85,6 +98,9 @@ const state = {
   recent: null,
   recentUpdate: null,
   evidence: null,
+  // v6 「지금 가면 손해?」 역전 판정기 결과 + 저장(북마크)한 판정
+  verdict: null,
+  savedVerdicts: [],
   // 3종 상태 UI(v4): empty(빈 결과) · slow(느린 응답) · error(요청 실패)
   uiState: 'ready',
   slowTimer: null,
@@ -128,6 +144,24 @@ function writeRecent(payload) {
     window.localStorage.setItem(RECENT_KEY, JSON.stringify(payload));
   } catch {
     /* 저장소를 못 쓰는 브라우저에서는 조용히 넘어간다 */
+  }
+}
+
+/* ── localStorage: 저장(북마크)한 판정 — v6 ── */
+function readSavedVerdicts() {
+  try {
+    return parseSavedVerdicts(window.localStorage.getItem(VERDICT_STORAGE_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedVerdicts(list) {
+  try {
+    window.localStorage.setItem(VERDICT_STORAGE_KEY, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -208,6 +242,153 @@ function renderFindings() {
   if (el && state.findings) el.innerHTML = renderFindingsTeaser(state.findings, { base: './' });
 }
 
+/* ── v6 「지금 가면 손해?」 역전 판정기 ───────────
+ * 출발지 1탭 칩 → 판정 카드(인기 1위 vs 내 동네 10분컷 대안) → 실행 3종(길찾기·저장·공유) → 저장한 판정 다시 보기.
+ * 판정에 실패해도(범위 밖·대안 없음·계산 오류) 판정 카드 자리에 안내와 제안 버튼을 보여 주고 코스 비교는 이어 간다.
+ */
+function renderVerdictQuickBar() {
+  const el = $('verdict-quick');
+  if (!el) return;
+  el.innerHTML = renderVerdictQuickHtml({ catalog, activeId: state.selection.departureId });
+}
+
+function syncVerdictQuick() {
+  const el = $('verdict-quick');
+  if (!el) return;
+  el.querySelectorAll('.vq-chip[data-preset]').forEach((btn) => {
+    const active = btn.dataset.preset === state.selection.departureId;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const more = $('vq-more');
+  if (more) {
+    const active = state.selection.departureId === CUSTOM_DEPARTURE_ID && Boolean(state.selection.custom);
+    more.classList.toggle('is-active', active);
+    more.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function paintVerdictContent(innerHtml) {
+  const el = $('verdict');
+  if (!el) return;
+  const listHtml = renderSavedVerdictsHtml(state.savedVerdicts, {
+    week: state.snapshot?.meta?.measuredWeek ?? null,
+  });
+  el.innerHTML = `${innerHtml}<div class="saved-verdicts" id="saved-verdicts"${listHtml ? '' : ' hidden'}>${listHtml}</div>`;
+  bindVerdictActions();
+}
+
+function renderVerdict(res) {
+  try {
+    const verdict = buildVerdict({
+      snapshot: state.snapshot,
+      catalog,
+      departure: res.departure,
+      profileKey: res.profileKey,
+      profileLabel: res.profileLabel,
+    });
+    state.verdict = verdict;
+    const saved = Boolean(verdict.available && state.savedVerdicts.some((e) => e.key === verdict.key));
+    paintVerdictContent(renderVerdictHtml(verdict, { saved, catalog }));
+  } catch (err) {
+    console.warn('[verdict]', err);
+    state.verdict = null;
+    paintVerdictContent(
+      renderVerdictErrorHtml(
+        { code: 'VERDICT_FAILED', message: '판정을 계산하는 중 문제가 생겼습니다. 다시 시도해 주세요.' },
+        { week: state.snapshot?.meta?.measuredWeek ?? null, catalog },
+      ),
+    );
+  }
+}
+
+function renderVerdictError(err) {
+  state.verdict = null;
+  paintVerdictContent(renderVerdictErrorHtml(err, { week: state.snapshot?.meta?.measuredWeek ?? null, catalog }));
+}
+
+function toggleSavedVerdict(verdict) {
+  if (!verdict?.available) return;
+  const exists = state.savedVerdicts.some((e) => e.key === verdict.key);
+  if (exists) {
+    state.savedVerdicts = removeSavedVerdict(state.savedVerdicts, verdict.key);
+    const ok = writeSavedVerdicts(state.savedVerdicts);
+    toast(ok ? '저장한 판정을 삭제했습니다.' : '삭제를 저장하지 못했습니다.');
+  } else {
+    const entry = verdictSavedEntry(verdict);
+    state.savedVerdicts = upsertSavedVerdict(state.savedVerdicts, entry);
+    const ok = writeSavedVerdicts(state.savedVerdicts);
+    toast(
+      ok
+        ? '판정을 저장했습니다. 판정기 아래 ‘저장한 판정’에서 다시 볼 수 있습니다.'
+        : '브라우저 저장소를 쓸 수 없어 이번 화면에서만 기억합니다.',
+    );
+  }
+  const saved = state.savedVerdicts.some((e) => e.key === verdict.key);
+  paintVerdictContent(renderVerdictHtml(verdict, { saved, catalog }));
+}
+
+async function shareVerdict(verdict) {
+  if (!verdict?.available) return;
+  const text = verdictShareText(verdict, { url: window.location.href });
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: `[갈만한데] ${verdict.departure.name} — ${verdict.answerTag}`, text, url: window.location.href });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      /* 공유가 막힌 환경에서는 아래 복사로 대체한다 */
+    }
+  }
+  const ok = await copyText(text);
+  toast(ok ? '판정 카드 문구를 복사했습니다. 붙여넣어 보내 보세요.' : '공유·복사에 실패했습니다. 주소창의 주소를 복사해 주세요.');
+}
+
+function resumeSavedVerdict(btn) {
+  const dep = btn.dataset.departure;
+  const [withId, ageId] = String(btn.dataset.profile ?? '').split(':');
+  const patch = {};
+  if (withId) patch.with = withId;
+  if (ageId) patch.age = ageId;
+  if (dep === CUSTOM_DEPARTURE_ID && btn.dataset.lat && btn.dataset.lng) {
+    patch.from = CUSTOM_DEPARTURE_ID;
+    patch.custom = {
+      lat: Number(btn.dataset.lat),
+      lng: Number(btn.dataset.lng),
+      label: btn.dataset.label || '선택한 위치',
+    };
+  } else if (dep) {
+    patch.from = dep;
+  }
+  setSelection(patch);
+  $('verdict')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast(`${btn.dataset.label || btn.querySelector('.sv-dep')?.textContent || '출발지'} 판정을 다시 불러왔습니다.`);
+}
+
+function removeSavedByKey(key) {
+  state.savedVerdicts = removeSavedVerdict(state.savedVerdicts, key);
+  writeSavedVerdicts(state.savedVerdicts);
+  paintVerdictContent(renderVerdictHtml(state.verdict, { saved: false, catalog }));
+  toast('저장한 판정을 삭제했습니다.');
+}
+
+function bindVerdictActions() {
+  $('btn-verdict-retry')?.addEventListener('click', () => generate());
+  document.querySelectorAll('#verdict .verdict-suggest[data-preset]').forEach((btn) =>
+    btn.addEventListener('click', () => setSelection({ from: btn.dataset.preset })),
+  );
+  if (state.verdict?.available) {
+    $('btn-verdict-save')?.addEventListener('click', () => toggleSavedVerdict(state.verdict));
+    $('btn-verdict-share')?.addEventListener('click', () => shareVerdict(state.verdict));
+  }
+  document.querySelectorAll('#verdict [data-sv-resume]').forEach((btn) =>
+    btn.addEventListener('click', () => resumeSavedVerdict(btn)),
+  );
+  document.querySelectorAll('#verdict [data-sv-remove]').forEach((btn) =>
+    btn.addEventListener('click', () => removeSavedByKey(btn.dataset.svRemove)),
+  );
+}
+
 /* ── 조건 바 ─────────────────────────────── */
 function departureValueText(selection) {
   if (selection.departureId === CUSTOM_DEPARTURE_ID && selection.custom) return selection.custom.label;
@@ -245,6 +426,7 @@ function renderConditionBar() {
     .forEach((btn) =>
       btn.setAttribute('aria-selected', String(btn.dataset.mode === state.selection.mode)),
     );
+  syncVerdictQuick();
 }
 
 function bindConditionBar() {
@@ -901,15 +1083,12 @@ function compareHtml(res) {
     </section>`;
 }
 
-/** 첫 화면 헤드라인을 지금 조건의 실수치로 바꾼다 — 「상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분」. */
+/** 헤드라인을 지금 출발지에 맞춰 바꾼다 — 「인기 1위, 상도동에선 손해일까?」 (질문 한 줄 유지). */
 function syncHeroLine(res) {
   const el = document.querySelector('.hero-line');
   if (!el || !res || res.error) return;
-  const first = res.route?.stops?.[0];
-  const routePart = `${res.departure.name} → ${first?.name ?? '동네'} ${res.route.stops.length}곳 ${res.route.totalTimeLabel}`;
-  el.textContent = res.ai
-    ? `${routePart}, 서울 인기 ${res.ai.stops.length}곳은 ${res.ai.totalTimeLabel}`
-    : routePart;
+  const place = res.departure?.custom ? '내 동네' : res.departure?.name || '내 동네';
+  el.textContent = `인기 1위, ${place}에선 손해일까?`;
 }
 
 function departureNoteHtml(res) {
@@ -1421,11 +1600,13 @@ function generate({ scroll = false, save = true } = {}) {
     updateUrl();
     if (res.error) {
       renderError(res.error);
+      renderVerdictError(res.error);
       mapController?.render(null);
       return;
     }
     state.uiState = 'ready';
     renderResult(res);
+    renderVerdict(res);
     renderMapOverlay(res);
     mapController?.render(res);
     if (save) saveRecent(res);
@@ -1434,6 +1615,7 @@ function generate({ scroll = false, save = true } = {}) {
   } catch (err) {
     console.error(err);
     renderError({ message: '계산 중 문제가 생겼습니다. 다시 시도해 주세요.' });
+    renderVerdictError({ code: 'VERDICT_FAILED', message: '계산 중 문제가 생겼습니다. 다시 시도해 주세요.' });
   }
 }
 
@@ -1559,6 +1741,7 @@ function bindShareButtons() {
 /* ── 초기화 ──────────────────────────────── */
 function init() {
   state.recent = readRecent();
+  state.savedVerdicts = readSavedVerdicts();
   const urlParams = new URLSearchParams(window.location.search);
   const urlHasFrom = urlParams.has('from');
   // URL에 출발지가 없으면 localStorage에 저장한 최근 출발지·동행·연령·관심 코스를 자동 복원한다.
@@ -1571,6 +1754,16 @@ function init() {
     urlHasFrom &&
     Boolean(state.recent?.selection) &&
     selectionSignatureOf(urlSelection) !== selectionSignatureOf(state.recent);
+  renderVerdictQuickBar();
+  $('verdict-quick')?.addEventListener('click', (e) => {
+    const btn = e.target?.closest?.('button');
+    if (!btn) return;
+    if (btn.id === 'vq-more') {
+      openDepartureSheet();
+      return;
+    }
+    if (btn.dataset.preset) setSelection({ from: btn.dataset.preset });
+  });
   renderConditionBar();
   bindConditionBar();
   renderDataNote();
@@ -1656,6 +1849,16 @@ function init() {
     showFallbackBanner: (msg) => showFallbackBanner(msg),
     hideFallbackBanner: () => hideFallbackBanner(),
     getEvidence: () => state.evidence,
+    getVerdict: () => state.verdict,
+    getSavedVerdicts: () => state.savedVerdicts,
+    getVerdictText: () => (state.verdict?.available ? verdictShareText(state.verdict, { url: window.location.href }) : ''),
+    toggleSavedVerdict: () => toggleSavedVerdict(state.verdict),
+    shareVerdict: () => shareVerdict(state.verdict),
+    clearSavedVerdicts: () => {
+      state.savedVerdicts = [];
+      writeSavedVerdicts([]);
+      if (state.verdict) paintVerdictContent(renderVerdictHtml(state.verdict, { saved: false, catalog }));
+    },
     getUiState: () => state.uiState,
     demoState: (kind) => demoState(kind),
     modes: MODES,
