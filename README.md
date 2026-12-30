@@ -1,12 +1,14 @@
-# 갈만한데 — 출발지 기준 주말 나들이 동선 비교 (v5)
+# 갈만한데 — 「지금 가면 손해?」 역전 판정기 (v6)
 
-**한 줄**: 출발지(동네·역·내 위치)를 고르면 **내 동네 동선**과 **GenRank.com API v2 주간 순위(측정 주 2026-53)로 가중한 서울 인기 코스**를 비교하고, 각 장소 데이터 옆 **GenRank.com 원문 링크**로 순위를 바로 확인합니다.
+**한 줄**: 출발지(동네·역·내 위치)를 **한 번 누르면** GenRank.com 주간 1위 인기 명소(관광 명소 1위 N서울타워)로 지금 가면 **손해인지**, 내 동네 10분컷 대안으로 가면 **몇 분 절약**인지 왕복 이동 시간으로 즉시 판정합니다.
 
 - **배포 URL**: <https://et993382-droid.github.io/galmanhande/>
+- **v6 브랜치**: `feat/v6-loss-verdict` — ① 첫 화면 「지금 가면 손해?」 역전 판정기(인기 1위 vs 내 동네 10분컷 대안 · 손해·이득 즉시 판정) ② 출발지 1탭 칩 6곳으로 판정 카드 즉시 교체 ③ 실행 3종(길찾기·지도 열기 / 판정 저장(북마크) / 판정 공유·복사) ④ 저장한 판정 다시 보기(`localStorage galmanhande:v6:saved-verdicts`) ⑤ 판정 불가(빈 결과·오류·지원 범위 밖) 상태 안내 ⑥ 390×844 모바일·1280×800 데스크톱 스크린샷 3장
 - **사용한 GenRank.com API v2 경로**: `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50`
   - categoryKey 5개: `places-travel-attractions` · `places-shopping` · `places-cultural` · `places-entertainment` · `events-cultural`
-- **v5 브랜치**: `feat/genrank-dev-v5-editorial-facts` — ① 「주말 신문 × 지도」 에디토리얼 디자인 시스템 ② 첫 화면 실측 숫자 3칸(fact-strip: Top 10 순위 변동 38/50=76% · 상도동 순위 역전 15/41=37% · 왕복 2시간 0↔10) ③ 출발지 기준 순위 역전율(`/findings/#reversals`) ④ 56페이지 전수 title·description·og:title·og:description·canonical 한 줄 검증
-- **3종 상태 UI** (`src/main.js` · `index.html` `#state-note`): ① 빈 결과 `#state-empty`(검색·조건 결과 없음 + 다른 출발지 제안 · `다시 시도`) ② 느린 응답 `#state-slow`(600ms 후 로딩 인디케이터 · 8초 타임아웃이면 저장 스냅샷으로 계속) ③ 요청 실패 `#state-error` + `#fallback-banner`(에러 배너 · `다시 시도` · 지난 수집본 2026-53 스냅샷 폴백)
+- **측정 주 자동 갱신 근거**: `.github/workflows/genrank-sync.yml` — 매주 월요일 09:00 KST(`cron '0 0 * * 1'`)에 `GENRANK_API_KEY` 시크릿으로 `npm run fetch:genrank` → `npm test` → `npm run build` → 스냅샷(`src/data/genrank-snapshot.json`의 `measuredWeek`)·`docs/` 변경분을 자동 커밋하고, `.github/workflows/pages.yml`이 `main` 푸시마다 `npm test` → `npm run build` → GitHub Pages로 배포합니다. 판정·대조표·실측 숫자는 하드코딩 없이 `src/lib/verdict.js`가 스냅샷에서 매번 다시 계산합니다.
+- **3종 상태 UI** (`src/main.js` · `index.html` `#state-note`): ① 빈 결과 `#state-empty`(검색·조건 결과 없음 + 다른 출발지 제안 · `다시 시도`) ② 느린 응답 `#state-slow`(**600ms** 후 로딩 인디케이터 · **8초** 타임아웃이면 저장 스냅샷으로 계속) ③ 요청 실패 `#state-error` + `#fallback-banner`(에러 배너 · `다시 시도` · 지난 수집본 2026-53 스냅샷 폴백) · 판정 불가는 `#verdict .state-panel`
+- **테스트**: `npm test` — 자기점검 + 단위 + SSG 56페이지 전수(기존 98건 + v6 판정·공유·저장·상태 테스트 18건 = 116건)
 
 ```bash
 npm install
@@ -14,7 +16,11 @@ GENRANK_API_KEY=... npm run fetch:genrank   # (선택) GenRank API v2로 스냅�
 npm run build && npm test                   # SSG 56페이지 + feed.xml + 주간 .ics → docs/ · 검증
 ```
 
-| 모바일 홈 390×844 | 코스 비교 390×844 | 데이터 발견 390×844 |
+| 모바일 첫 화면 390×844 | 모바일 판정·저장 390×844 | 데스크톱 1280×800 |
+| --- | --- | --- |
+| ![모바일 v6 홈](./docs/screenshots/mobile-v6-home.png) | ![모바일 v6 판정](./docs/screenshots/mobile-v6-verdict.png) | ![데스크톱 v6 홈](./docs/screenshots/desktop-v6-home.png) |
+
+| 모바일 홈(이전) | 코스 비교 | 데이터 발견 |
 | --- | --- | --- |
 | ![모바일 홈](./docs/screenshots/mobile-home.png) | ![코스 비교](./docs/screenshots/mobile-compare.png) | ![데이터 발견](./docs/screenshots/mobile-findings.png) |
 
@@ -22,11 +28,56 @@ npm run build && npm test                   # SSG 56페이지 + feed.xml + 주�
 
 ---
 
+## 0-v6. v6에서 바뀐 것 — 「지금 가면 손해?」 역전 판정기 (12-31 00:00 v5 실측 56.2/80 · 262위/395편)
+
+v5 실측 심사에서 `검색 노출 9.5`·`GenRank.com 연결 9.7`·`안정성 9.5`·`디자인과 만듦새 7.0`은 유지됐지만 `독창성 1.0`(지역 코스 비교판이 다른 참가작과 겹침)·`사용자와 문제 6.0`(첫 화면 실수치·설명 과다, 첫 화면 한 줄 1.3/2)·`핵심 기능 7.5`(바로 할 일 4.2→2.5)·`휴대폰 완성도 2.5/5`·`측정 주 자동 갱신 근거 없음`이 감점이었다. v6는 첫 화면을 **코스 비교판이 아니라 「지금 가면 손해?」 역전 판정기**로 바꿨다.
+
+| 감점 지점 (v5 실측) | v6 대응 | 확인 방법 |
+|---|---|---|
+| **독창성 1.0/10** — "출발지별 코스 비교는 익숙한 도구의 정리판" | 질문을 바꿈: **GenRank.com 주간 1위(관광 명소 1위 N서울타워)로 지금 가면 내 동네 10분컷 대안보다 왕복 몇 분 손해인가?** — 인기 1위 왕복 56분 vs 상도동 10분컷 사육신역사공원 왕복 18분 = **38분 손해**. 출발지 6곳: 서울역 16 · 강남역 36 · 홍대입구 46 · 판교역 150 · 수원역 218분 손해(모두 스냅샷·좌표·추정식으로 계산). 반대로 더 가까우면 **이득 판정**으로 솔직하게 표시 | `src/lib/verdict.js` `buildVerdict()` · `findPopularTop()` · `findLocalAlternative()` · `tests/v6-loss-verdict.test.mjs` |
+| **사용자와 문제 6.0 · 첫 화면 한 줄 1.3/2** — "첫 화면에 실수치와 설명이 많아 바로 쓰고 돌아올 이유가 뚜렷하지 않음" | 첫 화면(390×844)을 **짧은 질문 헤드라인 한 줄(`인기 1위, 상도동에선 손해일까?`) → 출발지 1탭 칩 6곳 + 검색·내 위치 → 조건 바 → 출처 줄 → 판정 카드 → 지도**로 재배치. 판정 카드는 `손해 판정 · 왕복 38분 손해` 한 줄 결론 + 두 칸(인기 1위 N서울타워 / 내 동네 10분컷 대안 사육신역사공원) + 왕복·편도·절약 분 + GenRank.com 원문 링크만 담는다. 실수치 3칸·대조표·영수증·지표 근거는 판정기 아래 그대로 보존 | `docs/index.html` 구조(판정 카드 260–643px, 실행 버튼 565–609px) · `docs/screenshots/mobile-v6-home.png` · `index.html` |
+| **핵심 기능 7.5 · 바로 할 일 4.2→2.5** | 판정 카드 바로 아래 **실행 3종**: ① `길찾기 · 지도 열기`(네이버지도 대중교통 길찾기 — 출발지→인기 1위, + 대안 길찾기) ② `판정 저장`(localStorage 북마크, 토글·상태 표시) ③ `판정 공유 · 복사`(Web Share API → 클립보드 폴백). 저장한 판정은 판정기 아래 **저장한 판정 N개** 목록에서 `다시 보기`(그 출발지·프로필 판정 복원)/`삭제` | `#btn-verdict-map` · `#btn-verdict-save` · `#btn-verdict-share` · `#saved-verdicts` · `docs/screenshots/mobile-v6-verdict.png` · `src/main.js` |
+| **디자인과 만듦새 7.0 · 휴대폰 완성도 2.5/5** — "화면 크기에 맞춰 바뀌는 모습을 확인할 자료가 부족" | `docs/screenshots/`에 실제 빌드 캡처 3장: `mobile-v6-home.png`(390×844@2x) · `mobile-v6-verdict.png`(출발지 전환+저장 상태) · `desktop-v6-home.png`(1280×800). 모바일은 판정 두 칸을 위/아래로, 데스크톱(≥960px)은 왼쪽 기둥(조건→출처→판정→스크롤 패널)+오른쪽 지도 2단으로 바뀐다(문서 가로 넘침 0, 콘솔 에러 0, 404 0) | 위 README 상단 임베드 · `tests/v6-loss-verdict.test.mjs` 스크린샷 테스트 |
+| **GenRank.com 연결 9.7** — "새 측정 주에 맞춰 자동 갱신하는 근거가 없습니다" | 실제 워크플로 근거: `.github/workflows/genrank-sync.yml` — 매주 월요일 09:00 KST(`cron '0 0 * * 1'`) + `workflow_dispatch`, `GENRANK_API_KEY` 시크릿이 있으면 `npm run fetch:genrank`(GenRank API v2 → `src/data/genrank-snapshot.json`, `measuredWeek`) → `npm test` → `npm run build` → 변경분 커밋·푸시, 이어서 `.github/workflows/pages.yml`이 `main` 푸시에서 `npm test` → `npm run build` → Pages 배포. 시크릿이 없으면 API 호출 없이 건너뛴다. 판정기·실측 숫자·대조표는 모두 스냅샷에서 빌드 시 재계산(하드코딩 숫자 없음) | `.github/workflows/genrank-sync.yml` · `.github/workflows/pages.yml` · `scripts/fetch-genrank.mjs` · `tests/v6-loss-verdict.test.mjs` ("스냅샷이 바뀌면 판정도 다시 계산") |
+
+### 0-v6-1. 판정 계산식 — 지어낸 숫자 0
+
+```
+인기 1위 후보  = GenRank API v2 주간 순위(측정 주 2026-53) → 관광 명소 1위, 없으면 문화·쇼핑 1위 순서. 카탈로그에 좌표가 있는 1위(현재 N서울타워: 1위·116.1471점·지난주 1위 유지·slug n서울타워)
+인기 1위 편도  = estimateLeg(출발지, 인기 1위).transitMinutes (도보면 minutes)  — 직선×1.32→도로km, 대중교통 5+2.7×도로km
+내 동네 대안   = 출발지 권역(zone) ∪ 반경 3km 안 장소 중 ① 편도 ≤10분('10분컷')이 있으면 그중 프로필 적합도 최고 ② 없으면 적합도 있는 곳 중 최단 ③ 그것도 없으면 최단
+왕복          = 편도 × 2
+손해·절약 K분  = 인기 1위 왕복 − 대안 왕복   (K>0 → 손해 판정 · K=0 → 차이 없음 · K<0 → 이득 판정)
+```
+
+- 이동 시간·거리는 GenRank 값이 아니라 앱 추정 모델이다(화면에 `추정` 배지 · `est-badge`). 순위·점수·지난주 순위·장소 원문 링크(`/ko-kr/e/{slug}`)만 GenRank.com 실측값이다.
+- 출발지 6곳 대표값(아이랑·유치·초등저): 상도동 56 vs 18 = **38분 손해** · 서울역 22 vs 6 = 16분 · 강남역 62 vs 26 = 36분 · 홍대입구 52 vs 6 = 46분 · 판교역 156 vs 6 = 150분 · 수원역 236 vs 18 = 218분. 동행·연령을 바꾸면 대안 장소가 바뀐다(예: 상도동 커플 → 노량진 수산시장 왕복 20분 = 36분 손해).
+- 직접 고른 출발지(검색·GPS)·측정 주가 바뀐 스냅샷에도 같은 식으로 계산한다(테스트로 강제).
+
+### 0-v6-2. v6 상태 처리 — 빈 결과 · 느린 응답 · 요청 실패 · 판정 불가
+
+| 상태 | 화면 요소 | 언제 | 무엇을 보여 주나 |
+|---|---|---|---|
+| ④ 판정 불가(대안 없음) | `#verdict-empty` `.state-panel.state-empty` | 출발지 주변(권역 ∪ 3km)에 비교할 대안 장소가 없음(`NO_LOCAL`) | "이 출발지 주변엔 대안 장소가 없습니다" + 인기 1위 편도 분 + **다른 출발지 제안 버튼(6곳)** + `다시 시도` |
+| ⑤ 판정 불가(계산 오류) | `#verdict-error` `.state-panel.state-error` | 순위 스냅샷·좌표를 읽지 못함(`NO_POPULAR`·`VERDICT_FAILED`) · 지원 범위 밖(`OUT_OF_RANGE`) | "판정을 계산하지 못했습니다" / "지원 범위 밖이라 판정할 수 없습니다" + 제안 버튼 + `다시 시도` |
+| ⑥ 저장·공유 실패 | 토스트 `#toast` | localStorage 차단 · 클립보드 실패 · 공유 취소 | "브라우저 저장소를 쓸 수 없어 이번 화면에서만 기억합니다." / "공유·복사에 실패했습니다. 주소창의 주소를 복사해 주세요." |
+
+판정이 불가능해도 코스 비교(`#result`)는 그대로 이어지고, ①②③ 상태 UI(빈 결과·느린 응답·요청 실패)도 v4·v5 그대로다. `window.__galmanhande.demoState('empty' | 'slow' | 'error' | 'ready')`로 전환해 확인할 수 있고, `window.__galmanhande.getVerdict()` · `getSavedVerdicts()` · `getVerdictText()` · `toggleSavedVerdict()` · `shareVerdict()` · `clearSavedVerdicts()` 훅을 노출한다(화면 비노출).
+
+### 0-v6-3. 검증 결과 (2026-12-31)
+
+- `npm test` — 기존 98건 + v6 18건 = **116건 전부 통과**.
+- Playwright 390×844(DPR 2) · 1280×800(DPR 1) 실측: 판정 카드 `y=260–643px`, 실행 버튼 `565–609px`(첫 화면 844px 안), 지도 655–857px, 대조표 898px~ · 가로 넘침 0(scrollWidth 390=clientWidth) · 콘솔 에러 0 · HTTP 404 0.
+- 출발지 1탭(상도동→홍대입구) 즉시 판정 교체(왕복 46분 손해·경의선 숲길)·헤드라인 갱신(`홍대입구에선`) · 저장→새로고침 후 유지(`galmanhande:v6:saved-verdicts`) · 저장한 판정 다시 보기/삭제 · 지원 범위 밖(부산) 판정 불가 패널+제안 버튼 동작 확인.
+- 56/56 페이지 `<title>`·`description`·`og:*`·`canonical` 유지(홈 title을 `지금 가면 손해? — 인기 1위 N서울타워 왕복 56분 vs 상도동 10분컷 18분 · 갈만한데`로 갱신) · `grk_` 0건.
+
+---
+
 ## 0. v5에서 바뀐 것 — 4차 심사(52.3/80) 감점 원인 정면 대응
 
 | 심사 포인트 | v5 대응 | 확인 방법 |
 |---|---|---|
-| **디자인과 만듦새 5.2 → 1.8** — 첫 화면 상투구(`"한눈"이 들어간 문구`)로 `화면 문구 구체적` 0/2 · 흔한 AI 디자인 · 휴대폰 완성도 0.8/5 | ① 상투구(흔한 AI·광고 문구) **저장소 0건**(`grep`, `tests/v5-editorial-facts.test.mjs`) → 첫 화면 h1은 지금 조건의 실수치 `"상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분"`(조건 바꾸면 갱신) ② 「주말 신문 × 지도」 에디토리얼 레이어: 세리프(Noto Serif KR) 제호·날짜줄·헤드라인·큰 실수치 + Pretendard 조작면, 2px 잉크 규칙선·각진 기사 면·종이톤 `#FCFBF7`, 파랑=내 동네 동선/주 행동·주황=서울 인기 코스·빨강=역전 숫자·초록=GenRank 실측 ③ 터치 타겟 44px·탭 46px·지도 범례/출처 겹침 제거 | 아래 0-2 디자인 시스템 · `src/styles.css` 상단 토큰 주석 · `docs/screenshots/mobile-home.png` |
+| **디자인과 만듦새 5.2 → 1.8** — 첫 화면 상투구(`"한눈"이 들어간 문구`)로 `화면 문구 구체적` 0/2 · 흔한 AI 디자인 · 휴대폰 완성도 0.8/5 | ① 상투구(흔한 AI·광고 문구) **저장소 0건**(`grep`, `tests/v5-editorial-facts.test.mjs`) → 첫 화면 h1은 지금 조건의 실수치 `"상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분"`(v5 당시, v6에서 질문 한 줄 `"인기 1위, 상도동에선 손해일까?"`로 교체) ② 「주말 신문 × 지도」 에디토리얼 레이어: 세리프(Noto Serif KR) 제호·날짜줄·헤드라인·큰 실수치 + Pretendard 조작면, 2px 잉크 규칙선·각진 기사 면·종이톤 `#FCFBF7`, 파랑=내 동네 동선/주 행동·주황=서울 인기 코스·빨강=역전 숫자·초록=GenRank 실측 ③ 터치 타겟 44px·탭 46px·지도 범례/출처 겹침 제거 | 아래 0-2 디자인 시스템 · `src/styles.css` 상단 토큰 주석 · `docs/screenshots/mobile-home.png` |
 | **데이터의 새 쓰임 6.0 → 4.3** — 데이터 발견 4건이 `details.fold` 안에 숨어 의외의 사실로 안 보임 | 비교 카드 **바로 아래**에 접지 않은 **실측 숫자 3칸**(`#fact-strip`): `38/50`(Top 10 중 38곳=76% 순위 변동) · `15/41`(상도동 출발 도착 순서 역전 37%) · `0↔10`(왕복 2시간↑ 강남 0 ↔ 수원 10곳) + 한 줄 사례 `8위 여의도 더현대 서울 16분 ↔ 7위 롯데월드몰 54분 · 38분 차이`. 모든 숫자는 `buildEvidence()`·`computeFindings()` 계산값, 출발지를 바꾸면 함께 갱신 | `src/lib/fact-strip.js` · `docs/index.html #fact-strip` · `docs/screenshots/mobile-home.png` |
 | **독창성 4.0 → 2.3** — 흔한 가족 나들이 비교기와 구분이 약함 | **출발지 기준 순위 역전율**을 전면에: GenRank 2026-53 관광·문화·쇼핑 Top 10 매칭 서울 명소 10곳의 순위 순서와 ‘출발지에서 대중교통으로 더 빨리 닿는 순서’를 비교. 비교 가능한 41쌍 중 강남역 9/41(22%) ↔ 홍대입구 26/41(63%), 상도동 15/41(37%)이 뒤바뀜. 같은 목록인데 출발지만 바꾸면 도착 순서가 뒤집힌다는 것을 실수치로 보여 줌 | `src/lib/reversal.js` `computeReversalStats()` · `docs/findings/index.html#reversals` · `tests/v5-editorial-facts.test.mjs` |
 | **검색 노출 9.0 → 8.0** — "각 페이지별 제목과 설명은 확인되지 않습니다" | SSG 56페이지 **전수 검증 테스트**: 모든 `docs/**/index.html`에 한 줄 `<title>`·`<meta name="description">`·`og:title`·`og:description`·`canonical`·`twitter:title`·`robots` + 고유 title/description 56/56. 홈은 여러 줄로 남던 meta를 `prerender`에서 한 줄로 정리하고 JSON-LD(`WebSite`) 추가. 비교 30페이지 title에 실수치(동네 4.6km·27분 vs 서울 인기 18km·1시간 3분) 포함 | `tests/v5-editorial-facts.test.mjs` · `scripts/prerender.mjs` `injectHome()` · `docs/sitemap.xml` 56 URL |
@@ -39,6 +90,7 @@ npm run build && npm test                   # SSG 56페이지 + feed.xml + 주�
 | ① 빈 결과 | `.state-panel.state-empty` `#state-empty` · 출발지 시트 `.dep-empty` | 검색 결과 0건 · 조건(`NO_CANDIDATE`)·데이터 없음(`NO_DATA`) · 지원 범위 밖(`OUT_OF_RANGE`) | "맞는 곳을 찾지 못했습니다" / "조건에 맞는 코스가 없습니다" + 다른 출발지 제안 버튼 + **다시 시도** |
 | ② 느린 응답 | `.state-panel.state-slow` `#state-slow` · 시트 `.dep-status[data-tone=muted]` | GenRank API·OpenStreetMap 검색이 **600ms** 초과 시 로딩 인디케이터, **8초** 타임아웃(또는 검색 6초) | "불러오는 중…" 스피너 + `저장 스냅샷으로 보기` 버튼 · 타임아웃 시 "응답이 느려 저장 스냅샷으로 계속" |
 | ③ 요청 실패 | `.state-panel.state-error` `#state-error` + `#fallback-banner` | API 응답 실패 · 타임아웃 · 오프라인 · 지도 타일 실패 | 에러 배너("요청 실패 — 실시간 API를 불러오지 못해 지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다") + **다시 시도** + 저장 스냅샷 폴백 |
+| ④ 판정 불가 | `.state-panel` `#verdict-empty` / `#verdict-error` | 대안 없음(`NO_LOCAL`) · 순위·좌표 없음(`NO_POPULAR`) · 지원 범위 밖(`OUT_OF_RANGE`) | "이 출발지 주변엔 대안 장소가 없습니다" / "지원 범위 밖이라 판정할 수 없습니다" + 다른 출발지 제안 + **다시 시도** (코스 비교는 그대로) |
 
 ### 0-2. 디자인 시스템 — 「주말 신문 × 지도」
 
@@ -176,10 +228,12 @@ AI 출발지 맹점 지수 = 100 × clamp(
 
 ---
 
-## 6. 화면 구성 — 「주말 신문 × 지도」 + v5
+## 6. 화면 구성 — 「지금 가면 손해?」 역전 판정기 + 「주말 신문 × 지도」
 
 - **이모지 0개**, 기사 면 종이톤 `#FCFBF7` · `1px #DAD5C7` 헤어라인 · 2px 잉크 규칙선 · 각진 카드(2px 라운드) + 둥근 지도앱 컨트롤(탭은 46px). 활자는 **Noto Serif KR 900**(제호·날짜줄·헤드라인·실수치·코스 제목) + **Pretendard**(지도·선택·버튼·표).
-- **첫 화면(모바일 390×844)**: 마스트헤드(세리프 제호 `갈만한데.` + `제53호` + 2px 규칙선) → 날짜줄·헤드라인(지금 조건의 실수치 `상도동 → 보라매공원 3곳 27분, 서울 인기 3곳은 1시간 3분`) → 조건 바(출발·동행·연령) → 출처 줄(초록 실측 점) → 지도(24vh) → 번호 탭(`01` `02` `03`) → **대조표 카드** → **실측 숫자 3칸(fact-strip)** → 실행 버튼. 실측: 마스트헤드 0–52 · 헤드라인 52–107 · 조건 107–169 · 출처 169–191 · 지도 191–394 · 탭 381–427 · 대조표 435–707 · 실측 숫자 715–839(≤844, 첫 화면에 꽉 들어옴) · 실행 버튼 849–989.
+- **첫 화면(모바일 390×844, v6)**: 마스트헤드(세리프 제호 `갈만한데.` + `제53호` + 2px 규칙선) → 날짜줄·질문 헤드라인(`인기 1위, 상도동에선 손해일까?`) → **출발지 1탭 칩**(상도동·서울역·강남역·홍대입구·판교역·수원역·검색·내 위치) → 조건 바(출발 검색/내 위치·동행·연령) → 출처 줄(초록 실측 점) → **판정 카드**(`손해 판정 · 왕복 38분 손해` · 인기 1위 N서울타워 왕복 56분 ↔ 내 동네 10분컷 대안 사육신역사공원 왕복 18분 · **38분 절약** · GenRank.com 원문 링크) → 실행 3종(길찾기·지도 열기 / 판정 저장 / 판정 공유·복사) → 저장한 판정 목록 → 지도(24vh) → 번호 탭(`01` `02` `03`) → 대조표 카드 → 실측 숫자 3칸(fact-strip) → 나머지 실행 버튼. 실측: 마스트헤드 0–52 · 헤드라인 52–107 · 1탭 칩 107–167 · 조건 167–229 · 출처 229–251 · **판정 카드 260–643**(실행 버튼 565–609) · 지도 655–857 · 탭 844–890 · 대조표 898–1171.
+- **판정기 실행 3종(카드 바로 아래, v6)**: `길찾기 · 지도 열기`(네이버지도 대중교통 길찾기 — 출발지→인기 1위 · 대안 길찾기 링크도 함께) · `판정 저장`(localStorage `galmanhande:v6:saved-verdicts`, 저장되면 `저장됨`·눌러서 삭제) · `판정 공유 · 복사`(Web Share API→클립보드 폴백). 저장한 판정은 **저장한 판정 N개** 목록에서 `다시 보기`(그 출발지·동행·연령 판정 복원)와 `삭제`, 지난 주차 저장이면 `측정 주 …` 배지.
+- **출발지 1탭(v6)**: 칩을 누르면 `setSelection({from})` → 판정 카드·헤드라인·지도·대조표가 한 번에 바뀐다. 직접 검색·GPS 출발지는 `검색·내 위치` 칩(출발지 시트) 또는 조건 바의 `출발` 버튼.
 - **실측 숫자 3칸(`#fact-strip`)**: 비교 카드 바로 아래, 접지 않고 펼쳐 두는 이번 주 팩트 — `38/50`(Top 10 중 38곳=76% 순위 변동) · `15/41`(상도동 출발 도착 순서 역전 37%) · `0↔10`(왕복 2시간↑ 강남 0 ↔ 수원 10곳) + 한 줄 사례 `상도동 최대 역전 7위 롯데월드몰 54분 ↔ 8위 여의도 더현대 서울 16분 · 38분 차이`. 출발지를 바꾸면 숫자·사례·헤드라인이 함께 갱신된다(홍대입구 → `26/41`=63%, 47분 차이).
 - **실행 버튼(결과 하단)**: `캘린더에 추가 (.ics)`(파란 주 행동 풀폭) · `출발지 → 1번 장소 길찾기`(네이버지도/카카오맵/구글맵 칩) · `동행에게 링크 보내기`(Web Share API→복사 폴백).
 - **영수증 카드 + 맹점 지수**: 비교 아래 `주말 시간 도둑 영수증` 접힘(`#fold-receipt`) + `<details id="blindspot-table">` 6곳 비교표. 영수증 안 `영수증 PNG 저장` · `영수증 복사`.

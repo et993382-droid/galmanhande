@@ -28,6 +28,11 @@ import {
 } from '../src/lib/genrank.js';
 import { buildEvidence, renderEvidenceHtml, countFlipsAcrossProfiles, ESTIMATE_BADGE_TEXT } from '../src/lib/evidence.js';
 import { renderFactStripHtml } from '../src/lib/fact-strip.js';
+import {
+  buildVerdict,
+  renderVerdictHtml,
+  renderVerdictQuickHtml,
+} from '../src/lib/verdict.js';
 import { computeDepartureReversals } from '../src/lib/reversal.js';
 import { formatKm, formatMinutes, formatLegSummary, formatTransfers, escapeHtml } from '../src/lib/format.js';
 import { haversineKm, estimateLeg, round1 } from '../src/lib/geo.js';
@@ -1390,6 +1395,21 @@ function injectHome() {
     throw new Error('docs/index.html에 SSG_FINDINGS_TEASER 자리표시자가 없습니다');
   }
   html = html.replace('<!-- SSG_FINDINGS_TEASER -->', teaser);
+  // v6 「지금 가면 손해?」 역전 판정기 — 출발지 1탭 칩 + 판정 카드(상도동 기본 조건)를 정적으로 박아 둔다.
+  if (!html.includes('<!-- SSG_VERDICT_QUICK -->')) throw new Error('docs/index.html에 SSG_VERDICT_QUICK 자리표시자가 없습니다');
+  html = html.replace('<!-- SSG_VERDICT_QUICK -->', renderVerdictQuickHtml({ catalog, activeId: defaultRes.selection.departureId }));
+  if (!html.includes('<!-- SSG_VERDICT -->')) throw new Error('docs/index.html에 SSG_VERDICT 자리표시자가 없습니다');
+  const defaultVerdict = buildVerdict({
+    snapshot,
+    catalog,
+    departure: defaultRes.departure,
+    profileKey: defaultRes.profileKey,
+    profileLabel: defaultRes.profileLabel,
+  });
+  html = html.replace(
+    '<!-- SSG_VERDICT -->',
+    `${renderVerdictHtml(defaultVerdict, { catalog })}\n<div class="saved-verdicts" id="saved-verdicts" hidden></div>`,
+  );
   const resultRe = /(<div id="result" class="result" aria-live="polite">)(<\/div>)/;
   if (!resultRe.test(html)) throw new Error('docs/index.html에서 #result 컨테이너를 찾지 못했습니다');
   html = html.replace(resultRe, `$1${homeResultHtml(defaultRes)}$2`);
