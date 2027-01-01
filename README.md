@@ -132,7 +132,7 @@ npm run build && npm test                   # SSG 92페이지 + 피드·.ics →
 ## 9. 주간 자동 갱신 — 실제 상태를 숨기지 않습니다
 
 - `genrank-sync-workflow.yml` (저장소 루트 템플릿) — 매주 **월요일 09:00 KST** `cron: '0 0 * * 1'` + `workflow_dispatch`. `GENRANK_API_KEY` 시크릿이 있으면 `npm run fetch:genrank` → `npm run fetch:weather`(Open-Meteo, 키 없음) → `npm run build` → `npm test` → `docs/`·스냅샷 변경분 커밋·푸시, 시크릿이 없으면 GenRank 순위 갱신·순위 커밋 없이 건너뜁니다. `pages-workflow.yml`은 `main` 푸시마다 빌드·Pages 배포.
-- **왜 루트에 있나**: 이 환경의 GitHub 연결은 GitHub App이고 `workflows` 쓰기 권한이 없어 `.github/workflows/` 파일 생성·수정 푸시가 거부됩니다. 이번 v8에서도 `.github/workflows/genrank-sync.yml` 푸시를 시도해 결과를 그대로 기록했습니다(아래 'v8 PR 기록' — 거부되면 루트 템플릿을 유지하고 이 안내를 남깁니다).
+- **왜 루트에 있나**: 이 환경의 GitHub 연결은 GitHub App이고 `workflows` 쓰기 권한이 없어 `.github/workflows/` 파일 생성·수정 푸시가 거부됩니다. v8에서도 2027-01-02 `.github/workflows/genrank-sync.yml`을 force-add해 푸시했으나 GitHub가 그대로 거부했습니다 — `refusing to allow a GitHub App to create or update workflow .github/workflows/genrank-sync.yml without workflows permission`. 그래서 그 커밋을 되돌렸고, 저장소에는 루트 템플릿 `genrank-sync-workflow.yml`만 있습니다. `.github/workflows/genrank-sync.yml`은 아직 없고 `schedule`은 등록되지 않았습니다.
 - **켜는 방법(사람 1분)**: GitHub 웹에서 `Add file → Create new file` → 파일 이름 `.github/workflows/genrank-sync.yml` → 루트 `genrank-sync-workflow.yml` 내용을 그대로 붙여넣고 Commit. (선택: `.github/workflows/pages.yml` ← `pages-workflow.yml`.) **아직 GitHub Actions `schedule`에 등록되지 않았습니다** — 등록됐다고 적지 않습니다.
 
 ## 10. 검증
