@@ -36,8 +36,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAPSHOT = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
 const CATALOG = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
 const INDEX_HTML = readFileSync(join(root, 'index.html'), 'utf8');
-const MAIN_JS = readFileSync(join(root, 'src/main.js'), 'utf8');
-const MAP_JS = readFileSync(join(root, 'src/lib/map.js'), 'utf8');
+const V7_JS = readFileSync(join(root, 'src/v7.js'), 'utf8');
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const place = (key) => CATALOG.places[key];
@@ -805,13 +804,13 @@ test('⑥ 카테고리 에디션 링크·장소(브랜드) 링크 형식', () =>
   assert.equal(entityUrl(deokStop.genrankSlug), 'https://www.genrank.com/ko-kr/e/%EB%8D%95%EC%88%98%EA%B6%81-%EB%8F%8C%EB%8B%B4%EA%B8%B8');
 });
 
-test('⑥ 출처 표기: 모바일 첫 화면 스트립 + 클릭 가능한 GenRank 링크 + 새 창 속성', () => {
-  // index.html: 조건 바 바로 아래(지도·패널 앞)에 출처 스트립이 있다 → 모바일 첫 화면(390×844) 안에 들어온다
-  const condIdx = INDEX_HTML.indexOf('<div class="cond-bar"');
+test('⑥ 출처 표기: 첫 화면 스트립 + 클릭 가능한 GenRank 링크(한글 slug 그대로) + 새 창 속성', () => {
+  // index.html: 첫 화면(원장·출처 줄)에 출처: GenRank.com 스트립이 있고, 카테고리 탭·판독 카드보다 앞에 있다
+  const ledeIdx = INDEX_HTML.indexOf('<section class="lede"');
   const stripIdx = INDEX_HTML.indexOf('id="source-strip"');
-  const mapIdx = INDEX_HTML.indexOf('<main class="map-pane"');
-  const panelIdx = INDEX_HTML.indexOf('<aside class="panel"');
-  assert.ok(condIdx > 0 && stripIdx > condIdx && mapIdx > stripIdx && panelIdx > stripIdx, '스트립 위치');
+  const tabsIdx = INDEX_HTML.indexOf('id="fact-tabs"');
+  const cardsIdx = INDEX_HTML.indexOf('id="fact-cards"');
+  assert.ok(ledeIdx > 0 && stripIdx > ledeIdx && tabsIdx > stripIdx && cardsIdx > tabsIdx, '스트립 위치');
   assert.match(INDEX_HTML, /<p class="source-strip" id="source-strip"/);
   assert.match(
     INDEX_HTML,
@@ -819,27 +818,19 @@ test('⑥ 출처 표기: 모바일 첫 화면 스트립 + 클릭 가능한 GenRa
   );
   assert.match(INDEX_HTML, /출처: <a id="source-link"[\s\S]*?>GenRank\.com<\/a>/);
   assert.match(INDEX_HTML, /<span id="source-strip-week">측정 주 2026-53<\/span>/);
-  // 이전 하단 출처 줄도 남아 있다
-  assert.match(INDEX_HTML, /<span id="foot-week">측정 주: 2026-53<\/span> · 출처: GenRank\.com/);
-  // 상단 출처 배지 기본값도 라이브 API
-  assert.match(INDEX_HTML, /id="api-badge"\s+data-source="live"/);
+  assert.match(INDEX_HTML, /<span id="foot-week">2026-53<\/span>/);
+  assert.match(INDEX_HTML, /id="api-badge"[\s\S]*?data-source="live"/);
 
-  // main.js: 카테고리 배지 → 에디션 주소, 장소 카드 → 브랜드 주소, 모두 새 창 + noopener noreferrer
-  assert.match(MAIN_JS, /editionUrl\(week, g\.categoryKey\)/);
-  assert.match(MAIN_JS, /entityUrl\(stop\.genrankSlug/);
-  assert.match(MAIN_JS, /class="badge-rank" href="\$\{escapeHtml\(href\)\}" target="_blank" rel="noopener noreferrer"/);
-  assert.match(MAIN_JS, /href="\$\{escapeHtml\(brandHref\)\}" target="_blank" rel="noopener noreferrer">GenRank\.com<\/a>/);
-  assert.match(MAIN_JS, /source-strip-week/);
-  assert.match(MAIN_JS, /source-link/);
-  // 데이터 안내에 카테고리 에디션 링크 목록
-  assert.match(MAIN_JS, /editionUrl\(week, c\.key\)/);
-
-  // map.js: 지도 핀 팝업의 카테고리 배지·브랜드 링크도 클릭 가능
-  assert.match(MAP_JS, /editionUrl\(week, g\.categoryKey\)/);
-  assert.match(MAP_JS, /entityUrl\(stop\.genrankSlug/);
-  assert.match(MAP_JS, /class="g-pop-gr" href="\$\{escapeHtml\(href\)\}" target="_blank" rel="noopener noreferrer"/);
-  assert.match(MAP_JS, /href="\$\{escapeHtml\(brandHref\)\}" target="_blank" rel="noopener noreferrer">GenRank\.com<\/a>/);
-  // editionUrlPattern 404 패턴이 코드·문서에 남아 있지 않다
-  assert.ok(!MAIN_JS.includes('/w/{weekStart}/'));
-  assert.ok(!MAP_JS.includes('/w/{weekStart}/'));
+  // v7.js · factcheck.js: 장소 원문(한글 slug 그대로) · 카테고리 · 에디션 링크 모두 새 창 + noopener noreferrer
+  const fc = readFileSync(join(root, 'src/lib/factcheck.js'), 'utf8');
+  const v7 = readFileSync(join(root, 'src/v7.js'), 'utf8');
+  assert.ok(fc.includes('plainEntityUrl'));
+  assert.ok(fc.includes('${GENRANK_ORIGIN}/ko-kr/e/${id}'));
+  assert.ok(fc.includes('${GENRANK_ORIGIN}/ko-kr/c/${encodeURIComponent(key)}'));
+  assert.ok(fc.includes('target="_blank" rel="noopener noreferrer"'));
+  assert.ok(fc.includes('data-gr-link="entity"') && fc.includes('data-gr-link="category"') && fc.includes('data-gr-link="edition"'));
+  assert.ok(v7.includes('editionUrl') && v7.includes('source-link'));
+  // 에디션 영구 주소는 측정 주(measuredWeek) 라벨을 쓴다
+  assert.ok(fc.includes('editionUrlFor'));
+  assert.ok(!fc.includes('/w/{weekStart}/') && !v7.includes('/w/{weekStart}/'));
 });
