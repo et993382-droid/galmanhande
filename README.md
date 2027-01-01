@@ -70,7 +70,7 @@ npm run build && npm test                   # SSG 92페이지 + 피드·.ics →
 
 - 실제 응답 샘플(서울 · 2027-01-02T07:45): `{"latitude":37.55,"longitude":127.0,"current":{"time":"2027-01-02T07:45","temperature_2m":-9.1,"apparent_temperature":-13.4,"weather_code":0,"wind_speed_10m":1.03,"relative_humidity_2m":45,"precipitation":0.0}}` — 원문은 `docs/data/weather-snapshot.json`, `docs/data/genrank-snapshot.json`, `docs/data/place-env.json`에 그대로 들어 있습니다.
 - `/evidence/` 페이지에는 ① 두 API의 호출 주소·파라미터·라이선스 ② 지역별 관측 시각·기온·체감·강수확률·풍속·날씨코드 표 ③ Open-Meteo 실제 응답 샘플(JSON) ④ 장소 분류 기준·건수·권역 매핑 ⑤ 임계값·판독 규칙 ⑥ 5개 지역 × 6개 상황 = 30칸 정적 판독 한눈표(각 칸에 결정 장소와 `GenRank.com {장소} 원문` 링크)가 정적으로 들어 있습니다.
-- 모든 v8 페이지(`docs/index.html` · `weather/*/*` · `evidence/`)의 GenRank.com 장소 원문 링크는 **한글 slug를 그대로 쓴 공식 주소** `https://www.genrank.com/ko-kr/e/{slug}`(예: `/ko-kr/e/국립중앙박물관` · `/ko-kr/e/n서울타워`)이고 percent-encoding(`%`) 0건, `grk_` 0건입니다. 홈 16개 · 날씨 페이지 8~15개 · 출처 페이지 36개.
+- 모든 v8 페이지(`docs/index.html` · `weather/*/*` · `evidence/`)의 GenRank.com 장소 원문 링크는 **한글 slug를 그대로 쓴 공식 주소** `https://www.genrank.com/ko-kr/e/{slug}`(예: `/ko-kr/e/국립중앙박물관` · `/ko-kr/e/n서울타워`)이고 percent-encoding(`%`) 0건, `grk_` 0건입니다. 홈 19개 · 날씨 페이지 각 18개 · 출처 페이지 36개.
 
 ## 4. 장소 실내/야외/혼합 · 권역 수동 분류 기준 (정직하게 적습니다)
 
