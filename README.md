@@ -1,136 +1,181 @@
-# 갈만한데 — 「과대평가 경보 vs 숨은 찐」 팩트 판독기 (v7)
+# 갈만한데 — 「지금 갈 수 있는 곳」 날씨 × GenRank 실시간 교차 판독기 (v8)
 
-**토요일 아침 9시, 나서기 전 — AI 1위와 숨은 찐, 10초 판독.** GenRank.com 주간 순위의 **`rank`·`score`·`previousRank`** 세 값만으로, 이번 주 상위 10위에서 가장 많이 내려앉은 한 곳(과대평가 경보)과 50곳 전체에서 가장 많이 오른 한 곳(숨은 찐)을 한 장의 판독 카드로 가려냅니다.
+**지금 나서기 전 10초 — GenRank.com 주간 순위(측정 주 2026-53)와 Open-Meteo 실시간 날씨를 교차해, "야외 1위는 날씨 때문에 보류(✗), 오늘 갈 곳은 이 실내 대안 지금 고!(◎)"와 대체 1곳을 바로 고릅니다.**
 
 - **배포 URL**: <https://et993382-droid.github.io/galmanhande/> (PR 생성까지만 — `main` 머지·배포는 하지 않음)
-- **브랜치**: `feat/v7-fact-checker` (base `main` `53c26f120c40377650548d05b6edba414f28ebe4`)
-- **쓴 GenRank.com API v2 경로**: `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50`
-  - categoryKey 5개: `places-travel-attractions` · `places-shopping` · `places-cultural` · `places-entertainment` · `events-cultural`
-- **측정 주**: 2026-53 (2026-12-27 ~, 이전 주 2026-12-20, 방법론 7.3) · 표본 5개 카테고리 × 50곳 = 250행
+- **브랜치**: `feat/v8-weather-verdict` (base `main` `2aeff75f6ca9121e9084227816d4d89d32142ec9`)
+- **Open-Meteo 실시간 기상**: `GET https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lng}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,precipitation,cloud_cover&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset&timezone=Asia/Seoul&forecast_days=3&wind_speed_unit=ms` — API 키 없음 · CORS 허용 · CC BY 4.0 · 5개 지역 위경도 매핑(서울 37.5665, 126.9780 · 부산 35.1796, 129.0756 · 강릉 37.7519, 128.8761 · 제주 33.4996, 126.5312 · 경주 35.8562, 129.2247)
+- **GenRank.com API v2**: `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50` — categoryKey 5개: `places-travel-attractions` · `places-shopping` · `places-cultural` · `places-entertainment` · `events-cultural` (5개 × 50곳 = 250행, 측정 주 2026-53 · 이전 주 2026-12-20 · 방법론 7.3)
+- **장소 분류**: 228개 고유 slug를 사람이 수동 분류 — 실내 80 · 야외 107 · 혼합 41 (`src/data/place-env.json`, GenRank.com 공식 값이 아닌 추정)
+- **내장 기상 스냅샷**: Open-Meteo 2027-01-02 07:45 KST 관측을 2027-01-02 07:50:28 KST에 실제 호출해 저장 (`src/data/weather-snapshot.json`)
 
-| 모바일 첫 화면 390×844 | 모바일 1탭 전환·저장 390×844 | 모바일 판독 노트·공식 390×844 | 데스크톱 1280×800 |
+| 모바일 홈 실시간 판독 390×844 | 모바일 지역·상황 전환(부산 · 비·눈) 390×844 | 모바일 데이터 출처·근거 390×844 | 데스크톱 1440×900 |
 | --- | --- | --- | --- |
-| ![모바일 v7 홈](./docs/screenshots/mobile-v7-home.png) | ![모바일 v7 전환](./docs/screenshots/mobile-v7-switch.png) | ![모바일 v7 노트](./docs/screenshots/mobile-v7-notes.png) | ![데스크톱 v7 홈](./docs/screenshots/desktop-v7-home.png) |
+| ![모바일 v8 홈](./docs/screenshots/mobile-v8-home.png) | ![모바일 v8 전환](./docs/screenshots/mobile-v8-switch.png) | ![모바일 v8 출처](./docs/screenshots/mobile-v8-evidence.png) | ![데스크톱 v8 홈](./docs/screenshots/desktop-v8-home.png) |
 
 ```bash
 npm install
-GENRANK_API_KEY=... npm run fetch:genrank   # (선택) GenRank API v2로 스냅샷 갱신 — 키는 .env에만, 저장소·화면에 넣지 않음
-npm run build && npm test                   # SSG 61페이지 + feed.xml + 주간 .ics → docs/ · 전수 검증
+GENRANK_API_KEY=... npm run fetch:genrank   # (선택) GenRank API v2 → 스냅샷 갱신 — 키는 .env에만, 저장소·화면에 넣지 않음
+npm run fetch:weather                       # Open-Meteo 실시간 기상 → 내장 스냅샷 갱신 (키 없음)
+npm run build && npm test                   # SSG 92페이지 + 피드·.ics → docs/ · 전수 검증
 ```
 
-> GenRank.com 개발·영상 공모전 2027 출품작 (참가 번호 0105). 이전 버전 기록은 아래 [버전 기록](#버전-기록)에 요약했습니다.
+> GenRank.com 개발·영상 공모전 2027 출품작 (참가 번호 0105). v7(`48.8/80`, 381위/470편) 감점을 정면으로 다시 짚어 만든 v8이며, 이전 버전 기록은 아래 [버전 기록](#버전-기록)에 있습니다.
 
 ---
 
-## 1. 이번 주 판독 결과 — 2026-53 실측 (숫자는 전부 `src/data/genrank-snapshot.json`에서 계산)
+## 1. 이번 판독 실측 — GenRank 2026-53 × Open-Meteo 2027-01-02 07:45 KST 스냅샷
 
-| 카테고리 | 과대평가 경보 — 1~10위 중 전주 대비 하락폭 1위 | 숨은 찐 — 50곳 전체 상승폭 1위 | 상승폭 차 |
+| 지역 | Open-Meteo 관측 (기온 · 체감 · 강수확률 · 풍속 · 날씨) | 교차 판정 | 오늘의 결정 1곳 | 야외 1위 | 대체 1곳 |
+| --- | --- | --- | --- | --- | --- |
+| 서울 | -9.1°C · 체감 -13.4°C · 0% · 1.0m/s · 맑음 | 한파(체감 ≤ −5°C) → **야외 보류(✗)** | **국립중앙박물관** (박물관·문화 1위 · 실내 · 204.5363점 · 상대 인기 100.0%) | **N서울타워 보류(✗)** (관광 1위 · 야외 · 116.1471점) | 신세계백화점 강남점 (쇼핑 1위 · 실내 · 98.8506점) |
+| 부산 | -2.7°C · 체감 -6.8°C · 0% · 2.2m/s · 대체로 맑음 | 한파 → **야외 보류(✗)** | **SEA LIFE 아쿠아리움** (엔터 13위 · 실내 · 56.6665점 · 상대 인기 52.0%) | **진해군항제 보류(✗)** (문화 이벤트 2위 · 야외 · 92.2803점) | 신세계백화점 센텀시티점 (쇼핑 23위 · 실내 · 34.3443점) |
+| 강릉 | -9.2°C · 체감 -13.6°C · 0% · 1.1m/s · 맑음 | 한파 → **야외 보류(✗)** | **설악 워터피아** (엔터 19위 · 실내 · 33.9875점 · 상대 인기 31.2%) | **화천 산천어축제 보류(✗)** (문화 이벤트 1위 · 야외 · 111.6783점) | 뮤지엄 산 (박물관·문화 49위 · 실내 · 11.9403점) |
+| 제주 | 5.0°C · 체감 -2.9°C · 65% · 11.0m/s · 흐림 | 비·눈(강수확률 ≥ 50%) + 강풍(≥ 9m/s) → **야외 보류(✗)** | **아쿠아플라넷 제주** (엔터 7위 · 실내 · 65.4023점 · 상대 인기 60.0%) | **제주 보류(✗)** (관광 19위 · 야외 · 39.2959점) | 국립제주박물관 (박물관·문화 33위 · 실내 · 17.9571점) |
+| 경주 | -7.1°C · 체감 -11.2°C · 5% · 1.9m/s · 대체로 맑음 | 한파 → **야외 보류(✗)** | **국립경주박물관** (박물관·문화 4위 · 실내 · 87.2705점 · 상대 인기 42.7%) | **대릉원 보류(✗)** (관광 14위 · 야외 · 45.3068점) | 대구 아쿠아리움 (엔터 35위 · 실내 · 20.6007점) |
+| 서울 · **맑음** 시나리오 | 19.0°C · 체감 19.0°C · 5% · 2.0m/s · 대체로 맑음 | 보류·주의 신호 없음 → **야외 지금 고!(◎)** | **N서울타워** (관광 1위 · 야외 · 116.1471점 · 상대 인기 100.0%) | **N서울타워 지금 고!(◎)** | 국립중앙박물관 (박물관·문화 1위 · 실내 · 204.5363점) |
+
+- 브라우저에서 실제로 다시 호출한 값은 화면 배지 `실시간 호출`과 관측 시각(`current.time`, 예: 2027-01-02 08:00 KST) · 호출 시각(KST)으로 그대로 표시됩니다. 위 표는 빌드 내장 스냅샷(07:45 KST) 기준이고, Playwright 검증에서는 08:00 KST 라이브 응답(서울 -9.2°C · 체감 -13.5°C)으로 같은 판정이 나왔습니다(`docs/screenshots/v8-qa.json`).
+- `한파` · `비·눈` · `맑음` 세 버튼은 **실측이 아닌 가상 시나리오**(체감 −13°C / 강수확률 80% · 약한 비 / 체감 19°C · 맑음)이며, 화면에 항상 `가상 시나리오` 배지와 "실측 아님" 문구를 붙입니다.
+
+## 2. 판독 규칙 — 모든 단계가 스냅샷·날씨 응답·분류표에서 다시 계산됩니다
+
+```
+① 상대 인기 = score ÷ 그 카테고리 1위 score (0~1)
+   — 카테고리마다 점수 스케일이 달라(문화 1위 204.5363 vs 쇼핑 1위 98.8506) 이 값으로 후보를 비교한다.
+   — 여러 카테고리에 오른 장소는 상대 인기가 가장 높은 한 줄을 쓴다(동률이면 높은 순위 → 높은 score).
+② 날씨 분류 (Open-Meteo 기온·체감·강수확률·풍속·날씨코드)
+   · 보류(✗) 신호: 비·눈(강수확률 ≥ 50% 또는 비·눈 코드 51~67·71~77·80~86·95~99) · 한파(체감 ≤ −5°C) · 폭염(체감 ≥ 33°C) · 강풍(풍속 ≥ 9m/s)
+   · 주의(△) 신호: 추위(체감 ≤ 2°C) · 더위(체감 ≥ 28°C) · 바람(풍속 ≥ 6m/s) · 강수 가능성(≥ 30%)
+③ 장소 속성 × 날씨
+   · 실내 = 언제나 지금 고!(◎, 날씨 무관)
+   · 야외 = 보류 신호가 있으면 보류(✗), 주의 신호만 있으면 주의(△), 아니면 지금 고!(◎)
+   · 혼합 = 날씨가 좋으면 ◎, 아니면 주의(△ — 일부만 실내)
+④ 오늘의 결정 1곳 = 날씨가 좋으면(◎) 상대 인기 1위 야외 명소, 아니면 상대 인기 1위 실내 명소
+⑤ 대체 1곳 = 날씨가 좋으면 실내 1위, 아니면 다음 실내(없으면 혼합) 후보
+⑥ 야외 1위 = 상대 인기 1위 야외 명소 — 날씨가 나쁘면 그 카드에 보류(✗) 또는 주의(△) 도장
+```
+
+- 쓰는 GenRank 필드는 `rank` · `score` · `previousRank` · `name` · `slug`와 카테고리 메타(`measuredWeek` · `weekStart` · `previousWeek` · `methodologyVersion` · `collectedAt`)뿐입니다. 이동 시간·가격·적합도 같은 추정값은 판독에 쓰지 않습니다.
+- 판독 계산: `src/lib/weatherverdict.js` `buildWeatherVerdict` · `buildCandidatePool`. 날씨 파싱·임계값: `src/lib/weather.js` `parseOpenMeteoResponse` · `readingFromParsed` · `classifyWeather` · `verdictForEnv`. 스냅샷이 바뀌면 같은 식으로 다시 계산합니다(`tests/v8-weather-verdict.test.mjs` 판독 ⑤).
+- **GenRank.com 순위는 AI 6곳의 답변에 이름이 나온 횟수로 매긴 언급 순위입니다. 품질·판매·가격 순위가 아닙니다.** 실내/야외/혼합·권역은 사람이 수동 분류한 추정입니다.
+
+## 3. 데이터 출처와 호출 구조 (화면 `데이터 출처·근거`·`/evidence/`·`docs/data/`에 전부 공개)
+
+| 출처 | 엔드포인트 | 쓰는 값 | 시각·표본 |
 | --- | --- | --- | --- |
-| 관광 명소 | **낙산공원 10위 ▼2** (53.6915점 · 지난주 8위 · 9위 타지마할과 0.3782점 차) | **안목해변 47위 ▲31** (17.9525점 · 지난주 78위 · 46위 고수동굴과 0.3358점 차) | 33계단 |
-| 쇼핑 | **명동 2위 ▼1** (95.5231점 · 지난주 1위 · 새 1위 신세계백화점 강남점과 3.3275점 차) | **갤러리아백화점 명품관 (압구정) 20위 ▲26** (37.4847점 · 지난주 46위 · 19위 현대프리미엄아울렛 스페이스원과 1.0795점 차) | 27계단 |
-| 박물관·문화 | **리움미술관 9위 ▼2** (52.5095점 · 지난주 7위 · 8위 대영박물관과 0.5343점 차) | **국립현대미술관 43위 ▲46** (12.8039점 · 지난주 89위 · 42위 수원화성과 0.7558점 차) | 48계단 |
-| 엔터테인먼트 | **서울대공원 동물원 8위 ▼4** (64.3410점 · 지난주 4위 · 7위 아쿠아플라넷 제주와 1.0613점 차) | **페라리 월드 아부다비 41위 ▲20** (16.6916점 · 지난주 61위 · 40위 부산 클럽디오아시스와 0.7227점 차) | 24계단 |
-| 문화 이벤트 | **해운대 빛축제 10위 ▼2** (54.3395점 · 지난주 8위 · 9위 부산불꽃축제와 2.1531점 차) | **여의도 33위 ▲83** (24.0921점 · 지난주 116위 · 32위 서울라이트 광화문과 0.7605점 차) | 85계단 |
+| GenRank.com API v2 | `GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50` | `rank` · `score` · `previousRank` · `name` · `slug` | 측정 주 2026-53 (주 시작 2026-12-27, 이전 주 2026-12-20, 방법론 7.3) · 수집 2026-12-27T23:54:42.383Z · `apiConnected: true` · 5개 카테고리 × 50곳 = 250행 |
+| Open-Meteo 예보 API | `GET https://api.open-meteo.com/v1/forecast` (파라미터 전문은 화면 `데이터 출처·근거`) | `current.temperature_2m` · `apparent_temperature` · `weather_code` · `wind_speed_10m` · `hourly.precipitation_probability` · `time` | 빌드 스냅샷 2027-01-02 07:45 KST 관측 · 수집 2027-01-02 07:50:28 KST · 5개 지역 · API 키 없음 · CORS 허용 · CC BY 4.0 |
+| 장소 분류표 | `src/data/place-env.json` → `docs/data/place-env.json` | `env`(실내/야외/혼합) · `region`(5개 권역/other) | 228개 고유 slug 수동 분류 · 실내 80 · 야외 107 · 혼합 41 · 사람이 직접 읽고 붙인 추정 |
 
-### 이 서비스가 아니면 알 수 없던 사실 (카드 아래 ‘이번 주 판독 노트’)
+- 실제 응답 샘플(서울 · 2027-01-02T07:45): `{"latitude":37.55,"longitude":127.0,"current":{"time":"2027-01-02T07:45","temperature_2m":-9.1,"apparent_temperature":-13.4,"weather_code":0,"wind_speed_10m":1.03,"relative_humidity_2m":45,"precipitation":0.0}}` — 원문은 `docs/data/weather-snapshot.json`, `docs/data/genrank-snapshot.json`, `docs/data/place-env.json`에 그대로 들어 있습니다.
+- `/evidence/` 페이지에는 ① 두 API의 호출 주소·파라미터·라이선스 ② 지역별 관측 시각·기온·체감·강수확률·풍속·날씨코드 표 ③ Open-Meteo 실제 응답 샘플(JSON) ④ 장소 분류 기준·건수·권역 매핑 ⑤ 임계값·판독 규칙 ⑥ 5개 지역 × 6개 상황 = 30칸 정적 판독 한눈표(각 칸에 결정 장소와 `GenRank.com {장소} 원문` 링크)가 정적으로 들어 있습니다.
+- 모든 v8 페이지(`docs/index.html` · `weather/*/*` · `evidence/`)의 GenRank.com 장소 원문 링크는 **한글 slug를 그대로 쓴 공식 주소** `https://www.genrank.com/ko-kr/e/{slug}`(예: `/ko-kr/e/국립중앙박물관` · `/ko-kr/e/n서울타워`)이고 percent-encoding(`%`) 0건, `grk_` 0건입니다. 홈 19개 · 날씨 페이지 각 18개 · 출처 페이지 36개.
 
-- **이번 주 가장 얇은 점수 차**: 문화 이벤트 **15위 삿포로 눈축제 37.1635점 ↔ 16위 서울시립미술관 본관 37.1607점 = 0.0028점 차(0.01%)** — 지난주 32위였던 서울시립미술관 본관이 16계단 올라 15위와 0.0028점 차까지 붙었다. 관광은 23위 국립현대미술관 서울 ↔ 24위 불국사 **0.0148점 차(0.04%)**, 박물관·문화는 45위 북서울미술관 ↔ 46위 국립민속박물관 어린이박물관 0.0215점 차, 쇼핑은 39위 대구 서문시장 ↔ 40위 신세계백화점 본점 0.0371점 차, 엔터테인먼트는 43위 테르메덴 ↔ 44위 Red Rocks Amphitheatre 0.0393점 차.
-- **1·2위 점수 차는 2·3위 차의 몇 배인가**: 문화 이벤트 **28.47배** (1위 화천 산천어축제 111.6783 − 2위 진해군항제 92.2803 = 19.3980점 vs 2·3위 차 0.6814점) · 관광 명소 21.12배 (N서울타워 116.1471 − 서울숲 78.4099 = 37.7372 vs 1.7865) · 박물관·문화 14.55배 (국립중앙박물관 204.5363 − 루브르 102.2470 = 102.2893 vs 7.0290) · 쇼핑 1.18배 · 엔터테인먼트 0.94배.
-- **50곳 중 이번 주 순위 변동**: 관광 명소 오른 곳 26 · 내린 곳 18 · 그대로 6 (상위 10위 중 8곳 변동) · 문화 이벤트 24 · 21 · 5 (7곳 변동) 등 카테고리마다 카드에 함께 표시.
+## 4. 장소 실내/야외/혼합 · 권역 수동 분류 기준 (정직하게 적습니다)
 
-## 2. 판독 규칙 — 추정값 0, 모든 숫자가 API 필드에서만
+- GenRank.com API는 장소의 실내/야외 여부나 위치 권역을 주지 않습니다. 그래서 228개 고유 장소(slug)를 사람이 하나씩 읽고 `src/data/place-env.json`에 수동 분류했습니다(**추정이며 공식 값이 아님**).
+- **실내**(80곳): 주요 동선이 건물 안 — 박물관·미술관·백화점·몰·아쿠아리움·공연장·전망대 실내층
+- **야외**(107곳): 주요 동선이 건물 밖 — 공원·거리·시장 골목·해변·산·궁궐 마당·야외 축제
+- **혼합**(41곳): 실내와 실외가 섞임 — 테마파크·야외형 아울렛·지붕 시장·식물원
+- **권역 매핑**(후보는 해당 권역만): 서울=서울·수도권(인천·경기) 115곳 · 부산=부산·경남권(진해 포함) 20곳 · 강릉=강원권(춘천·원주·속초 포함) 12곳 · 제주 4곳 · 경주=경주·대구권 14곳 · other(해외·기타) 63곳은 후보에서 제외. 날씨는 각 권역의 대표 도시 좌표로 호출합니다.
+- 분류가 바뀌면 판정도 바뀝니다(예: N서울타워를 실내로 바꾸면 맑음 판정의 결정이 서울숲으로 바뀜 — 테스트로 확인).
 
-```
-① 과대평가 경보 = 1~10위 중 (previousRank − rank)가 가장 작은 곳. 값이 음수(하락)일 때만 도장을 찍는다. 동률이면 더 높은 순위.
-② 숨은 찐       = 50곳 전체에서 (previousRank − rank)가 가장 큰 곳. 값이 양수(상승)일 때만 도장을 찍는다. 동률이면 더 높은 최종 순위.
-③ 가장 얇은 점수 차 = 이웃한 두 순위의 score 차가 가장 작은 쌍.
-④ 1·2위 격차 배수   = (1위 score − 2위 score) ÷ (2위 score − 3위 score).
-```
-
-- 쓰는 필드는 GenRank.com API v2 응답의 `rank` · `score` · `previousRank` · `name` · `slug`와 카테고리 메타(`measuredWeek` · `weekStart` · `previousWeek` · `methodologyVersion` · `collectedAt`)뿐입니다. **좌표·도로 거리·이동 시간·가격·적합도 같은 추정값은 판독에 쓰지 않습니다** (v6의 “왕복 38분 손해” 같은 이동 시간 추정 판정은 첫 화면에서 내렸습니다).
-- 스냅샷이 바뀌면 같은 식으로 다시 계산합니다 (`src/lib/factcheck.js` `buildFactCheck` · `analyzeCategory`). 하락·상승이 하나도 없는 주에는 도장을 찍지 않고 `no-fall` · `no-rise`로 솔직하게 표시합니다 (`tests/v7-factchecker.test.mjs` 판독 ③).
-- `score`는 GenRank.com이 정의한 “순위 뒤의 가중합 점수(unbounded weighted sum)”이며, 화면에는 API 응답 값을 소수 넷째 자리까지 그대로 적습니다(예: 116.1471 · 41.0000).
-- **GenRank.com 순위는 AI 6곳의 답변에 이름이 나온 횟수로 매긴 언급 순위입니다. 품질·판매·가격 순위가 아닙니다.** ‘과대평가’는 품질 평가가 아니라 그 주 순위 하락 신호를 가리키는 스탬프 이름이며, 이 문장을 카드 하단에 항상 함께 보여 줍니다.
-
-## 3. v7에서 바뀐 것 — v6(50.2/80) 감점 5곳 정면 대응
-
-| v6 감점 | v7 대응 | 확인 |
-| --- | --- | --- |
-| **독창성 0.5** — “판정 뒤 화면 상당 부분이 인기 코스 순위표·순위 변동·점수 자료” | 홈 첫 화면에서 지도·코스 비교표·순위표·순위 변동표·영수증·수치 격자를 **완전히 제거**하고, 「과대평가 경보 vs 숨은 찐」 판독 카드 한 장(도장 2개·순위·점수·차이·원문·길찾기/저장/공유)만 둔다. 이전 호 리포트는 서브 경로(`findings/` · `compare/` · `place/`)와 상단 링크로만 이어진다 | `docs/index.html` · `src/v7.js` · `src/v7.css` |
-| **데이터의 새 쓰임 4.7** — “38분 손해는 이동시간 추정식이지 GenRank 데이터에서 찾은 새 사실이 아님” | 이동 시간 추정 판정을 내리고, API 필드 `rank`·`score`·`previousRank`만으로 **과대평가 경보·숨은 찐·얇은 점수 차·1·2위 격차 배수·변동 집계**를 계산해 근거(측정 주·공식·원문 링크)와 함께 보여 준다 | 위 1·2번 표 · `tests/v7-factchecker.test.mjs` |
-| **사용자와 문제 3.7** — “누가 언제 여는지 모호, 첫 화면 설명·수치 과다, 재방문 이유 약함” | 첫 화면 한 줄 타깃 `토요일 아침 9시, 나서기 전 — AI 1위와 숨은 찐, 10초 판독`. 설명 문단을 한 줄로 줄이고 카테고리 5곳을 **1탭 칩**으로 전환. **판정 저장**(localStorage `galmanhande:v7:saved-facts`)으로 다시 보고, 매주 금요일 알림(.ics)·RSS·측정 주 갱신으로 재방문 | 첫 화면 390×844: 판정 카드 y=302~948, 결론 665~704, 실행 버튼 712~756 (스크린샷 1) |
-| **디자인과 만듦새 3.8** — “격자 카드·수치 상자 대시보드, 모바일 근거 부족” | 팩트체크 스탬프 에디토리얼: 크림 `#F4EFE4` 종이 + 딥네이비 `#131A2A` 잉크 + 레드 `#B3261E`(과대평가 경보)·에메랄드 `#0D6A4E`(숨은 찐), Noto Serif KR 900 제호·장소 이름·점수·판정 문장, 실제 도장처럼 살짝 기울인 이중 테두리 배지, 절취선(perforation)으로 나눈 티켓 한 장, 넉넉한 여백. 390×844 모바일 실화면 3장 + 1280×800 데스크톱 1장 캡처를 README 최상단에 임베드 | README 상단 표 · `docs/screenshots/*-v7-*.png` · Playwright 실측(가로 넘침 0, 도장·이름·버튼 잘림 0, 콘솔 에러 0, 404 0) |
-| **GenRank.com 연결 8.5** — “장소 옆 원문 링크가 있으나 정식으로 인정된 링크 수 0” · “실제 주간 예약 실행 설정 없음” | 아래 4·5번 참고 — 링크 경로·인코딩·정적 렌더를 고치고, 워크플로의 실제 상태를 README에 그대로 적었다 | 아래 4·5번 |
-
-### 검색 노출·안정성·핵심 기능 유지
-
-- **검색 노출**: SSG **61페이지** (홈 1 + 카테고리 판독 5 + 비교 30 + 장소 24 + 발견 1) 전부 고유 `<title>`·`meta description`·`og:*`·`twitter:*`·`canonical`·`robots` + JSON-LD. 홈은 JS 없이도 5장 판독 카드와 실수치가 첫 HTML에 들어 있다. `docs/sitemap.xml` 61 URL.
-- **핵심 기능**: 1탭 카테고리 칩 → 한 장 판정(도장 2개·순위·점수·차이) → 바로 할 일 3종(**숨은 찐 길찾기**(네이버지도 검색) · **판정 저장** · **판정 공유**). 저장은 새로고침 후에도 남고 `다시 보기`·`삭제`가 된다. 카테고리는 URL `?cat=travel|shopping|cultural|entertainment|events`로도 바로 열린다.
-- **안정성**: API 키는 서버(`fetch:genrank`·Vite 프록시)에만 있고 정적 산출물·소스·README에 키 형태 문자열 0건. 아래 3종 상태 UI와 폴백.
-
-## 4. GenRank.com ‘정식 링크’ 수정 — 무엇이 문제였고 어떻게 바꿨나
-
-v6 심사 코멘트: *“장소 옆 원문 링크가 있으나 정식으로 인정된 링크 수가 0으로 집계되어 No로 봄.”*
-
-- v6 홈의 장소 링크는 전부 percent-encoding한 `https://www.genrank.com/ko-kr/e/%EB%82%99%EC%82%B0...` 형태였고, 카테고리 링크는 측정 주 에디션(`/ko-kr/w/2026-53/c/...`)뿐이었다. GenRank.com 페이지가 실제로 쓰는 **카테고리 대표 주소 `/ko-kr/c/{categoryKey}`** 는 없었고, 장소 링크도 API `slug`(한글)와 글자 그대로 맞지 않았다.
-- v7은 판독 카드의 모든 데이터 옆에 **한글 slug를 그대로 쓴 공식 주소**를 정적 `a href`로 찍는다: 장소 `https://www.genrank.com/ko-kr/e/{slug}` (예: `/ko-kr/e/낙산공원` · `/ko-kr/e/안목해변`) · 카테고리 `https://www.genrank.com/ko-kr/c/{categoryKey}` · 측정 주 에디션 `https://www.genrank.com/ko-kr/w/{measuredWeek}/c/{categoryKey}`. 공백·예약 문자만 escape하고 한글은 그대로 둔다(`iriPathSegment`, 브라우저가 요청 시 인코딩).
-- 홈 정적 HTML(`docs/index.html`)에 GenRank.com 링크 **47개**(전부 percent-encoding 없음, `data-gr-link="entity"` 20 · `category` 10 · `edition` 15), 구조화 데이터 JSON-LD `isBasedOn`·`citation`에도 같은 주소 배열. 카테고리 판독 페이지 5장과 장소·비교·발견 페이지에도 데이터 옆 원문 링크가 있다.
-- 확인: `grep -o 'href="https://www.genrank.com[^"]*"' docs/index.html | wc -l` → 47 · `grep -c 'genrank.com/ko-kr/e/%' docs/index.html` → 0 · 실제 페이지 `https://www.genrank.com/ko-kr/e/n서울타워` HTTP 200(브라우저 확인, 2027-01-01) · `/ko-kr/w/2026-53/c/places-travel-attractions` “관광 명소 2026-53 에디션” 페이지 확인.
-- 출처 표기: 첫 화면 스트립에 `출처: GenRank.com`(측정 주 에디션 링크) + 카드 헤더 `출처: GenRank.com` + 바닥 글, 모든 페이지 푸터에 `출처: GenRank.com` + 측정 주.
-
-## 5. 주간 자동 갱신 — 실제 상태를 숨기지 않습니다
-
-- `genrank-sync-workflow.yml` (저장소 루트) — 매주 **월요일 09:00 KST** `cron: '0 0 * * 1'` + `workflow_dispatch`. `GENRANK_API_KEY` 시크릿이 있으면 `npm run fetch:genrank`(GenRank API v2 → `src/data/genrank-snapshot.json`, `measuredWeek` 갱신) → `npm test` → `npm run build` → `docs/` 변경분 자동 커밋·푸시, 없으면 API 호출·커밋 없이 건너뜁니다. `pages-workflow.yml`은 `main` 푸시마다 `npm test` → `npm run build` → GitHub Pages 배포.
-- **왜 루트에 있나**: 이 환경의 GitHub 연결은 GitHub App이고 `workflows` 쓰기 권한이 없어 `.github/workflows/` 파일 생성·수정 푸시가 거부됩니다(실측: `refusing to allow a GitHub App to create or update workflow .github/workflows/genrank-sync.yml without workflows permission`). 그래서 저장소에 워크플로 내용을 루트 파일로 커밋했고, GitHub Actions `schedule`은 아직 활성화되지 않았습니다(현재 Actions 워크플로 목록: `pages-build-deployment` 하나).
-- **켜는 방법(사람 1분)**: GitHub 웹에서 `Add file → Create new file` → 파일 이름 `.github/workflows/genrank-sync.yml` → 루트 `genrank-sync-workflow.yml` 내용을 그대로 붙여넣고 Commit. (선택: `.github/workflows/pages.yml` ← `pages-workflow.yml`). 그 뒤부터 매주 월요일 09:00 KST에 자동으로 순위가 갱신됩니다.
-- 그때까지는 `npm run fetch:genrank`(로컬 `.env`의 `GENRANK_API_KEY`) → `npm run build`로 같은 갱신을 사람이 실행하며, `src/lib/factcheck.js`가 스냅샷에서 판독을 매번 다시 계산하므로 하드코딩된 숫자는 없습니다.
-
-## 6. 상태 처리 — 빈 결과 · 느린 응답 · 요청 실패
+## 5. 라이브 호출 · 폴백 · 상태 처리 — 빈 화면 0건
 
 | 상태 | 화면 요소 | 언제 | 표시 |
 | --- | --- | --- | --- |
-| ① 빈 결과 | `#state-empty` | 스냅샷이 비었거나 순위 행이 2개 미만(`EMPTY_SNAPSHOT` · `NO_VALID_ROWS`) | “판독할 순위를 읽지 못했습니다” + **다시 시도** |
-| ② 느린 응답 | `#state-slow` | 라이브 API가 **600ms** 넘게 걸리면 로딩 표시, **8초** 타임아웃이면 저장 스냅샷으로 계속 + `저장 스냅샷으로 보기` | “GenRank API 주간 순위를 불러오는 중입니다…” |
-| ③ 요청 실패 | `#state-error` + `#fallback-banner` | 라이브 API 실패·타임아웃·오프라인 | “요청을 마치지 못했습니다” · 지난 수집본 2026-53 스냅샷 폴백 + **다시 시도** |
-| 저장·공유 실패 | `#toast` | localStorage 차단 · 클립보드 실패 · 공유 취소 | “브라우저 저장소를 쓸 수 없어 이번 화면에서만 기억합니다.” / 복사 실패 안내 |
+| ① 실시간 호출 성공 | 배지 `실시간 호출` (`data-mode="live"`) | 브라우저가 Open-Meteo를 직접 호출(8초 타임아웃)해 응답을 받았을 때 | 관측 `current.time` KST · 호출 시각 KST, `current`·`hourly` 응답값으로 즉시 다시 판정 |
+| ② 호출 실패 → 내장 스냅샷 폴백 | 배지 `내장 스냅샷` (`data-mode="snapshot"`) + `#fallback-banner` + `#state-error` | 네트워크 오류 · HTTP ≥ 400 · 형식 오류 · 8초 타임아웃 | "Open-Meteo 실시간 호출에 실패해 내장 스냅샷으로 계속 보여 드립니다 — 관측 2027-01-02 07:45 KST · 스냅샷 수집 2027-01-02 07:50:28 KST" + **실시간 다시 시도** |
+| ③ 느린 응답 | `#state-slow` | 라이브 호출이 **600ms** 넘게 걸리면 로딩 표시, **8초**에 끊고 스냅샷 유지 | "Open-Meteo에서 실시간 날씨를 불러오는 중입니다…" + `내장 스냅샷으로 보기` |
+| ④ 빈 결과 | `#state-empty` | 스냅샷·분류표가 비었거나 후보 0곳(`EMPTY_SNAPSHOT` · `NO_CANDIDATES` · `NO_WEATHER`) | "판독할 후보를 읽지 못했습니다" + **다시 시도** |
+| ⑤ 가상 시나리오 | 배지 `가상 시나리오` (`data-mode="preset"`) | 한파·비·눈·맑음 버튼 | "실측 아님 — 화면에서 고른 가상 시나리오 값이며 Open-Meteo 호출값이 아닙니다." |
+| 저장·공유 실패 | `#toast` | localStorage 차단 · 클립보드 실패 · 공유 취소 | "브라우저 저장소를 쓸 수 없어 이번 화면에서만 기억합니다." 등 |
 
-- 정적 배포에서는 `window.__GENRANK_LIVE_PROXY__`(Vite dev/preview 프록시)가 없으므로 네트워크 요청을 만들지 않고 스냅샷을 바로 씁니다. 로컬 `npm run dev`에서는 프록시로 라이브 API를 시도합니다.
-- 확인용 훅(화면 비노출): `window.__galmanhande.getFact()` · `getFacts()` · `selectCategory(key)` · `getActiveCategory()` · `getSavedFacts()` · `toggleSavedFact(cat)` · `clearSavedFacts()` · `getFactText()` · `shareFact()` · `demoState('empty' | 'slow' | 'error' | 'ready')`.
+- 폴백·스냅샷 모두 실제 응답 기반이라 실패 상태에서도 결정 카드·야외 1위 카드·판독표가 그대로 보입니다(에러·빈 화면 0건).
+- 확인용 훅(화면 비노출): `window.__galmanhande.getVerdict()` · `getReading()` · `getState()` · `selectRegion(id)` · `selectScenario(id)` · `toggleSaved()` · `getVerdictText()` · `shareVerdict()` · `refreshWeather()` · `demoState('empty'|'slow'|'error'|'ready')`.
+- 지역·상황 선택은 URL `?region=busan&scenario=rain-snow`와 localStorage(`galmanhande:v8:region-scenario`)에 남아 새로고침 후에도 이어집니다. 저장한 결정은 `galmanhande:v8:saved-decisions`(최대 20건)에 남고 `다시 보기`·`삭제`가 됩니다.
 
-## 7. 검증
+## 6. v7(48.8/80 · 381위/470편) 감점 대응
 
-- `npm test` — 자기점검(`scripts/selftest.mjs`) + 단위·SSG 테스트 전부 통과. 새 v7 테스트 15건 + 기존 API 프록시·동기화·출발지·SSG 서브 리포트 테스트.
-- Playwright 실측 (헤드리스 Chromium, 2027-01-01):
-  - 모바일 390×844 DPR 2: 문서 가로 넘침 0(390=390) · 5개 카테고리 모두 판독 카드 안 잘림 0 · 결론·실행 버튼이 첫 화면 안(관광 기준 결론 665~704px, 버튼 712~756px, 길찾기/저장/공유 한 줄).
-  - 1탭 전환(관광→쇼핑) 즉시 카드 교체 · URL `?cat=shopping` · 저장 → 새로고침 후 유지·`저장됨` · `다시 보기` 복원 · `삭제` · `?cat=events` 직접 열기 · 상태 4종(`demoState`) · 콘솔 에러 0 · HTTP ≥400 0.
-  - 데스크톱 1280×800: 문서 가로 넘침 0 · 도장·이름·순위·버튼·결론 잘림 0 (5개 카테고리 전수).
-- 정적 HTML 검사: `docs/index.html`에 `grk_` 0건 · 2026-52 0건 · 61페이지 전부 고유 title·description·OG·canonical · sitemap 61 URL.
+| v7 감점 | v8 대응 | 확인 |
+| --- | --- | --- |
+| **독창성 0.3** — "순위 변동을 뽑아 카드로 보여 주는 방식은 흔함" | 순위 변동 카드에서 벗어나 **실시간 날씨 × GenRank 인기·변동의 교차 판정**으로 피벗. 같은 인기 1위라도 날씨가 바뀌면 보류(✗)와 실내 대안 지금 고!(◎)가 뒤집히고, 오늘의 결정 1곳·대체 1곳이 입력마다 즉시 달라진다 | 위 1·2번 표 · `docs/index.html` · Playwright 전환 검증(`v8-qa.json`) |
+| **데이터의 새 쓰임 3.0** — "GenRank 순위 숫자만 정렬·고르는 화면, 다른 데이터 결합 없음" | Open-Meteo 실시간 기상(기온·체감·강수확률·풍속·날씨코드)을 브라우저에서 직접 호출해 카테고리 1위 점수로 정규화한 GenRank 인기·변동과 **규칙 기반으로 교차 판정**. 기상이 없으면 판정이 성립하지 않는 구조(폴백은 내장 실측 스냅샷) | `src/lib/weather.js` · `src/lib/weatherverdict.js` · `tests/v8-weather-verdict.test.mjs` |
+| **데이터 근거 부족** — "배포 스냅샷이 API 응답에서 만들어졌다는 근거 부족" | `docs/data/weather-snapshot.json`(Open-Meteo 원문 응답 · 수집 시각) · `docs/data/genrank-snapshot.json` · `docs/data/place-env.json`을 배포본에 공개하고 `/evidence/`에 호출 구조·실응답 샘플·관측 시각을 적는다 | `docs/evidence/index.html` · `docs/data/*` |
+| **사용자와 문제 5.3** — "바로 쓰고 재방문 이유 0.8/5" | 첫 화면에 `지역`·`상황` 칩 → 기상 관측 줄 → 오늘의 결정 1곳. 새로고침·재방문 때마다 Open-Meteo를 다시 호출해 관측 시각과 판정이 갱신되고, 주간 `.ics`·RSS·30장 정적 판독 페이지로 다시 찾을 이유를 만든다 | 위 5번 · `docs/weather/*/*` 30장 |
+| **디자인과 만듦새 5.8 (휴대폰 완성도 0.8)** | v7에서 AI 탈피 3/3 만점을 받은 크림 `#F4EFE4` · 딥네이비 `#131A2A` · 스탬프 에디토리얼 톤 계승 + 날씨 관측 줄·지역/상황 칩·교차 판정 티켓·후보 판독표. **390×844 모바일 3장 + 1440×900 데스크톱 1장**을 README 최상단에 임베드 | README 상단 표 · `docs/screenshots/*-v8-*.png` · 8번 검증 |
+| **핵심 기능 7.5** — "다음 행동을 분명히 정해 주지 않음 2.5/5" | 오늘의 결정 1곳 카드에서 **`지금 고! 길찾기 →`(네이버지도 검색)** 한 개를 큰 진한 버튼으로 강조하고, `결정 저장`·`결정 공유`는 그 아래 보조 버튼으로 내림. 판독 공식·이유 문장으로 "왜 이곳인지"를 바로 확인 | `renderDecisionHtml` · `v8-qa.json` mobile.home.cta |
+| **GenRank 연결 7.9** — "원문 링크 확인 안 됨 / 주간 cron 미등록" | 결정·야외 1위·대체·판독표 **모든 결과 카드 옆에** 한글 slug 그대로의 `↗ GenRank.com {장소} 원문` + 카테고리·에디션 링크. 주간 cron 실제 상태는 9번에 그대로 적음 | 3번 · 아래 9번 |
+| **검색 노출 9.0** — "페이지별 title/description/og 확인 근거 부족" | SSG **92페이지** 전수 고유 `<title>`·`meta description`·`og:title`·`og:description`·`og:url`·`og:image` + `twitter:title`·`twitter:description`·`twitter:image`·`canonical`·`robots`·JSON-LD. 자동 테스트로 92페이지 전수 검증 | 7번 · `tests/v8-weather-verdict.test.mjs` |
+| **안정성 10.0** | v7 만점 유지: API 키 0건, `grk_` 0건, 상태 5종·폴백·다시 시도·빈 화면 0건, 정적 페이지 92장 콘솔·HTTP 오류 0 | 5번 · 8번 |
 
-## 8. 구조
+## 7. 검색 노출(SEO/OG) 전수 검증 — 92페이지
+
+- 구성: 홈 1 + **날씨 × GenRank 정적 판독 30**(`weather/{서울·부산·강릉·제주·경주}/{지금 실시간·오늘 밤·내일·한파·비·눈·맑음}/`) + **데이터 출처·근거 1**(`evidence/`) + v7 카테고리 판독 5(`verdict/{slug}/`) + 비교 30 + 장소 24 + 발견 1 = **92페이지**.
+- 92페이지 전부: 고유 `<title>`(15자 이상) · 고유 `<meta name="description">`(40자 이상) · `og:title` · `og:description` · `og:url` · `og:image`(`og-image.png?v=2026-53`) · `twitter:card` · `twitter:title` · `twitter:description` · `twitter:image` · `canonical` · `robots(index, follow)` · JSON-LD. `docs/sitemap.xml` 92 URL.
+- 홈은 JS 없이도 오늘의 결정 1곳(국립중앙박물관) · 야외 1위 보류(✗) N서울타워 · 대체 1곳 · 후보 판독표 상위 10곳 · 판독 공식 · 데이터 출처·근거가 첫 HTML에 다 들어 있습니다(curl로 읽힘).
+
+## 8. 모바일 완성도 · 터치 영역 검증 (Playwright 실측, `docs/screenshots/v8-qa.json`)
+
+- **모바일 390×844 DPR 2** (헤드리스 Chromium, 2027-01-02):
+  - 문서 가로 넘침 **0** (`scrollWidth 390 = clientWidth 390`) · 넘친 요소 0 · **92페이지 전수 스캔 가로 넘침 0**(390px, `v8-qa.json` `pagesOverflowScan.overflowCount = 0`).
+  - 첫 화면(844px) 안에: 제호 0~76 → 한 줄 타깃 90~145 → 출처 줄 211~247 → 지역·상황 칩 247~378 → 기상 관측 줄 380~467 → **오늘의 결정 1곳 카드 474~800**(도장 504~533 · 이름 570~599 · 길찾기 CTA 675~723 · 저장·공유 버튼까지) — 결정 카드 전체가 스크롤 없이 첫 화면에 들어옵니다.
+  - 터치 영역 최소 **44px** (지역·상황 칩 14개 + CTA 48px + 보조 버튼 44px, 전수 `touchMin = 44`).
+  - 라이브 호출 성공: 배지 `실시간 호출` · 관측 2027-01-02 08:00 KST · 서울 -9.2°C · 체감 -13.5°C → 한파 → 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎).
+  - 전환 검증: `맑음` 클릭 → N서울타워 지금 고!(◎) · 대체 국립중앙박물관 / `부산` + `비·눈` 클릭 → SEA LIFE 아쿠아리움 지금 고!(◎) · 진해군항제 보류(✗) · 배지 `가상 시나리오` · URL `?scenario=rain-snow&region=busan`.
+  - 저장 → 새로고침 후 유지(저장 1건 · 부산·비·눈 선택 유지 · `저장한 결정` 표시) → 삭제. 상태 4종(`slow`·`error`·`empty`·`ready`) 모두 의도대로 표시되고 `error`·`empty`에서도 카드/폴백이 남아 빈 화면 0.
+  - 콘솔 에러 0 · 페이지 에러 0 · HTTP ≥ 400 **0**.
+- **데스크톱 1440×900**: 문서 가로 넘침 0(1440=1440) · 넘친 요소 0 · 오늘의 결정 1곳 카드 579~888(첫 화면 안) · CTA 816~866.
+- **데이터 출처·근거 페이지**(`/evidence/`, 390×844): 가로 넘침 0 · `api.open-meteo.com/v1/forecast` · `genrank.com/api/v2` · 관측 2027-01-02 07:45 · 지역×상황 30칸 · GenRank 링크 36개(percent-encoding 0).
+
+## 9. 주간 자동 갱신 — 실제 상태를 숨기지 않습니다
+
+- `genrank-sync-workflow.yml` (저장소 루트 템플릿) — 매주 **월요일 09:00 KST** `cron: '0 0 * * 1'` + `workflow_dispatch`. `GENRANK_API_KEY` 시크릿이 있으면 `npm run fetch:genrank` → `npm run fetch:weather`(Open-Meteo, 키 없음) → `npm run build` → `npm test` → `docs/`·스냅샷 변경분 커밋·푸시, 시크릿이 없으면 GenRank 순위 갱신·순위 커밋 없이 건너뜁니다. `pages-workflow.yml`은 `main` 푸시마다 빌드·Pages 배포.
+- **왜 루트에 있나**: 이 환경의 GitHub 연결은 GitHub App이고 `workflows` 쓰기 권한이 없어 `.github/workflows/` 파일 생성·수정 푸시가 거부됩니다. v8에서도 2027-01-02 `.github/workflows/genrank-sync.yml`을 force-add해 푸시했으나 GitHub가 그대로 거부했습니다 — `refusing to allow a GitHub App to create or update workflow .github/workflows/genrank-sync.yml without workflows permission`. 그래서 그 커밋을 되돌렸고, 저장소에는 루트 템플릿 `genrank-sync-workflow.yml`만 있습니다. `.github/workflows/genrank-sync.yml`은 아직 없고 `schedule`은 등록되지 않았습니다.
+- **켜는 방법(사람 1분)**: GitHub 웹에서 `Add file → Create new file` → 파일 이름 `.github/workflows/genrank-sync.yml` → 루트 `genrank-sync-workflow.yml` 내용을 그대로 붙여넣고 Commit. (선택: `.github/workflows/pages.yml` ← `pages-workflow.yml`.) **아직 GitHub Actions `schedule`에 등록되지 않았습니다** — 등록됐다고 적지 않습니다.
+
+## 10. 검증
+
+- `npm test` — 자기점검(`scripts/selftest.mjs`, 90조합) + 단위·SSG 테스트 **112건 전부 통과** (새 v8 테스트 21건 + 기존 91건; v7 이후 홈·페이지 수 기대값은 v8 기준으로 갱신).
+- 새 v8 테스트(`tests/v8-weather-verdict.test.mjs`, 21건): 기상 파싱·임계값·판정 규칙·5개 지역 × 6개 상황 교차 판정 실측값·스냅샷 변동 재계산·공유·저장·HTML 조각·SSG 홈·30개 날씨 페이지·출처 페이지·92페이지 SEO/OG 전수·스크린샷·QA JSON·README 계약.
+- Playwright 실측: 8번 표 그대로(`docs/screenshots/v8-qa.json`).
+- 실제 호출 확인: `node scripts/fetch-weather.mjs`로 5개 지역 Open-Meteo 실호출 성공(서울 -9.1°C · 체감 -13.4°C · 2027-01-02T07:45). 브라우저에서도 라이브 호출 성공(`v8-qa.json` → `mode: live`, 관측 2027-01-02T08:00).
+- 정적 HTML 검사: `docs/index.html` `grk_` 0건 · 2026-52 0건 · GenRank 링크 percent-encoding 0건 · 92페이지 고유 title/description/OG/twitter/canonical · sitemap 92 URL.
+
+## 11. 구조
 
 ```
-index.html                      v7 홈 셸 ({{V7_*}}·{{SSG_V7_*}} 자리표시자 → prerender가 채움)
-src/v7.js                       v7 클라이언트: 1탭 전환·저장·공유·상태·라이브 프록시
-src/v7.css                      v7 팩트체크 스탬프 에디토리얼 디자인 시스템 (토큰·티켓·도장)
-src/lib/factcheck.js            판독 계산·공유 문구·저장·HTML 조각 (빌드와 브라우저 공용)
-src/data/genrank-snapshot.json  GenRank API v2 2026-53 스냅샷 (rank·score·previousRank·slug)
-scripts/prerender.mjs           vite build 산출물에 61페이지 주입 (홈·verdict 5·compare 30·place 24·findings 1)
-scripts/fetch-genrank.mjs       GenRank API v2 → 스냅샷 갱신 (서버 측 키)
-genrank-sync-workflow.yml       주간 cron 워크플로 템플릿 (→ .github/workflows/genrank-sync.yml)
-tests/v7-factchecker.test.mjs   v7 회귀 테스트
-docs/screenshots/*-v7-*.png     README 최상단 스크린샷 4장
+index.html                          v8 홈 셸 ({{V8_*}}·{{SSG_V8_*}} 자리표시자 → prerender가 채움)
+src/v8.js                           v8 클라이언트: 지역·상황 칩, Open-Meteo 라이브 호출·폴백, 판정 렌더, 저장·공유, 상태 UI
+src/v8.css                          v8 스타일 (v7 크림·딥네이비 스탬프 토큰 계승 + wx-* 컴포넌트)
+src/lib/weather.js                  지역·시나리오·Open-Meteo 요청 주소·응답 파싱·날씨 분류·임계값 (빌드·브라우저 공용)
+src/lib/weatherverdict.js           교차 판정 계산·공유·저장·HTML 조각 (빌드·브라우저 공용)
+src/lib/place-env.js                실내/야외/혼합·권역 분류 도우미
+src/data/place-env.json            228개 장소 수동 분류표 (env·region)
+src/data/weather-snapshot.json     Open-Meteo 5개 지역 실제 응답 + 수집 시각 (빌드 스냅샷)
+src/data/genrank-snapshot.json      GenRank API v2 2026-53 스냅샷 (rank·score·previousRank·slug)
+scripts/fetch-weather.mjs           Open-Meteo → weather-snapshot.json (npm run fetch:weather)
+scripts/prerender.mjs               vite build 산출물에 92페이지 주입 (홈·날씨 30·출처 1·v7 판독 5·비교 30·장소 24·발견 1)
+docs/weather/{region}/{scenario}/   날씨 × GenRank 정적 판독 30장
+docs/evidence/index.html            데이터 출처·근거 상세
+docs/data/*.json                    배포 스냅샷 원문 (genrank-snapshot · weather-snapshot · place-env)
+docs/screenshots/*-v8-*.png         README 최상단 스크린샷 4장 + v8-qa.json
+tests/v8-weather-verdict.test.mjs   v8 회귀 테스트
 ```
 
 ## 버전 기록
 
-- **v6** (50.2/80): 「지금 가면 손해?」 역전 판정기 — 인기 1위 vs 동네 10분컷 대안의 왕복 이동 시간 추정. 핵심 기능 10.0 · 검색 9.5 · 안정성 9.5 만점이었으나 독창성 0.5 · 디자인 3.8 · 데이터 새 쓰임 4.7. **v7에서 첫 화면 판정을 API 실측 반전 팩트로 교체**, 이동 시간 추정 판정은 서브 리포트(`compare/`)로 내렸다.
+- **v8**: 「지금 갈 수 있는 곳」 날씨 × GenRank 실시간 교차 판독기 — Open-Meteo 실시간 기상 + 5개 지역·6개 상황 + 실내/야외/혼합 수동 분류 + 오늘의 결정 1곳(길찾기 1개 강조)·대체 1곳·야외 1위 보류(✗) + 정적 판독 30장·출처 페이지·92페이지 SEO + 모바일 3장·데스크톱 1장 스크린샷.
+- **v7** (48.8/80 · 381위/470편): 「과대평가 경보 vs 숨은 찐」 팩트 판독기 — 스탬프 에디토리얼 톤으로 AI 탈피 3/3 · 문구 2/2 확보. 독창성 0.3 · 데이터 새 쓰임 3.0 · 휴대폰 완성도 0.8이 감점. **v8에서 홈 판정을 날씨 교차 판독으로 교체**, v7 판독은 서브 페이지(`verdict/`)로 유지.
+- **v6** (50.2/80): 「지금 가면 손해?」 역전 판정기 — 인기 1위 vs 동네 10분컷 대안. 이동 시간 추정 판정은 v7에서 `compare/` 서브 리포트로 내렸다.
 - **v5** (56.2/80): 「주말 신문 × 지도」 에디토리얼 · 출발지 순위 역전율 · 실측 숫자 3칸.
 - **v4** (52.3/80): 장소 옆 인라인 GenRank 원문 링크 · 첫 화면 슬림화 · 3종 상태 UI.
 - **v3** (53.9/80): 주말 시간 도둑 영수증 · AI 출발지 맹점 지수 · 주간 반복 .ics · RSS.
-- **v2** (58.9/80): GenRank API v2 실데이터 · SSG 56페이지 · 데이터 발견 4건.
+- **v2** (58.9/80): GenRank API v2 실데이터 · SSG 정적 HTML · 데이터 발견 4건.
 - **v1**: MVP (상도동 코스 비교).
 
 ---
 
-> 공모전: GenRank.com 개발·영상 공모전 2027 (참가 번호 0105, 개발 트랙 제출 커밋은 v7 PR 머지 후 별도 판단).
-> 시연 영상 대본 [`VIDEO_SCRIPT.md`](./VIDEO_SCRIPT.md) · 지난 호 데이터 발견 [`docs/findings/index.html`](./docs/findings/index.html) · 지난 호 코스 비교 [`docs/compare/sangdo/family-young/index.html`](./docs/compare/sangdo/family-young/index.html)
+> 공모전: GenRank.com 개발·영상 공모전 2027 (참가 번호 0105, 개발 트랙 제출 커밋은 v8 PR 머지 후 별도 판단).
+> 시연 영상 대본 [`VIDEO_SCRIPT.md`](./VIDEO_SCRIPT.md) · v7 판독 [`docs/verdict/travel/index.html`](./docs/verdict/travel/index.html) · 지난 호 데이터 발견 [`docs/findings/index.html`](./docs/findings/index.html) · 데이터 출처·근거 [`docs/evidence/index.html`](./docs/evidence/index.html)

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>데이터 출처·근거 — GenRank.com API v2 × Open-Meteo 실시간 기상 · 갈만한데 날씨 교차 판독</title>
+<meta name="description" content="GenRank.com API v2 주간 순위(측정 주 2026-53, 5개 카테고리 × 50곳 = 250행)와 Open-Meteo 예보 API(https://api.open-meteo.com/v1/forecast)의 실제 호출 구조·응답 샘플(관측 2027-01-02 07:45 KST · 스냅샷 수집 2027-01-02 07:50:28 KST), 장소 실내 80·야외 107·혼합 41 수동 분류 기준, 폴백·상태 규칙을 전부 공개합니다." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://et993382-droid.github.io/galmanhande/evidence/" />
+<link rel="alternate" type="application/rss+xml" title="갈만한데 — 날씨 × GenRank 교차 판독 (측정 주 2026-53)" href="../feed.xml" />
+<meta name="theme-color" content="#FFFFFF" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="갈만한데" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:url" content="https://et993382-droid.github.io/galmanhande/evidence/" />
+<meta property="og:title" content="데이터 출처·근거 — GenRank.com API v2 × Open-Meteo 실시간 기상 · 갈만한데 날씨 교차 판독" />
+<meta property="og:description" content="GenRank.com API v2 주간 순위(측정 주 2026-53, 5개 카테고리 × 50곳 = 250행)와 Open-Meteo 예보 API(https://api.open-meteo.com/v1/forecast)의 실제 호출 구조·응답 샘플(관측 2027-01-02 07:45 KST · 스냅샷 수집 2027-01-02 07:50:28 KST), 장소 실내 80·야외 107·혼합 41 수동 분류 기준, 폴백·상태 규칙을 전부 공개합니다." />
+<meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="데이터 출처·근거 — GenRank.com API v2 × Open-Meteo 실시간 기상 · 갈만한데 날씨 교차 판독" />
+<meta name="twitter:description" content="GenRank.com API v2 주간 순위(측정 주 2026-53, 5개 카테고리 × 50곳 = 250행)와 Open-Meteo 예보 API(https://api.open-meteo.com/v1/forecast)의 실제 호출 구조·응답 샘플(관측 2027-01-02 07:45 KST · 스냅샷 수집 2027-01-02 07:50:28 KST), 장소 실내 80·야외 107·혼합 41 수동 분류 기준, 폴백·상태 규칙을 전부 공개합니다." />
+<meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../assets/index-9pfVw_O5.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"데이터 출처·근거 — GenRank.com API v2 × Open-Meteo 실시간 기상 · 갈만한데 날씨 교차 판독","description":"GenRank.com API v2 주간 순위(측정 주 2026-53, 5개 카테고리 × 50곳 = 250행)와 Open-Meteo 예보 API(https://api.open-meteo.com/v1/forecast)의 실제 호출 구조·응답 샘플(관측 2027-01-02 07:45 KST · 스냅샷 수집 2027-01-02 07:50:28 KST), 장소 실내 80·야외 107·혼합 41 수동 분류 기준, 폴백·상태 규칙을 전부 공개합니다.","url":"https://et993382-droid.github.io/galmanhande/evidence/","inLanguage":"ko-KR","dateModified":"2027-01-01T22:50:28.113Z","isBasedOn":["https://api.open-meteo.com/v1/forecast","https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50"],"citation":["https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions","https://open-meteo.com/"]}</script>
+</head>
+<body class="ssg-body">
+<header class="ssg-header">
+  <a class="brand" href="../">갈만한데</a>
+  <span class="ssg-week">측정 주 2026-53 · 출처: GenRank.com × Open-Meteo</span>
+  <nav class="ssg-nav" aria-label="정적 리포트">
+    <a href="../">지금 갈 곳</a>
+    <a href="../evidence/" aria-current="page">데이터 출처</a>
+    <a href="../verdict/travel/">v7 판독</a>
+    <a href="../findings/">데이터 발견</a>
+  </nav>
+</header>
+<main class="ssg-page">
+<article class="ssg-block">
+  <p class="ssg-kicker">갈만한데 v8 · 날씨 × GenRank 교차 판독 · 측정 주 2026-53</p>
+  <h1 class="ssg-h1">데이터 출처·근거</h1>
+  <p class="ssg-p">화면의 모든 숫자는 아래 두 공개 API의 응답값과 사람이 수동으로 붙인 장소 분류표에서만 나옵니다. 추정 이동 시간·가격·적합도 점수는 이 판독에 쓰지 않습니다.</p>
+  <h2 class="ssg-h2">1. GenRank.com API v2 — 주간 순위</h2>
+  <ul class="ssg-list">
+    <li>호출 경로: <code>GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&amp;limit=50</code></li>
+    <li>5개 카테고리: <code>places-travel-attractions</code> · <code>places-shopping</code> · <code>places-cultural</code> · <code>places-entertainment</code> · <code>events-cultural</code> × 50곳 = 250행</li>
+    <li>측정 주 <b>2026-53</b> (주 시작 2026-12-27, 이전 주 2026-12-20, 방법론 7.3) · 수집 2026-12-27 (2026-12-27T23:54:42.383Z) · apiConnected true</li>
+    <li>쓰는 필드: <code>rank</code> · <code>score</code> · <code>previousRank</code> · <code>name</code> · <code>slug</code> — 상대 인기 = <code>score ÷ 카테고리 1위 score</code></li>
+    <li>배포 스냅샷 원본: <a href="../data/genrank-snapshot.json">data/genrank-snapshot.json</a> · 에디션 원문: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">관광 명소 2026-53</a> · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-shopping" target="_blank" rel="noopener noreferrer">쇼핑 2026-53</a> · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-cultural" target="_blank" rel="noopener noreferrer">박물관·문화 2026-53</a> · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-entertainment" target="_blank" rel="noopener noreferrer">엔터 2026-53</a> · <a href="https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural" target="_blank" rel="noopener noreferrer">문화 이벤트 2026-53</a></li>
+  </ul>
+  <h2 class="ssg-h2">2. Open-Meteo 예보 API — 실시간 기상</h2>
+  <ul class="ssg-list">
+    <li>호출 주소: <code>GET https://api.open-meteo.com/v1/forecast?latitude={lat}&amp;longitude={lng}&amp;current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,precipitation,cloud_cover&amp;hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m&amp;daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset&amp;timezone=Asia/Seoul&amp;forecast_days=3&amp;wind_speed_unit=ms</code></li>
+    <li>API 키 없음 · CORS 허용(브라우저에서 직접 호출) · 라이선스 CC BY 4.0 (Open-Meteo)</li>
+    <li>빌드 내장 스냅샷 수집 시각: <b>2027-01-02 07:50:28 KST</b> (2027-01-01T22:50:28.113Z) — 시각별 관측은 아래 표. 라이브 호출이 성공하면 브라우저가 받은 응답의 <code>current.time</code>과 호출 시각을 화면에 그대로 표시합니다.</li>
+    <li>배포 스냅샷 원본: <a href="../data/weather-snapshot.json">data/weather-snapshot.json</a></li>
+  </ul>
+  <div class="ssg-table-wrap"><table class="ssg-table"><thead><tr><th>지역</th><th>좌표(위도, 경도)</th><th>관측 시각(current.time)</th><th>기온</th><th>체감</th><th>강수확률</th><th>풍속</th><th>날씨코드</th></tr></thead><tbody><tr><th scope="row">서울 <span class="ssg-small">서울·수도권</span></th><td>37.5665, 126.978</td><td>2027-01-02T07:45</td><td>-9.1°C</td><td>-13.4°C</td><td>0%</td><td>1.0m/s</td><td>0</td></tr><tr><th scope="row">부산 <span class="ssg-small">부산·경남권</span></th><td>35.1796, 129.0756</td><td>2027-01-02T07:45</td><td>-2.7°C</td><td>-6.8°C</td><td>0%</td><td>2.2m/s</td><td>1</td></tr><tr><th scope="row">강릉 <span class="ssg-small">강원권</span></th><td>37.7519, 128.8761</td><td>2027-01-02T07:45</td><td>-9.2°C</td><td>-13.6°C</td><td>0%</td><td>1.1m/s</td><td>0</td></tr><tr><th scope="row">제주 <span class="ssg-small">제주</span></th><td>33.4996, 126.5312</td><td>2027-01-02T07:45</td><td>5.0°C</td><td>-2.9°C</td><td>65%</td><td>11.0m/s</td><td>3</td></tr><tr><th scope="row">경주 <span class="ssg-small">경주·대구권</span></th><td>35.8562, 129.2247</td><td>2027-01-02T07:45</td><td>-7.1°C</td><td>-11.2°C</td><td>5%</td><td>1.9m/s</td><td>1</td></tr></tbody></table></div>
+  <details class="ssg-block"><summary>Open-Meteo 실제 응답 샘플 (seoul · 2027-01-02T07:45 관측)</summary><pre class="ssg-pre">{
+  &quot;latitude&quot;: 37.55,
+  &quot;longitude&quot;: 127,
+  &quot;current&quot;: {
+    &quot;time&quot;: &quot;2027-01-02T07:45&quot;,
+    &quot;interval&quot;: 900,
+    &quot;temperature_2m&quot;: -9.1,
+    &quot;apparent_temperature&quot;: -13.4,
+    &quot;weather_code&quot;: 0,
+    &quot;wind_speed_10m&quot;: 1.03,
+    &quot;relative_humidity_2m&quot;: 45,
+    &quot;precipitation&quot;: 0,
+    &quot;cloud_cover&quot;: 18
+  },
+  &quot;current_units&quot;: {
+    &quot;time&quot;: &quot;iso8601&quot;,
+    &quot;interval&quot;: &quot;seconds&quot;,
+    &quot;temperature_2m&quot;: &quot;°C&quot;,
+    &quot;apparent_temperature&quot;: &quot;°C&quot;,
+    &quot;weather_code&quot;: &quot;wmo code&quot;,
+    &quot;wind_speed_10m&quot;: &quot;m/s&quot;,
+    &quot;relative_humidity_2m&quot;: &quot;%&quot;,
+    &quot;precipitation&quot;: &quot;mm&quot;,
+    &quot;cloud_cover&quot;: &quot;%&quot;
+  },
+  &quot;hourly_sample&quot;: {
+    &quot;time&quot;: [
+      &quot;2027-01-02T00:00&quot;,
+      &quot;2027-01-02T01:00&quot;,
+      &quot;2027-01-02T02:00&quot;,
+      &quot;2027-01-02T03:00&quot;,
+      &quot;2027-01-02T04:00&quot;,
+      &quot;2027-01-02T05:00&quot;,
+      &quot;2027-01-02T06:00&quot;,
+      &quot;2027-01-02T07:00&quot;
+    ],
+    &quot;temperature_2m&quot;: [
+      -9,
+      -8.9,
+      -9,
+      -8.9,
+      -8.7,
+      -8.7,
+      -8.8,
+      -9
+    ],
+    &quot;apparent_temperature&quot;: [
+      -12.6,
+      -12.8,
+      -12.9,
+      -12.8,
+      -12.9,
+      -13,
+      -13.2,
+      -13.3
+    ],
+    &quot;precipitation_probability&quot;: [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    &quot;weather_code&quot;: [
+      1,
+      2,
+      3,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    &quot;wind_speed_10m&quot;: [
+      0.42,
+      0.76,
+      0.85,
+      0.91,
+      1.33,
+      1.41,
+      1.33,
+      1.08
+    ]
+  }
+}</pre></details>
+  <h2 class="ssg-h2">3. 장소 실내/야외/혼합 · 권역 수동 분류</h2>
+  <p class="ssg-p">GenRank.com API는 장소의 실내/야외 여부나 권역을 주지 않습니다. 그래서 228개 고유 장소(slug)를 사람이 하나씩 읽고 <b>실내 80 · 야외 107 · 혼합 41</b>과 권역으로 나눈 표(<a href="../data/place-env.json">data/place-env.json</a>)를 직접 만들었습니다. GenRank.com의 공식 값이 아닌 추정 분류이며, 분류가 바뀌면 판정도 바뀝니다.</p>
+  <ul class="ssg-list"><li><b>실내</b> — 주요 동선이 건물 안 — 박물관·미술관·백화점·몰·아쿠아리움·공연장·전망대 실내층</li><li><b>야외</b> — 주요 동선이 건물 밖 — 공원·거리·시장 골목·해변·산·궁궐 마당·야외 축제</li><li><b>혼합</b> — 실내와 실외가 섞여 날씨에 따라 이용 범위가 달라짐 — 테마파크·야외형 아울렛·지붕 시장·식물원</li></ul>
+  <p class="ssg-small">서울=서울·수도권(인천·경기), 부산=부산·경남권(진해 포함), 강릉=강원권(춘천·원주·속초 포함), 제주=제주, 경주=경주·대구권. other는 위 5개 권역 밖(해외·기타 지역)으로 후보에서 제외합니다.</p>
+  <h2 class="ssg-h2">4. 판독 규칙과 날씨 임계값</h2>
+  <ul class="ssg-list">
+    <li><b>보류(✗) 신호</b>: 비·눈(강수확률 ≥ 50% 또는 비·눈 코드) · 한파(체감 ≤ -5°C) · 폭염(체감 ≥ 33°C) · 강풍(풍속 ≥ 9m/s)</li>
+    <li><b>주의(△) 신호</b>: 추위(체감 ≤ 2°C) · 더위(체감 ≥ 28°C) · 바람(풍속 ≥ 6m/s) · 강수 가능성(≥ 30%)</li>
+    <li><b>장소 속성</b>: 실내 = 언제나 지금 고!(◎, 날씨 무관) · 야외 = ✗/△/◎ · 혼합 = 날씨 좋으면 ◎, 아니면 △</li>
+    <li><b>오늘의 결정 1곳</b>: 날씨가 좋으면 상대 인기 1위 야외 명소, 아니면 상대 인기 1위 실내 명소. <b>대체 1곳</b>: 날씨 좋으면 실내 1위, 아니면 다음 실내(없으면 혼합)</li>
+    <li><b>가상 시나리오</b>: 한파(체감 −13°C) · 비·눈(강수확률 80%) · 맑음(체감 19°C)은 실측이 아니며 화면에 항상 '가상 시나리오' 배지로 표시합니다. 지금 실시간·오늘 밤·내일만 Open-Meteo 응답값입니다.</li>
+  </ul>
+  <h2 class="ssg-h2">5. 지역 × 상황 판독 한눈표 (정적 페이지 30장)</h2>
+  <p class="ssg-small">각 칸은 2027-01-02 07:50:28 KST 내장 스냅샷 기준 정적 판독입니다. 칸을 누르면 해당 지역·상황 정적 판독 페이지로 갑니다. 각 칸의 결정 장소 이름 옆 GenRank.com 원문 링크(한글 slug 그대로)도 함께 있습니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-matrix"><thead><tr><th>지역</th><th>지금 실시간</th><th>오늘 밤</th><th>내일</th><th>한파</th><th>비·눈</th><th>맑음</th></tr></thead><tbody><tr><th scope="row">서울</th><td><a href="../weather/seoul/now/"><b>국립중앙박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 보류(✗) · -9.1°C/체감 -13.4°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립중앙박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립중앙박물관 원문</a></td><td><a href="../weather/seoul/tonight/"><b>국립중앙박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 보류(✗) · -7.7°C/체감 -12.6°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립중앙박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립중앙박물관 원문</a></td><td><a href="../weather/seoul/tomorrow/"><b>국립중앙박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 보류(✗) · -5.3°C/체감 -9.4°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립중앙박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립중앙박물관 원문</a></td><td><a href="../weather/seoul/coldwave/"><b>국립중앙박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 보류(✗) · -8.0°C/체감 -13.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립중앙박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립중앙박물관 원문</a></td><td><a href="../weather/seoul/rain-snow/"><b>국립중앙박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 보류(✗) · 2.0°C/체감 -1.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립중앙박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립중앙박물관 원문</a></td><td><a href="../weather/seoul/clear/"><b>N서울타워</b> 지금 고!(◎)</a><br><span class="ssg-small">N서울타워 지금 고!(◎) · 19.0°C/체감 19.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/n서울타워" target="_blank" rel="noopener noreferrer">GenRank.com N서울타워 원문</a></td></tr><tr><th scope="row">부산</th><td><a href="../weather/busan/now/"><b>SEA LIFE 아쿠아리움</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 보류(✗) · -2.7°C/체감 -6.8°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/sea-life-아쿠아리움" target="_blank" rel="noopener noreferrer">GenRank.com SEA LIFE 아쿠아리움 원문</a></td><td><a href="../weather/busan/tonight/"><b>SEA LIFE 아쿠아리움</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 보류(✗) · -1.2°C/체감 -5.5°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/sea-life-아쿠아리움" target="_blank" rel="noopener noreferrer">GenRank.com SEA LIFE 아쿠아리움 원문</a></td><td><a href="../weather/busan/tomorrow/"><b>SEA LIFE 아쿠아리움</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 주의(△) · -0.1°C/체감 -4.7°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/sea-life-아쿠아리움" target="_blank" rel="noopener noreferrer">GenRank.com SEA LIFE 아쿠아리움 원문</a></td><td><a href="../weather/busan/coldwave/"><b>SEA LIFE 아쿠아리움</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 보류(✗) · -8.0°C/체감 -13.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/sea-life-아쿠아리움" target="_blank" rel="noopener noreferrer">GenRank.com SEA LIFE 아쿠아리움 원문</a></td><td><a href="../weather/busan/rain-snow/"><b>SEA LIFE 아쿠아리움</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 보류(✗) · 2.0°C/체감 -1.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/sea-life-아쿠아리움" target="_blank" rel="noopener noreferrer">GenRank.com SEA LIFE 아쿠아리움 원문</a></td><td><a href="../weather/busan/clear/"><b>진해군항제</b> 지금 고!(◎)</a><br><span class="ssg-small">진해군항제 지금 고!(◎) · 19.0°C/체감 19.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/진해군항제" target="_blank" rel="noopener noreferrer">GenRank.com 진해군항제 원문</a></td></tr><tr><th scope="row">강릉</th><td><a href="../weather/gangneung/now/"><b>설악 워터피아</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 보류(✗) · -9.2°C/체감 -13.6°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/설악-워터피아" target="_blank" rel="noopener noreferrer">GenRank.com 설악 워터피아 원문</a></td><td><a href="../weather/gangneung/tonight/"><b>설악 워터피아</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 보류(✗) · -7.0°C/체감 -13.6°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/설악-워터피아" target="_blank" rel="noopener noreferrer">GenRank.com 설악 워터피아 원문</a></td><td><a href="../weather/gangneung/tomorrow/"><b>설악 워터피아</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 보류(✗) · -1.0°C/체감 -7.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/설악-워터피아" target="_blank" rel="noopener noreferrer">GenRank.com 설악 워터피아 원문</a></td><td><a href="../weather/gangneung/coldwave/"><b>설악 워터피아</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 보류(✗) · -8.0°C/체감 -13.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/설악-워터피아" target="_blank" rel="noopener noreferrer">GenRank.com 설악 워터피아 원문</a></td><td><a href="../weather/gangneung/rain-snow/"><b>설악 워터피아</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 보류(✗) · 2.0°C/체감 -1.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/설악-워터피아" target="_blank" rel="noopener noreferrer">GenRank.com 설악 워터피아 원문</a></td><td><a href="../weather/gangneung/clear/"><b>화천 산천어축제</b> 지금 고!(◎)</a><br><span class="ssg-small">화천 산천어축제 지금 고!(◎) · 19.0°C/체감 19.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/화천-산천어축제" target="_blank" rel="noopener noreferrer">GenRank.com 화천 산천어축제 원문</a></td></tr><tr><th scope="row">제주</th><td><a href="../weather/jeju/now/"><b>아쿠아플라넷 제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 보류(✗) · 5.0°C/체감 -2.9°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/아쿠아플라넷-제주" target="_blank" rel="noopener noreferrer">GenRank.com 아쿠아플라넷 제주 원문</a></td><td><a href="../weather/jeju/tonight/"><b>아쿠아플라넷 제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 보류(✗) · 4.3°C/체감 -3.3°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/아쿠아플라넷-제주" target="_blank" rel="noopener noreferrer">GenRank.com 아쿠아플라넷 제주 원문</a></td><td><a href="../weather/jeju/tomorrow/"><b>아쿠아플라넷 제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 보류(✗) · 5.4°C/체감 0.5°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/아쿠아플라넷-제주" target="_blank" rel="noopener noreferrer">GenRank.com 아쿠아플라넷 제주 원문</a></td><td><a href="../weather/jeju/coldwave/"><b>아쿠아플라넷 제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 보류(✗) · -8.0°C/체감 -13.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/아쿠아플라넷-제주" target="_blank" rel="noopener noreferrer">GenRank.com 아쿠아플라넷 제주 원문</a></td><td><a href="../weather/jeju/rain-snow/"><b>아쿠아플라넷 제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 보류(✗) · 2.0°C/체감 -1.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/아쿠아플라넷-제주" target="_blank" rel="noopener noreferrer">GenRank.com 아쿠아플라넷 제주 원문</a></td><td><a href="../weather/jeju/clear/"><b>제주</b> 지금 고!(◎)</a><br><span class="ssg-small">제주 지금 고!(◎) · 19.0°C/체감 19.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/제주" target="_blank" rel="noopener noreferrer">GenRank.com 제주 원문</a></td></tr><tr><th scope="row">경주</th><td><a href="../weather/gyeongju/now/"><b>국립경주박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 보류(✗) · -7.1°C/체감 -11.2°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립경주박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립경주박물관 원문</a></td><td><a href="../weather/gyeongju/tonight/"><b>국립경주박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 보류(✗) · -4.4°C/체감 -9.1°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립경주박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립경주박물관 원문</a></td><td><a href="../weather/gyeongju/tomorrow/"><b>국립경주박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 보류(✗) · -1.3°C/체감 -6.8°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립경주박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립경주박물관 원문</a></td><td><a href="../weather/gyeongju/coldwave/"><b>국립경주박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 보류(✗) · -8.0°C/체감 -13.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립경주박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립경주박물관 원문</a></td><td><a href="../weather/gyeongju/rain-snow/"><b>국립경주박물관</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 보류(✗) · 2.0°C/체감 -1.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/국립경주박물관" target="_blank" rel="noopener noreferrer">GenRank.com 국립경주박물관 원문</a></td><td><a href="../weather/gyeongju/clear/"><b>대릉원</b> 지금 고!(◎)</a><br><span class="ssg-small">대릉원 지금 고!(◎) · 19.0°C/체감 19.0°C</span><br><a class="ssg-small" href="https://www.genrank.com/ko-kr/e/대릉원" target="_blank" rel="noopener noreferrer">GenRank.com 대릉원 원문</a></td></tr></tbody></table></div>
+  <p class="ssg-small">GenRank.com 순위는 AI 6곳의 답변에 이름이 나온 횟수로 매긴 언급 순위이며, 품질·판매·가격 순위가 아닙니다. 실내/야외/혼합과 권역은 사람이 수동으로 분류한 추정입니다.</p>
+  <p class="ssg-small"><a href="../">갈만한데 날씨 교차 판독기 홈으로</a> · <a href="../verdict/travel/">v7 카테고리별 판독</a></p>
+</article>
+</main>
+<footer class="ssg-footer">
+  <p>측정 주 2026-53 (주 시작 2026-12-27) · 순위 출처: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 2026-12-27) · 기상 출처: Open-Meteo (CC BY 4.0) · 순위 출처: GenRank.com API v2 · 장소 분류는 수동 추정</p>
+  <p>지도 © OpenStreetMap contributors · <a href="../">갈만한데 날씨 교차 판독기 홈</a> · <a href="../evidence/">데이터 출처·근거</a> · <a href="../verdict/travel/">v7 카테고리별 판독</a> · <a href="../findings/">데이터 발견 전체 리포트</a></p>
+  <p class="ssg-utility"><a class="utility-link" href="../galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a> <a class="utility-link" href="../feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a></p>
+</footer>
+</body>
+</html>

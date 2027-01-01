@@ -4,8 +4,20 @@
   "placePages": 24,
   "findingsPages": 1,
   "factPages": 5,
-  "totalHtml": 61,
-  "sitemapUrls": 61,
+  "weatherPages": 30,
+  "evidencePages": 1,
+  "totalHtml": 92,
+  "sitemapUrls": 92,
+  "weather": {
+    "snapshotFetchedAt": "2027-01-01T22:50:28.113Z",
+    "defaultRegion": "seoul",
+    "defaultScenario": "now",
+    "observedAt": "2027-01-02T07:45",
+    "headline": "서울 한파 (체감 -13.4°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎)",
+    "decision": "국립중앙박물관",
+    "held": "N서울타워",
+    "heldVerdict": "보류(✗)"
+  },
   "facts": [
     {
       "key": "places-travel-attractions",

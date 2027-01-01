@@ -1,0 +1,919 @@
+{
+  "generatedAt": "2027-01-02T08:10:53+09:00",
+  "viewport": {
+    "mobile": "390x844 @2x",
+    "desktop": "1440x900"
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": [],
+  "mobile": {
+    "home": {
+      "vh": 844,
+      "sw": 390,
+      "cw": 390,
+      "masthead": {
+        "top": 0,
+        "bottom": 76,
+        "h": 76,
+        "w": 390,
+        "left": 0,
+        "right": 390
+      },
+      "h1": {
+        "top": 90,
+        "bottom": 145,
+        "h": 55,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "source": {
+        "top": 211,
+        "bottom": 247,
+        "h": 36,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "controls": {
+        "top": 247,
+        "bottom": 378,
+        "h": 132,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "readout": {
+        "top": 380,
+        "bottom": 467,
+        "h": 87,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "decision": {
+        "top": 474,
+        "bottom": 800,
+        "h": 326,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cross": {
+        "top": 810,
+        "bottom": 1186,
+        "h": 375,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "board": {
+        "top": 1198,
+        "bottom": 1859,
+        "h": 661,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cta": {
+        "top": 675,
+        "bottom": 723,
+        "h": 48,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "name": {
+        "top": 570,
+        "bottom": 599,
+        "h": 29,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "stamp": {
+        "top": 504,
+        "bottom": 533,
+        "h": 29,
+        "w": 88,
+        "left": 29,
+        "right": 117
+      },
+      "wideCount": 0,
+      "wide": [],
+      "touchMin": 44,
+      "touchCount": 14,
+      "touches": [
+        {
+          "id": "region-seoul",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-busan",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gangneung",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-jeju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gyeongju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "scenario-now",
+          "h": 44,
+          "w": 81
+        },
+        {
+          "id": "scenario-tonight",
+          "h": 44,
+          "w": 61
+        },
+        {
+          "id": "scenario-tomorrow",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-coldwave",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-rain-snow",
+          "h": 44,
+          "w": 51
+        },
+        {
+          "id": "scenario-clear",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "btn-decision-go",
+          "h": 48,
+          "w": 330
+        },
+        {
+          "id": "btn-decision-save",
+          "h": 44,
+          "w": 162
+        },
+        {
+          "id": "btn-decision-share",
+          "h": 44,
+          "w": 162
+        }
+      ],
+      "state": {
+        "regionId": "seoul",
+        "scenarioId": "now",
+        "weatherStatus": {
+          "mode": "live",
+          "live": true,
+          "fetchedAt": "2027-01-01T23:10:56.454Z",
+          "error": null,
+          "attempted": true
+        },
+        "savedCount": 0
+      },
+      "headline": "서울 한파 (체감 -13.5°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎)",
+      "crossLine": "한파 (체감 -13.5°C) → 야외 1위 N서울타워 보류(✗) · 국립중앙박물관 지금 고!(◎)",
+      "reading": {
+        "scenarioId": "now",
+        "mode": "live",
+        "isPreset": false,
+        "isLive": true,
+        "observedAt": "2027-01-02T08:00",
+        "timeLabel": "지금",
+        "desc": "Open-Meteo 현재 관측값",
+        "tempC": -9.2,
+        "feelsC": -13.5,
+        "precipProb": 0,
+        "windMs": 1,
+        "code": 0,
+        "condition": "맑음",
+        "conditionKey": "clear",
+        "fetchedAt": "2027-01-01T23:10:56.454Z"
+      },
+      "decisionName": "국립중앙박물관",
+      "heldName": "N서울타워",
+      "altName": "신세계백화점 강남점",
+      "badge": "실시간 호출",
+      "title": "서울 한파 (체감 -13.4°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎) · 갈만한데 날씨 교차 판독",
+      "decisionVisibleInFirstScreen": true,
+      "decisionCardInFirstScreen": true
+    },
+    "evidence": {
+      "sw": 390,
+      "cw": 390,
+      "h1": "데이터 출처·근거",
+      "tables": [
+        {
+          "left": 10,
+          "right": 380,
+          "w": 370,
+          "wrapW": 542
+        },
+        {
+          "left": 10,
+          "right": 380,
+          "w": 370,
+          "wrapW": 368
+        }
+      ],
+      "hasEndpoint": true,
+      "hasGenrank": true,
+      "hasObserved": true,
+      "matrixCells": 30,
+      "genrankLinks": 36,
+      "pctLinks": 0
+    }
+  },
+  "desktop": {
+    "home": {
+      "vh": 900,
+      "sw": 1440,
+      "cw": 1440,
+      "masthead": {
+        "top": 0,
+        "bottom": 121,
+        "h": 121,
+        "w": 1120,
+        "left": 160,
+        "right": 1280
+      },
+      "h1": {
+        "top": 137,
+        "bottom": 241,
+        "h": 104,
+        "w": 900,
+        "left": 184,
+        "right": 1084
+      },
+      "source": {
+        "top": 305,
+        "bottom": 352,
+        "h": 47,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "controls": {
+        "top": 352,
+        "bottom": 464,
+        "h": 112,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "readout": {
+        "top": 468,
+        "bottom": 569,
+        "h": 101,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "decision": {
+        "top": 579,
+        "bottom": 888,
+        "h": 309,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "cross": {
+        "top": 898,
+        "bottom": 1119,
+        "h": 221,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "board": {
+        "top": 1133,
+        "bottom": 1467,
+        "h": 334,
+        "w": 1072,
+        "left": 184,
+        "right": 1256
+      },
+      "cta": {
+        "top": 800,
+        "bottom": 850,
+        "h": 50,
+        "w": 300,
+        "left": 212,
+        "right": 512
+      },
+      "name": {
+        "top": 685,
+        "bottom": 731,
+        "h": 46,
+        "w": 1016,
+        "left": 212,
+        "right": 1228
+      },
+      "stamp": {
+        "top": 622,
+        "bottom": 656,
+        "h": 33,
+        "w": 101,
+        "left": 211,
+        "right": 313
+      },
+      "wideCount": 0,
+      "wide": [],
+      "touchMin": 44,
+      "touchCount": 14,
+      "touches": [
+        {
+          "id": "region-seoul",
+          "h": 44,
+          "w": 112
+        },
+        {
+          "id": "region-busan",
+          "h": 44,
+          "w": 112
+        },
+        {
+          "id": "region-gangneung",
+          "h": 44,
+          "w": 112
+        },
+        {
+          "id": "region-jeju",
+          "h": 44,
+          "w": 112
+        },
+        {
+          "id": "region-gyeongju",
+          "h": 44,
+          "w": 112
+        },
+        {
+          "id": "scenario-now",
+          "h": 44,
+          "w": 91
+        },
+        {
+          "id": "scenario-tonight",
+          "h": 44,
+          "w": 69
+        },
+        {
+          "id": "scenario-tomorrow",
+          "h": 44,
+          "w": 56
+        },
+        {
+          "id": "scenario-coldwave",
+          "h": 44,
+          "w": 56
+        },
+        {
+          "id": "scenario-rain-snow",
+          "h": 44,
+          "w": 59
+        },
+        {
+          "id": "scenario-clear",
+          "h": 44,
+          "w": 56
+        },
+        {
+          "id": "btn-decision-go",
+          "h": 50,
+          "w": 300
+        },
+        {
+          "id": "btn-decision-save",
+          "h": 50,
+          "w": 132
+        },
+        {
+          "id": "btn-decision-share",
+          "h": 50,
+          "w": 132
+        }
+      ],
+      "state": {
+        "regionId": "seoul",
+        "scenarioId": "now",
+        "weatherStatus": {
+          "mode": "live",
+          "live": true,
+          "fetchedAt": "2027-01-01T23:11:15.065Z",
+          "error": null,
+          "attempted": true
+        },
+        "savedCount": 0
+      },
+      "headline": "서울 한파 (체감 -13.5°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎)",
+      "crossLine": "한파 (체감 -13.5°C) → 야외 1위 N서울타워 보류(✗) · 국립중앙박물관 지금 고!(◎)",
+      "reading": {
+        "scenarioId": "now",
+        "mode": "live",
+        "isPreset": false,
+        "isLive": true,
+        "observedAt": "2027-01-02T08:00",
+        "timeLabel": "지금",
+        "desc": "Open-Meteo 현재 관측값",
+        "tempC": -9.2,
+        "feelsC": -13.5,
+        "precipProb": 0,
+        "windMs": 1,
+        "code": 0,
+        "condition": "맑음",
+        "conditionKey": "clear",
+        "fetchedAt": "2027-01-01T23:11:15.065Z"
+      },
+      "decisionName": "국립중앙박물관",
+      "heldName": "N서울타워",
+      "altName": "신세계백화점 강남점",
+      "badge": "실시간 호출",
+      "title": "서울 한파 (체감 -13.4°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎) · 갈만한데 날씨 교차 판독",
+      "decisionVisibleInFirstScreen": true,
+      "decisionCardInFirstScreen": true
+    }
+  },
+  "interactions": {
+    "seoul_clear": {
+      "vh": 844,
+      "sw": 390,
+      "cw": 390,
+      "masthead": {
+        "top": 0,
+        "bottom": 76,
+        "h": 76,
+        "w": 390,
+        "left": 0,
+        "right": 390
+      },
+      "h1": {
+        "top": 90,
+        "bottom": 145,
+        "h": 55,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "source": {
+        "top": 211,
+        "bottom": 246,
+        "h": 35,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "controls": {
+        "top": 246,
+        "bottom": 377,
+        "h": 132,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "readout": {
+        "top": 379,
+        "bottom": 466,
+        "h": 87,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "decision": {
+        "top": 473,
+        "bottom": 799,
+        "h": 326,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cross": {
+        "top": 809,
+        "bottom": 1201,
+        "h": 391,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "board": {
+        "top": 1213,
+        "bottom": 1873,
+        "h": 661,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cta": {
+        "top": 674,
+        "bottom": 722,
+        "h": 48,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "name": {
+        "top": 569,
+        "bottom": 598,
+        "h": 29,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "stamp": {
+        "top": 503,
+        "bottom": 532,
+        "h": 29,
+        "w": 88,
+        "left": 29,
+        "right": 117
+      },
+      "wideCount": 0,
+      "wide": [],
+      "touchMin": 44,
+      "touchCount": 14,
+      "touches": [
+        {
+          "id": "region-seoul",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-busan",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gangneung",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-jeju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gyeongju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "scenario-now",
+          "h": 44,
+          "w": 81
+        },
+        {
+          "id": "scenario-tonight",
+          "h": 44,
+          "w": 61
+        },
+        {
+          "id": "scenario-tomorrow",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-coldwave",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-rain-snow",
+          "h": 44,
+          "w": 51
+        },
+        {
+          "id": "scenario-clear",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "btn-decision-go",
+          "h": 48,
+          "w": 330
+        },
+        {
+          "id": "btn-decision-save",
+          "h": 44,
+          "w": 162
+        },
+        {
+          "id": "btn-decision-share",
+          "h": 44,
+          "w": 162
+        }
+      ],
+      "state": {
+        "regionId": "seoul",
+        "scenarioId": "clear",
+        "weatherStatus": {
+          "mode": "live",
+          "live": true,
+          "fetchedAt": "2027-01-01T23:10:56.454Z",
+          "error": null,
+          "attempted": true
+        },
+        "savedCount": 0
+      },
+      "headline": "서울 대체로 맑음 19.0°C — 야외 1위 N서울타워 지금 고!(◎)",
+      "crossLine": "대체로 맑음 · 체감 19.0°C → 야외 1위 N서울타워 지금 고!(◎) · 대체 국립중앙박물관",
+      "reading": {
+        "scenarioId": "clear",
+        "mode": "preset",
+        "isPreset": true,
+        "isLive": false,
+        "observedAt": null,
+        "timeLabel": "맑음 (가상 시나리오)",
+        "desc": "가상 시나리오 — 실측 아님",
+        "tempC": 19,
+        "feelsC": 19,
+        "precipProb": 5,
+        "windMs": 2,
+        "code": 1,
+        "condition": "대체로 맑음",
+        "conditionKey": "clear",
+        "fetchedAt": "2027-01-01T23:10:56.454Z"
+      },
+      "decisionName": "N서울타워",
+      "heldName": "N서울타워",
+      "altName": "국립중앙박물관",
+      "badge": "가상 시나리오",
+      "title": "서울 한파 (체감 -13.4°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎) · 갈만한데 날씨 교차 판독",
+      "decisionVisibleInFirstScreen": true,
+      "decisionCardInFirstScreen": true
+    },
+    "busan_rain_snow": {
+      "vh": 844,
+      "sw": 390,
+      "cw": 390,
+      "masthead": {
+        "top": 0,
+        "bottom": 76,
+        "h": 76,
+        "w": 390,
+        "left": 0,
+        "right": 390
+      },
+      "h1": {
+        "top": 90,
+        "bottom": 145,
+        "h": 55,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "source": {
+        "top": 211,
+        "bottom": 246,
+        "h": 35,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "controls": {
+        "top": 246,
+        "bottom": 377,
+        "h": 132,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "readout": {
+        "top": 379,
+        "bottom": 481,
+        "h": 102,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "decision": {
+        "top": 488,
+        "bottom": 815,
+        "h": 326,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cross": {
+        "top": 825,
+        "bottom": 1216,
+        "h": 391,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "board": {
+        "top": 1228,
+        "bottom": 1972,
+        "h": 744,
+        "w": 358,
+        "left": 16,
+        "right": 374
+      },
+      "cta": {
+        "top": 689,
+        "bottom": 737,
+        "h": 48,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "name": {
+        "top": 584,
+        "bottom": 613,
+        "h": 29,
+        "w": 330,
+        "left": 30,
+        "right": 360
+      },
+      "stamp": {
+        "top": 518,
+        "bottom": 547,
+        "h": 29,
+        "w": 88,
+        "left": 29,
+        "right": 117
+      },
+      "wideCount": 0,
+      "wide": [],
+      "touchMin": 44,
+      "touchCount": 14,
+      "touches": [
+        {
+          "id": "region-seoul",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-busan",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gangneung",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-jeju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "region-gyeongju",
+          "h": 44,
+          "w": 68
+        },
+        {
+          "id": "scenario-now",
+          "h": 44,
+          "w": 81
+        },
+        {
+          "id": "scenario-tonight",
+          "h": 44,
+          "w": 61
+        },
+        {
+          "id": "scenario-tomorrow",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-coldwave",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "scenario-rain-snow",
+          "h": 44,
+          "w": 51
+        },
+        {
+          "id": "scenario-clear",
+          "h": 44,
+          "w": 48
+        },
+        {
+          "id": "btn-decision-go",
+          "h": 48,
+          "w": 330
+        },
+        {
+          "id": "btn-decision-save",
+          "h": 44,
+          "w": 162
+        },
+        {
+          "id": "btn-decision-share",
+          "h": 44,
+          "w": 162
+        }
+      ],
+      "state": {
+        "regionId": "busan",
+        "scenarioId": "rain-snow",
+        "weatherStatus": {
+          "mode": "live",
+          "live": true,
+          "fetchedAt": "2027-01-01T23:10:58.123Z",
+          "error": null,
+          "attempted": true
+        },
+        "savedCount": 0
+      },
+      "headline": "부산 비·눈 (약한 비 · 강수확률 80%) — 야외 1위 진해군항제 보류(✗) → SEA LIFE 아쿠아리움 지금 고!(◎)",
+      "crossLine": "비·눈 (약한 비 · 강수확률 80%) → 야외 1위 진해군항제 보류(✗) · SEA LIFE 아쿠아리움 지금 고!(◎)",
+      "reading": {
+        "scenarioId": "rain-snow",
+        "mode": "preset",
+        "isPreset": true,
+        "isLive": false,
+        "observedAt": null,
+        "timeLabel": "비·눈 (가상 시나리오)",
+        "desc": "가상 시나리오 — 실측 아님",
+        "tempC": 2,
+        "feelsC": -1,
+        "precipProb": 80,
+        "windMs": 6,
+        "code": 61,
+        "condition": "약한 비",
+        "conditionKey": "precip",
+        "fetchedAt": "2027-01-01T23:10:58.123Z"
+      },
+      "decisionName": "SEA LIFE 아쿠아리움",
+      "heldName": "진해군항제",
+      "altName": "신세계백화점 센텀시티점",
+      "badge": "가상 시나리오",
+      "title": "서울 한파 (체감 -13.4°C) — 야외 1위 N서울타워 보류(✗) → 국립중앙박물관 지금 고!(◎) · 갈만한데 날씨 교차 판독",
+      "decisionVisibleInFirstScreen": true,
+      "decisionCardInFirstScreen": true
+    },
+    "savedAfterClick": {
+      "saved": 1,
+      "btn": "저장됨",
+      "visible": true
+    },
+    "savedAfterReload": {
+      "saved": 1,
+      "region": "busan",
+      "scenario": "rain-snow",
+      "url": "?scenario=rain-snow&region=busan",
+      "visible": true
+    }
+  },
+  "states": {
+    "slow": {
+      "slow": true,
+      "error": false,
+      "empty": false,
+      "banner": false,
+      "hasCard": true
+    },
+    "error": {
+      "slow": false,
+      "error": true,
+      "empty": false,
+      "banner": true,
+      "hasCard": true
+    },
+    "empty": {
+      "slow": false,
+      "error": false,
+      "empty": true,
+      "banner": true,
+      "hasCard": false
+    },
+    "ready": {
+      "slow": false,
+      "error": false,
+      "empty": false,
+      "banner": false,
+      "hasCard": true
+    }
+  },
+  "overPages": {},
+  "pagesOverflowScan": {
+    "pages": 92,
+    "checkedAtWidth": 390,
+    "overflowCount": 0,
+    "overflow": [],
+    "maxScrollWidth": 390
+  }
+}

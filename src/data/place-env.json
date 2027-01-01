@@ -1,0 +1,942 @@
+{
+  "meta": {
+    "version": "v8",
+    "note": "GenRank.com API v2 스냅샷 228개 고유 slug의 장소 속성(실내/야외/혼합)과 권역을 수동 분류한 표입니다. GenRank.com이 제공하는 값이 아니며, 사람이 장소 성격을 읽고 붙인 분류입니다(추정·수동 분류).",
+    "criteria": {
+      "indoor": "주요 동선이 건물 안(박물관·미술관·백화점·몰·아쿠아리움·공연장·전망대 실내층)",
+      "outdoor": "주요 동선이 건물 밖(공원·거리·시장 골목·해변·산·궁궐 마당·야외 축제)",
+      "mixed": "실내와 실외가 섞여 날씨에 따라 이용 범위가 달라짐(테마파크·야외형 아울렛·일부 지붕 시장·식물원)"
+    },
+    "regionNote": "서울=서울·수도권(인천·경기), 부산=부산·경남권(진해 포함), 강릉=강원권(춘천·원주·속초 포함), 제주=제주, 경주=경주·대구권. other는 위 5개 권역 밖(해외·기타 지역)으로 후보에서 제외합니다.",
+    "counts": {
+      "total": 228,
+      "env": {
+        "outdoor": 107,
+        "indoor": 80,
+        "mixed": 41
+      },
+      "region": {
+        "other": 63,
+        "busan": 20,
+        "seoul": 115,
+        "gangneung": 12,
+        "gyeongju": 14,
+        "jeju": 4
+      }
+    }
+  },
+  "places": {
+    "2026-양촌곶감축제": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "5번가": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "감천문화마을": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "강남": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "강릉": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "갤러리아백화점-명품관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "갤러리아백화점-명품관-압구정": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "경복궁": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "경주": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "경주-역사유적지구": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "경주월드": {
+      "env": "mixed",
+      "region": "gyeongju"
+    },
+    "고수동굴": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "광안대교": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "광안리": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "광안리-해수욕장": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "광장시장": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "국립경주박물관": {
+      "env": "indoor",
+      "region": "gyeongju"
+    },
+    "국립고궁박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립과천과학관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립민속박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립민속박물관-어린이박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립부여박물관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "국립어린이과학관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립인류학박물관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "국립제주박물관": {
+      "env": "indoor",
+      "region": "jeju"
+    },
+    "국립중앙과학관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "국립중앙박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립중앙박물관-어린이박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립해양박물관": {
+      "env": "indoor",
+      "region": "busan"
+    },
+    "국립현대미술관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립현대미술관-과천관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립현대미술관-덕수궁관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "국립현대미술관-서울": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "긴자": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "김해-롯데워터파크": {
+      "env": "mixed",
+      "region": "busan"
+    },
+    "낙산공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "남대문시장": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "남이섬": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "대구-서문시장": {
+      "env": "mixed",
+      "region": "gyeongju"
+    },
+    "대구-아쿠아리움": {
+      "env": "indoor",
+      "region": "gyeongju"
+    },
+    "대구-이월드": {
+      "env": "mixed",
+      "region": "gyeongju"
+    },
+    "대릉원": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "대릉원-돌담길": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "대영박물관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "대전-오월드": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "대한민국역사박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "도쿄": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "도쿄-디즈니랜드": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "도쿄-디즈니씨": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "동궁과-월지": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "동대문": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "동백섬": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "디즈니랜드-파리": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "런던": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "레고랜드-코리아": {
+      "env": "mixed",
+      "region": "gangneung"
+    },
+    "레고랜드-코리아-리조트": {
+      "env": "mixed",
+      "region": "gangneung"
+    },
+    "로마-콜로세움": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "롤링홀": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "롯데백화점-본점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "롯데백화점-잠실점-에비뉴엘-월드타워점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "롯데월드-아쿠아리움": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "롯데월드-어드벤처": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "롯데월드몰": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "롯데프리미엄아울렛-동부산점": {
+      "env": "mixed",
+      "region": "busan"
+    },
+    "롯데프리미엄아울렛-의왕점": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "루브르-박물관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "리우-카니발": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "리움미술관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "마추픽추": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "만리장성": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "망원시장": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "메트로폴리탄-미술관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "명동": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "모던-아트의-탄생": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "무주산골영화제": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "뮤지엄-산": {
+      "env": "indoor",
+      "region": "gangneung"
+    },
+    "미국-뉴욕": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "밀라노": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "바티칸-미술관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "반포한강공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "별마당-도서관-starfield-library": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "본드-스트리트": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "부기우기": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "부산": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "부산-부평깡통시장": {
+      "env": "mixed",
+      "region": "busan"
+    },
+    "부산-클럽디오아시스": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "부산국제영화제": {
+      "env": "mixed",
+      "region": "busan"
+    },
+    "부산불꽃축제": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "부천국제판타스틱영화제": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "북서울미술관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "북촌-한옥마을": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "불국사": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "빛의-시어터": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "사그라다-파밀리아": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "사운드는-언제나-살아있다": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "사육신역사공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "삿포로-눈축제": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "상하이": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "샹젤리제-거리": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "서대문자연사박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울-빛초롱-축제": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울공예박물관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울대공원-동물원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울독립영화제": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "서울라이트-광화문": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울랜드": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "서울로봇인공지능과학관-raim": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울상상나라": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울세계불꽃축제": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울숲": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울스카이-전망대": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울시립-사진미술관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울시립미술관-본관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "서울식물원": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "서울어린이대공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울어린이대공원-동물원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "서울윈터페스티벌": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "석굴암": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "석촌호수": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "설악-워터피아": {
+      "env": "indoor",
+      "region": "gangneung"
+    },
+    "성산일출봉": {
+      "env": "outdoor",
+      "region": "jeju"
+    },
+    "성수동": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "성수동-카페거리": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "속초": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "속초-중앙시장": {
+      "env": "mixed",
+      "region": "gangneung"
+    },
+    "수원화성": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "순천만-습지": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "스타필드-수원": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "스타필드-코엑스몰": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "스타필드-하남": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "스플라스-리솜": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "시흥프리미엄아울렛": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "신사동-가로수길": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "신세계백화점-강남점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "신세계백화점-본점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "신세계백화점-센텀시티점": {
+      "env": "indoor",
+      "region": "busan"
+    },
+    "아랍에미리트-두바이": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "아쿠아플라넷-광교": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "아쿠아플라넷-여수": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "아쿠아플라넷-일산": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "아쿠아플라넷-제주": {
+      "env": "indoor",
+      "region": "jeju"
+    },
+    "안동-하회마을": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "안목해변": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "앙코르-와트": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "양평-빙송어-축제": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "에르미타주-박물관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "에버랜드": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "에버랜드-주토피아": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "에펠탑": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "에프텔링": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "여의도": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "여의도-더현대-서울": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "여의도-벚꽃축제": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "여의도-한강공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "여좌천": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "여주-프리미엄-아울렛": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "예스24-라이브홀": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "오르세-미술관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "오션월드": {
+      "env": "mixed",
+      "region": "gangneung"
+    },
+    "올림픽홀": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "웅진플레이도시": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "원마운트-워터파크": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "월트-디즈니-월드": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "유니버설-스튜디오-재팬": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "이기대": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "이촌한강공원": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "인사동": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "인천-신포국제시장": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "자유의-여신상": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "전쟁기념관": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "전주": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "전주-한옥마을": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "전주국제영화제": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "제주": {
+      "env": "outdoor",
+      "region": "jeju"
+    },
+    "제천국제음악영화제": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "종묘": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "주렁주렁-동물원-영등포점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "진해군항제": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "창덕궁": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "첨성대": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "청계천": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "캐리비안베이": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "코엑스-쇼핑몰": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "코엑스-아쿠아리움": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "클럽-에반스": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "클럽-ff": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "타임스퀘어-영등포": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "타지마할": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "태백산-눈축제": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "테르메덴": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "통인시장": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "파리": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "파리의-이방인-1925년-파리로-건너간-한국-화가들": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "파주-프리미엄-아울렛": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "페라리-월드-아부다비": {
+      "env": "mixed",
+      "region": "other"
+    },
+    "평창-송어축제": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "포르트아벤투라-월드": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "포천-백운계곡-동장군-축제": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "프라도-미술관": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "함평-겨울빛축제": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "해리포터-호그와트-특별전": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "해운대": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "해운대-빛축제": {
+      "env": "outdoor",
+      "region": "busan"
+    },
+    "현대백화점-본점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "현대백화점-판교점": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "현대프리미엄아울렛-김포": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "현대프리미엄아울렛-송도점": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "현대프리미엄아울렛-스페이스원": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "홀리-축제": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "홍대": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "화천-산천어축제": {
+      "env": "outdoor",
+      "region": "gangneung"
+    },
+    "황리단길": {
+      "env": "outdoor",
+      "region": "gyeongju"
+    },
+    "ddp": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "día-de-los-muertos-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "dmz국제다큐멘터리영화제": {
+      "env": "mixed",
+      "region": "seoul"
+    },
+    "europa-park-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "kspo-dome": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "kt-g-상상마당-라이브홀": {
+      "env": "indoor",
+      "region": "seoul"
+    },
+    "la-tomatina-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "n서울타워": {
+      "env": "outdoor",
+      "region": "seoul"
+    },
+    "oktoberfest-in-munich-2": {
+      "env": "indoor",
+      "region": "other"
+    },
+    "red-rocks-amphitheatre-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "sea-life-아쿠아리움": {
+      "env": "indoor",
+      "region": "busan"
+    },
+    "songkran-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "universal-studios-singapore-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "venice-carnival-2": {
+      "env": "outdoor",
+      "region": "other"
+    },
+    "walt-disney-world-magic-kingdom": {
+      "env": "outdoor",
+      "region": "other"
+    }
+  }
+}

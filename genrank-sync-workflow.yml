@@ -1,9 +1,9 @@
-name: GenRank API 주간 순위 갱신 (SSG · 발견 · .ics 재생성)
+name: GenRank API 주간 순위·Open-Meteo 기상 갱신 (SSG · 날씨 판독 · 발견 · .ics 재생성)
 
 # 매주 월요일 09:00 KST (00:00 UTC) — GenRank.com 한국어 지수는 일요일 00:00 KST부터 새 에디션을 측정합니다.
 # 저장소 Settings → Secrets and variables → Actions 에 GENRANK_API_KEY (grk_...) 가 있으면
-# API v2에서 순위를 받아 스냅샷 → 테스트 → SSG(docs/) 재생성 → 변경분 커밋까지 자동으로 합니다.
-# 시크릿이 없으면 API 호출·커밋 없이 안전하게 건너뛰고, 테스트·빌드만 확인합니다.
+# API v2에서 순위를 받아 스냅샷 → Open-Meteo 기상 스냅샷(키 불필요) → SSG(docs/) 재생성 → 테스트 → 변경분 커밋까지 자동으로 합니다.
+# 시크릿이 없으면 GenRank API 호출·순위 커밋 없이 안전하게 건너뛰고, Open-Meteo 기상·SSG만 확인합니다.
 on:
   schedule:
     - cron: '0 0 * * 1'
@@ -34,7 +34,7 @@ jobs:
         run: |
           if [ -z "$GENRANK_API_KEY" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "GENRANK_API_KEY 시크릿이 없어 이번 주 API 갱신을 건너뜁니다. (기존 스냅샷 유지)"
+            echo "GENRANK_API_KEY 시크릿이 없어 이번 주 GenRank API 갱신을 건너뜁니다. (기존 순위 스냅샷 유지)"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -45,21 +45,23 @@ jobs:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: npm run fetch:genrank
 
+      - name: Open-Meteo 기상 스냅샷 갱신 (API 키 없음 · 실패해도 기존 스냅샷 유지)
+        run: npm run fetch:weather || echo "Open-Meteo 호출 실패 — 기존 weather-snapshot.json 유지"
+
+      - name: SSG 빌드 (vite build → docs/ 프리렌더 · 날씨 판독 · 발견 · sitemap)
+        run: npm run build
+
       - name: 테스트 (자기점검 + 단위 + SSG)
         run: npm test
 
-      - name: SSG 빌드 (vite build → docs/ 프리렌더 · 발견 · sitemap)
-        run: npm run build
-
       - name: 변경분 커밋·푸시
-        if: steps.secret.outputs.ready == 'true'
         run: |
-          if git diff --quiet -- src/data/genrank-snapshot.json docs; then
-            echo "순위·SSG 변경 없음 — 커밋하지 않습니다."
+          if git diff --quiet -- src/data/genrank-snapshot.json src/data/weather-snapshot.json docs; then
+            echo "순위·날씨·SSG 변경 없음 — 커밋하지 않습니다."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/genrank-snapshot.json docs
-          git commit -m "chore: GenRank API 주간 순위 스냅샷·SSG 갱신"
+          git add src/data/genrank-snapshot.json src/data/weather-snapshot.json docs
+          git commit -m "chore: GenRank API 주간 순위·Open-Meteo 기상 스냅샷·SSG 갱신"
           git push
