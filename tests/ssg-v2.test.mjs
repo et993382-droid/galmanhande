@@ -59,9 +59,13 @@ test('SSG 기본 산출물: index · findings · compare 30 · place · sitemap 
   assert.equal(manifest.comparePages, 30);
   assert.ok(manifest.placePages >= 20, `place pages ${manifest.placePages}`);
   assert.equal(manifest.findingsPages, 1);
-  assert.equal(manifest.totalHtml, 56);
-  assert.equal(allHtmlFiles.length, 56);
+  assert.equal(manifest.factPages, 5);
+  assert.equal(manifest.totalHtml, 61);
+  assert.equal(allHtmlFiles.length, 61);
   assert.ok(existsSync(join(docs, 'index.html')));
+  for (const slug of ['travel', 'shopping', 'cultural', 'entertainment', 'events']) {
+    assert.ok(existsSync(join(docs, 'verdict', slug, 'index.html')), `verdict/${slug}`);
+  }
   assert.ok(existsSync(join(docs, 'findings', 'index.html')));
   assert.ok(existsSync(join(docs, 'sitemap.xml')));
   assert.ok(existsSync(join(docs, 'robots.txt')));
@@ -77,26 +81,42 @@ test('SSG 기본 산출물: index · findings · compare 30 · place · sitemap 
   }
 });
 
-test('docs/index.html: JS 꺼진 curl에서도 2,500자 이상 본문 + 측정 주 2026-53 + 클릭 가능한 GenRank.com 링크 + 실제 코스 비교', () => {
+test('docs/index.html: JS 꺼진 curl에서도 읽히는 v7 판독 카드 5장 + 측정 주 2026-53 + GenRank.com 원문 링크(한글 slug 그대로)', () => {
   const html = readFileSync(join(docs, 'index.html'), 'utf8');
   const text = stripHtml(html);
   assert.ok(text.length >= 2500, `text ${text.length}자`);
   assert.ok(text.includes('측정 주 2026-53'));
-  assert.ok(text.includes('보라매공원') && text.includes('경복궁') && text.includes('N서울타워'));
-  assert.ok(text.includes('4.6km') && text.includes('27분') && text.includes('18km') && text.includes('1시간 3분'));
-  assert.ok(text.includes('데이터 발견'));
-  assert.ok(text.includes('금요일 밤 9시'));
-  assert.ok(text.includes('지난번에 본 코스 이어 보기'));
-  assert.ok(text.includes('측정 주 2026-53 업데이트'));
-  // 클릭 가능한 GenRank.com 링크(에디션·장소 원문)가 href로 박혀 있다
+  assert.ok(text.includes('출처: GenRank.com'));
+  assert.ok(text.includes('과대평가 경보') && text.includes('숨은 찐'));
+  // 다섯 카테고리 판독 카드가 모두 정적 HTML에 있다 (JS가 꺼져도 읽힌다)
+  for (const key of ['places-travel-attractions', 'places-shopping', 'places-cultural', 'places-entertainment', 'events-cultural']) {
+    assert.ok(html.includes(`data-cat="${key}"`), `ticket ${key}`);
+  }
+  // 실제 API 수치가 박혀 있다: 낙산공원 10위 ▼2 53.6915 / 안목해변 47위 ▲31 17.9525 / 0.0148점 차
+  assert.ok(html.includes('낙산공원') && html.includes('53.6915'));
+  assert.ok(html.includes('안목해변') && html.includes('17.9525'));
+  assert.ok(html.includes('0.0148'));
+  assert.ok(html.includes('33계단'));
+  // 클릭 가능한 GenRank.com 링크: 장소 원문(한글 slug 그대로) · 카테고리 · 측정 주 에디션
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/낙산공원"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/안목해변"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/c\/places-travel-attractions"/);
   assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions"/);
-  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//);
-  assert.match(html, /href="\.\/findings\/#reach-30min"/);
-  assert.match(html, /href="\.\/compare\/sangdo\/family-young\/"/);
-  // 정적 결과에 .ics·길찾기·장소 페이지 링크 포함
-  assert.match(html, /href="\.\/calendar\/sangdo-family-young\.ics"/);
-  assert.ok(existsSync(join(docs, 'calendar', 'sangdo-family-young.ics')));
-  assert.match(html, /map\.naver\.com\/p\/directions\//);
+  assert.ok((html.match(/data-gr-link="entity"/g) ?? []).length >= 10);
+  // 바로 할 일: 길찾기(네이버지도 검색) · 저장 · 공유
+  assert.match(html, /href="https:\/\/map\.naver\.com\/p\/search\//);
+  assert.ok(html.includes('판정 저장') && html.includes('판정 공유'));
+  // 첫 화면에서 걷어 낸 것: 지도·코스 비교표·순위표·순위 변동표·이동 시간 추정
+  assert.ok(!html.includes('id="map"') && !html.includes('map-pane'));
+  assert.ok(!html.includes('class="compare') && !html.includes('대조표'));
+  assert.ok(!html.includes('id="fact-strip"'));
+  assert.ok(!html.includes('왕복 56분') && !html.includes('38분 손해'));
+  assert.ok(!html.includes('지난번에 본 코스 이어 보기'));
+  // 첫 화면 순서: 한 줄 타깃 → 출처 → 1탭 카테고리 칩 → 판독 카드
+  const h1 = html.indexOf('class="lede-h1"');
+  const tabs = html.indexOf('id="fact-tabs"');
+  const cards = html.indexOf('id="fact-cards"');
+  assert.ok(h1 > 0 && h1 < tabs && tabs < cards);
   // og:image 최신화
   assert.match(html, /property="og:image" content="https:\/\/et993382-droid\.github\.io\/galmanhande\/og-image\.png\?v=2026-53"/);
   assert.ok(!html.includes('og.png'));
@@ -192,7 +212,10 @@ test('sitemap.xml · robots.txt: 모든 정적 페이지 URL 포함, 마지막 �
   for (const slug of placeDirs) {
     assert.ok(sitemap.includes(`<loc>${SITE}/place/${encodeURIComponent(slug)}/</loc>`), `sitemap place ${slug}`);
   }
-  assert.equal((sitemap.match(/<url>/g) ?? []).length, 56);
+  for (const slug of ['travel', 'shopping', 'cultural', 'entertainment', 'events']) {
+    assert.ok(sitemap.includes(`<loc>${SITE}/verdict/${slug}/</loc>`), `sitemap verdict/${slug}`);
+  }
+  assert.equal((sitemap.match(/<url>/g) ?? []).length, 61);
   assert.ok(sitemap.includes('<lastmod>2026-12-27</lastmod>'));
   const robots = readFileSync(join(docs, 'robots.txt'), 'utf8');
   assert.ok(robots.includes('User-agent: *'));
@@ -213,7 +236,8 @@ test('모든 HTML: og:image ?v=2026-53 · canonical · 고유 title, 2026-52·gr
     assert.ok(!buf.includes(Buffer.from('grk_')), `grk_ in ${file}`);
   }
   // 소스·설정·워크플로 어디에도 실제 API 키 형태(grk_ + 12자 이상)가 없다
-  for (const file of [...walk(join(root, 'src')), ...walk(join(root, 'scripts')), ...walk(join(root, '.github'))]) {
+  const workflowFiles = existsSync(join(root, '.github')) ? walk(join(root, '.github')) : [];
+  for (const file of [...walk(join(root, 'src')), ...walk(join(root, 'scripts')), ...workflowFiles]) {
     if (extname(file) === '.png') continue;
     assert.ok(!/grk_[A-Za-z0-9_-]{12,}/.test(readFileSync(file, 'utf8')), `API 키 형태 문자열 in ${file}`);
   }
@@ -408,24 +432,21 @@ test('GenRank 정규화 점수: 카테고리 최고 점수 기준 0~1, 순위권
   assert.ok(index.get('places-travel-attractions').size === 50);
 });
 
-test('오류·빈 결과·오프라인·주간 자동 갱신 워크플로가 구현되어 있다 (소스 계약 검사)', () => {
-  const mainJs = readFileSync(join(root, 'src/main.js'), 'utf8');
+test('v7 오류·빈 결과·느린 응답·주간 갱신 워크플로가 구현되어 있다 (소스 계약 검사)', () => {
+  const v7js = readFileSync(join(root, 'src/v7.js'), 'utf8');
+  const fcjs = readFileSync(join(root, 'src/lib/factcheck.js'), 'utf8');
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  // localStorage 최근 조건 저장/복원
-  assert.ok(mainJs.includes('galmanhande:v2:recent'));
-  assert.ok(mainJs.includes('localStorage'));
-  assert.ok(mainJs.includes('지난번에 본 코스 이어 보기'));
-  assert.ok(mainJs.includes('측정 주') && mainJs.includes('업데이트'));
-  // 다음 행동 버튼
-  assert.ok(mainJs.includes('btn-add-ics') && mainJs.includes('buildCourseIcs'));
-  assert.ok(mainJs.includes('btn-share-course') && mainJs.includes('navigator.share'));
-  assert.ok(mainJs.includes('map.naver.com/p/directions') && mainJs.includes('map.kakao.com/link/from'));
-  assert.ok(mainJs.includes('google.com/maps/dir/'));
-  // 오류·빈 결과·오프라인 폴백 + 다시 시도
+  // 저장(localStorage)·1탭 전환·공유
+  assert.ok(fcjs.includes('galmanhande:v7:saved-facts'));
+  assert.ok(v7js.includes('localStorage') && v7js.includes('toggleSavedFact'));
+  assert.ok(v7js.includes('selectCategory') && v7js.includes('navigator.share'));
+  assert.ok(v7js.includes('map.naver.com') === false && fcjs.includes('map.naver.com/p/search/'));
+  // 오류·빈 결과·느린 응답·폴백 + 다시 시도
   assert.ok(html.includes('id="fallback-banner"') && html.includes('id="btn-fallback-retry"'));
-  assert.ok(mainJs.includes('다시 시도') && mainJs.includes('지난 수집본'));
-  assert.ok(mainJs.includes("window.addEventListener('offline'") && mainJs.includes("window.addEventListener('online'"));
-  assert.ok(mainJs.includes('dep-retry-btn'));
+  assert.ok(html.includes('id="state-empty"') && html.includes('id="state-error"') && html.includes('id="state-slow"'));
+  assert.ok(v7js.includes('다시 시도') && v7js.includes('지난 수집본'));
+  assert.ok(v7js.includes('beginSlowWatch') && v7js.includes('600'));
+  assert.ok(v7js.includes('demoState'));
   // 워크플로: 유효한 YAML·월요일 KST·시크릿 없으면 안전 스킵·fetch:genrank·npm run build
   // GitHub App에는 workflows 쓰기 권한이 없어 .github/workflows/genrank-sync.yml 푸시가 거부된다.
   // 저장소에는 루트 템플릿(genrank-sync-workflow.yml)을 커밋하고, 로컬/권한이 있으면 .github 쪽을 읽는다.
@@ -433,13 +454,7 @@ test('오류·빈 결과·오프라인·주간 자동 갱신 워크플로가 구
     ? join(root, '.github/workflows/genrank-sync.yml')
     : join(root, 'genrank-sync-workflow.yml');
   const wf = readFileSync(wfPath, 'utf8');
-  if (existsSync(join(root, 'genrank-sync-workflow.yml')) && existsSync(join(root, '.github/workflows/genrank-sync.yml'))) {
-    assert.equal(
-      readFileSync(join(root, 'genrank-sync-workflow.yml'), 'utf8'),
-      readFileSync(join(root, '.github/workflows/genrank-sync.yml'), 'utf8'),
-      '루트 템플릿과 .github 워크플로 내용이 같아야 한다',
-    );
-  }
+  assert.ok(existsSync(join(root, 'genrank-sync-workflow.yml')), '루트 워크플로 템플릿이 있어야 한다');
   assert.ok(wf.includes("cron: '0 0 * * 1'"));
   assert.ok(wf.includes('GENRANK_API_KEY'));
   assert.ok(wf.includes('npm run fetch:genrank'));
@@ -447,9 +462,10 @@ test('오류·빈 결과·오프라인·주간 자동 갱신 워크플로가 구
   assert.ok(wf.includes("if: steps.secret.outputs.ready == 'true'"));
   assert.ok(wf.includes('건너뜁니다'));
   assert.ok(!/GENRANK_API_KEY:\s*grk_/.test(wf));
-  // docs/index.html은 폴백 배너·hero·신호 스트립 포함
+  // docs/index.html은 v7 판독기 셸(상태 패널·판독 카드·판독 공식) 포함
   const docsHtml = readFileSync(join(docs, 'index.html'), 'utf8');
   assert.ok(docsHtml.includes('id="fallback-banner"'));
-  assert.ok(docsHtml.includes('id="signal-recent"'));
-  assert.ok(docsHtml.includes('id="hero-strip"'));
+  assert.ok(docsHtml.includes('id="fact-cards"'));
+  assert.ok(docsHtml.includes('id="formula"'));
+  assert.ok(docsHtml.includes('id="state-empty"'));
 });

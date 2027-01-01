@@ -3,8 +3,121 @@
   "comparePages": 30,
   "placePages": 24,
   "findingsPages": 1,
-  "totalHtml": 56,
-  "sitemapUrls": 56,
+  "factPages": 5,
+  "totalHtml": 61,
+  "sitemapUrls": 61,
+  "facts": [
+    {
+      "key": "places-travel-attractions",
+      "slug": "travel",
+      "over": {
+        "name": "낙산공원",
+        "rank": 10,
+        "delta": -2,
+        "score": 53.6915
+      },
+      "gem": {
+        "name": "안목해변",
+        "rank": 47,
+        "delta": 31,
+        "score": 17.9525
+      },
+      "closest": {
+        "gap": 0.014800000000001035,
+        "a": "국립현대미술관 서울",
+        "b": "불국사"
+      },
+      "dominanceRatio": 21.12353764343701
+    },
+    {
+      "key": "places-shopping",
+      "slug": "shopping",
+      "over": {
+        "name": "명동",
+        "rank": 2,
+        "delta": -1,
+        "score": 95.5231
+      },
+      "gem": {
+        "name": "갤러리아백화점 명품관 (압구정)",
+        "rank": 20,
+        "delta": 26,
+        "score": 37.4847
+      },
+      "closest": {
+        "gap": 0.0370999999999988,
+        "a": "대구 서문시장",
+        "b": "신세계백화점 본점"
+      },
+      "dominanceRatio": 1.1771260789585376
+    },
+    {
+      "key": "places-cultural",
+      "slug": "cultural",
+      "over": {
+        "name": "리움미술관",
+        "rank": 9,
+        "delta": -2,
+        "score": 52.5095
+      },
+      "gem": {
+        "name": "국립현대미술관",
+        "rank": 43,
+        "delta": 46,
+        "score": 12.8039
+      },
+      "closest": {
+        "gap": 0.02149999999999963,
+        "a": "북서울미술관",
+        "b": "국립민속박물관 어린이박물관"
+      },
+      "dominanceRatio": 14.552468345426101
+    },
+    {
+      "key": "places-entertainment",
+      "slug": "entertainment",
+      "over": {
+        "name": "서울대공원 동물원",
+        "rank": 8,
+        "delta": -4,
+        "score": 64.341
+      },
+      "gem": {
+        "name": "페라리 월드 아부다비",
+        "rank": 41,
+        "delta": 20,
+        "score": 16.6916
+      },
+      "closest": {
+        "gap": 0.03930000000000078,
+        "a": "테르메덴",
+        "b": "Red Rocks Amphitheatre"
+      },
+      "dominanceRatio": 0.9364822299842851
+    },
+    {
+      "key": "events-cultural",
+      "slug": "events",
+      "over": {
+        "name": "해운대 빛축제",
+        "rank": 10,
+        "delta": -2,
+        "score": 54.3395
+      },
+      "gem": {
+        "name": "여의도",
+        "rank": 33,
+        "delta": 83,
+        "score": 24.0921
+      },
+      "closest": {
+        "gap": 0.00280000000000058,
+        "a": "삿포로 눈축제",
+        "b": "서울시립미술관 본관"
+      },
+      "dominanceRatio": 28.46786028764323
+    }
+  ],
   "findings": [
     {
       "id": "reach-30min",

@@ -34,6 +34,19 @@ import {
   renderVerdictQuickHtml,
 } from '../src/lib/verdict.js';
 import { computeDepartureReversals } from '../src/lib/reversal.js';
+import {
+  buildFactCheck,
+  renderFactTabsHtml,
+  renderFactCardHtml,
+  renderFactRulesHtml,
+  FACT_CATEGORIES,
+  FACT_DEFAULT_CATEGORY,
+  FACT_OVER_STAMP,
+  FACT_GEM_STAMP,
+  FACT_DISCLAIMER,
+  deltaLabel,
+  factShareText,
+} from '../src/lib/factcheck.js';
 import { formatKm, formatMinutes, formatLegSummary, formatTransfers, escapeHtml } from '../src/lib/format.js';
 import { haversineKm, estimateLeg, round1 } from '../src/lib/geo.js';
 
@@ -41,6 +54,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const docsDir = join(root, 'docs');
 const snapshot = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
 const catalog = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
+// v7 「과대평가 경보 vs 숨은 찐」 팩트 판독 — 스냅샷의 rank·score·previousRank만으로 빌드 때마다 다시 계산한다.
+const factCheck = buildFactCheck(snapshot);
+if (!factCheck.ok) {
+  console.error(`[prerender] v7 판독 불가: ${factCheck.reason}`);
+  process.exit(1);
+}
 
 const SITE_ORIGIN = 'https://et993382-droid.github.io/galmanhande';
 const WEEK = snapshot.meta?.measuredWeek ?? '2026-53';
@@ -302,9 +321,9 @@ function navHtml(prefix, active, week) {
   <a class="brand" href="${prefix}">갈만한데</a>
   <span class="ssg-week">측정 주 ${escapeHtml(week)} · 출처: GenRank.com</span>
   <nav class="ssg-nav" aria-label="정적 리포트">
-    ${link(`${prefix}findings/`, 'findings', '데이터 발견')}
-    ${link(`${prefix}compare/sangdo/family-young/`, 'compare', '코스 비교')}
-    ${link(`${prefix}#map`, 'home', '앱에서 지도 보기')}
+    ${link(`${prefix}verdict/travel/`, 'verdict', '카테고리별 판독')}
+    ${link(`${prefix}findings/`, 'findings', '이전 호: 데이터 발견')}
+    ${link(`${prefix}compare/sangdo/family-young/`, 'compare', '이전 호: 코스 비교')}
   </nav>
 </header>`;
 }
@@ -360,8 +379,8 @@ ${navHtml(prefix, active, WEEK)}
 ${body}
 </main>
 <footer class="ssg-footer">
-  <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')}). 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
-  <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 홈</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a> · <a href="${prefix}compare/sangdo/family-young/">상도동 대표 비교</a></p>
+  <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')}). 이 페이지의 코스 비교에 쓰인 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
+  <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 팩트 판독기 홈</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a> · <a href="${prefix}compare/sangdo/family-young/">코스 비교 리포트</a></p>
   <p class="ssg-utility"><a class="utility-link" href="${prefix}${WEEKLY_ICS_NAME}" download="${WEEKLY_ICS_NAME}">매주 금요일 밤 알림 받기 (.ics)</a> <a class="utility-link" href="${prefix}${RSS_FEED_NAME}" type="application/rss+xml">RSS 구독 (feed.xml)</a></p>
 </footer>
 </body>
@@ -1385,39 +1404,167 @@ function homeSsgHtml() {
 </details>`;
 }
 
+/* ── v7: 홈 docs/index.html 주입 (팩트 판독기) ── */
+const v7Facts = factCheck.categories;
+const v7DefaultFact = factCheck.byKey[FACT_DEFAULT_CATEGORY] ?? v7Facts[0];
+const V7_TARGET_LINE = "토요일 아침 9시, 나서기 전 — AI 1위와 숨은 찐, 10초 판독";
+
+function koreanWeekDate(weekStart) {
+  if (!weekStart) return null;
+  const [y, m, d] = String(weekStart).split('-').map((x) => Number(x));
+  if (!y || !m || !d) return weekStart;
+  return `${y}년 ${m}월 ${d}일 주간`;
+}
+
+function v7Title() {
+  const f = v7DefaultFact;
+  const over = f.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${f.over.name} ${f.over.deltaLabel}` : `${f.label} 상위 10위 하락 없음`;
+  const gem = f.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${f.gem.name} ${f.gem.deltaLabel}` : '상승 없음';
+  return `${over} vs ${gem} — GenRank ${WEEK} 팩트 판독기 · 갈만한데`;
+}
+
+function v7Desc() {
+  const f = v7DefaultFact;
+  const over =
+    f.overStatus === 'faller'
+      ? `${f.label} 1~10위 중 가장 많이 내려간 곳은 ${f.over.name}(${f.over.rank}위, ${f.over.deltaLabel}, ${f.over.scoreText}점)`
+      : `${f.label} 1~10위 중 내려간 곳은 없음`;
+  const gem =
+    f.gemStatus === 'riser'
+      ? `50곳 전체에서 가장 많이 오른 곳은 ${f.gem.name}(${f.gem.rank}위, ${f.gem.deltaLabel}, ${f.gem.scoreText}점)`
+      : '50곳 중 오른 곳 없음';
+  return `토요일 아침 9시, 서울 출발 전 10초 판독. GenRank.com 주간 순위(측정 주 ${WEEK})의 순위·점수·지난주 순위 세 값만으로 ${over}, ${gem}${f.momentumSpread !== null ? ` — 상승폭 차 ${f.momentumSpread}계단` : ''}. GenRank.com 원문 링크·길찾기·저장·공유까지.`;
+}
+
+function v7Standfirst() {
+  return `GenRank.com 주간 순위(측정 주 ${WEEK})의 순위·점수·지난주 순위만으로 과대평가 경보와 숨은 찐을 가립니다. 카테고리 칩을 누르면 판독 카드가 바로 바뀝니다.`;
+}
+
+function v7Dateline() {
+  const ws = WEEK_START ?? snapshot.meta?.weekStart;
+  if (ws && /^\d{4}-\d{2}-\d{2}$/.test(String(ws))) return `${String(ws).replace(/-/g, '.')} 주간`;
+  return koreanWeekDate(ws) ?? `측정 주 ${WEEK}`;
+}
+
+function v7Issue() {
+  const issue = String(WEEK ?? '').split('-')[1] ?? '';
+  return issue ? `제${issue}호 · FACT CHECK` : 'FACT CHECK';
+}
+
+function v7JsonLd() {
+  const citations = [];
+  for (const f of v7Facts) {
+    if (f.editionUrl) citations.push(f.editionUrl);
+    if (f.categoryUrl) citations.push(f.categoryUrl);
+    for (const s of [f.leader, f.over, f.gem, f.closest?.a, f.closest?.b]) {
+      if (s?.entityUrl) citations.push(s.entityUrl);
+    }
+  }
+  const uniq = [...new Set(citations)];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: v7Title(),
+    url: `${SITE_ORIGIN}/`,
+    inLanguage: 'ko-KR',
+    description: v7Desc(),
+    datePublished: snapshot.meta?.collectedAt ?? WEEK_START,
+    dateModified: snapshot.meta?.collectedAt ?? WEEK_START,
+    publisher: { '@type': 'Person', name: '김은선' },
+    about: { '@type': 'Thing', name: `GenRank.com 주간 순위 측정 주 ${WEEK}` },
+    isBasedOn: v7Facts.map((f) => ({
+      '@type': 'CreativeWork',
+      name: `GenRank.com ${WEEK} ${f.label} 에디션`,
+      url: f.editionUrl,
+    })),
+    citation: uniq,
+  };
+}
+
+function v7CardsHtml() {
+  return v7Facts
+    .map((f) => renderFactCardHtml(f, { active: f.key === v7DefaultFact.key }))
+    .join('\n');
+}
+
+function v7OtherListHtml() {
+  const items = v7Facts.map((f) => {
+    const over = f.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${f.over.name} ${f.over.deltaLabel}` : '상위 10위 하락 없음';
+    const gem = f.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${f.gem.name} ${f.gem.deltaLabel}` : '상승 없음';
+    return `<li><a href="./${f.pagePath}"><b>${escapeHtml(f.label)}</b> — ${escapeHtml(over)} / ${escapeHtml(gem)}</a></li>`;
+  });
+  items.push('<li><a href="./findings/"><b>이전 호: 데이터 발견</b> — 58.9점 때의 시간 도둑 영수증·맹점 지수·발견 4건</a></li>');
+  items.push('<li><a href="./compare/sangdo/family-young/"><b>이전 호: 상도동 코스 비교</b> — 이동 시간 추정 기반 비교 페이지 30개</a></li>');
+  return items.join('\n');
+}
+
 function injectHome() {
   let html = readFileSync(join(docsDir, 'index.html'), 'utf8');
-  // v5 SEO: 헤드의 <meta>/<link> 태그를 한 줄로 정리한다(Vite가 여러 줄로 남긴 태그를
-  // 단순 정규식 크롤러도 읽을 수 있게). 모든 56페이지가 한 줄 description·og를 갖는다.
+  // v5 SEO: 헤드의 <meta>/<link> 태그를 한 줄로 정리한다(단순 정규식 크롤러도 읽을 수 있게).
   html = html.replace(/<(meta|link)\b[\s\S]*?>/g, (tag) => tag.replace(/\s*\r?\n\s*/g, ' ').replace(/ >/g, '>'));
-  const teaser = renderFindingsTeaser(findingsData, { base: './' });
-  if (!html.includes('<!-- SSG_FINDINGS_TEASER -->')) {
-    throw new Error('docs/index.html에 SSG_FINDINGS_TEASER 자리표시자가 없습니다');
+  const title = v7Title();
+  const desc = v7Desc();
+  const ogTitle = title;
+  const ogDesc = `측정 주 ${WEEK} · ${v7DefaultFact.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${v7DefaultFact.over.name} ${v7DefaultFact.over.deltaLabel}` : '하락 없음'} vs ${v7DefaultFact.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${v7DefaultFact.gem.name} ${v7DefaultFact.gem.deltaLabel}` : '상승 없음'} — GenRank.com 주간 순위의 순위·점수·지난주 순위만으로 10초 판독.`;
+  const replacements = [
+    ['{{V7_TITLE}}', title],
+    ['{{V7_DESC}}', desc],
+    ['{{V7_OG_TITLE}}', ogTitle],
+    ['{{V7_OG_DESC}}', ogDesc],
+    ['{{V7_DATELINE}}', v7Dateline()],
+    ['{{V7_ISSUE}}', v7Issue()],
+    ['{{V7_H1}}', V7_TARGET_LINE],
+    ['{{V7_STAND}}', v7Standfirst()],
+    ['{{V7_JSONLD}}', `<script type="application/ld+json">${JSON.stringify(v7JsonLd()).replace(/</g, '\\u003c')}</script>`],
+    ['{{SSG_V7_TABS}}', renderFactTabsHtml(v7Facts, { activeKey: v7DefaultFact.key })],
+    ['{{SSG_V7_CARDS}}', v7CardsHtml()],
+    ['{{SSG_V7_RULES}}', renderFactRulesHtml(v7Facts, snapshot)],
+    ['{{SSG_V7_SAVED}}', ''],
+    ['{{SSG_V7_OTHER}}', v7OtherListHtml()],
+  ];
+  for (const [token, value] of replacements) {
+    if (token === '{{SSG_V7_SAVED}}') {
+      html = html.split(token).join(value);
+      continue;
+    }
+    if (!html.includes(token)) throw new Error(`docs/index.html에 ${token} 자리표시자가 없습니다`);
+    html = html.split(token).join(value);
   }
-  html = html.replace('<!-- SSG_FINDINGS_TEASER -->', teaser);
-  // v6 「지금 가면 손해?」 역전 판정기 — 출발지 1탭 칩 + 판정 카드(상도동 기본 조건)를 정적으로 박아 둔다.
-  if (!html.includes('<!-- SSG_VERDICT_QUICK -->')) throw new Error('docs/index.html에 SSG_VERDICT_QUICK 자리표시자가 없습니다');
-  html = html.replace('<!-- SSG_VERDICT_QUICK -->', renderVerdictQuickHtml({ catalog, activeId: defaultRes.selection.departureId }));
-  if (!html.includes('<!-- SSG_VERDICT -->')) throw new Error('docs/index.html에 SSG_VERDICT 자리표시자가 없습니다');
-  const defaultVerdict = buildVerdict({
-    snapshot,
-    catalog,
-    departure: defaultRes.departure,
-    profileKey: defaultRes.profileKey,
-    profileLabel: defaultRes.profileLabel,
-  });
-  html = html.replace(
-    '<!-- SSG_VERDICT -->',
-    `${renderVerdictHtml(defaultVerdict, { catalog })}\n<div class="saved-verdicts" id="saved-verdicts" hidden></div>`,
-  );
-  const resultRe = /(<div id="result" class="result" aria-live="polite">)(<\/div>)/;
-  if (!resultRe.test(html)) throw new Error('docs/index.html에서 #result 컨테이너를 찾지 못했습니다');
-  html = html.replace(resultRe, `$1${homeResultHtml(defaultRes)}$2`);
-  if (!html.includes('<!-- SSG_HOME -->')) throw new Error('docs/index.html에 SSG_HOME 자리표시자가 없습니다');
-  html = html.replace('<!-- SSG_HOME -->', homeSsgHtml());
-  // 홈 기본 코스 .ics
-  writeFileIn('calendar', 'sangdo-family-young.ics', buildCourseIcs({ result: defaultRes, date: BUILD_DATE, pageUrl: `${SITE_ORIGIN}/compare/sangdo/family-young/` }));
+  if (html.includes('{{V7_')) throw new Error('docs/index.html에 치환되지 않은 v7 토큰이 남아 있습니다');
+  html = html.replace(/og-image\.png\?v=2026-53/g, `og-image.png?v=${WEEK}`);
   writeFileSync(join(docsDir, 'index.html'), html);
+}
+
+/* ── 4-2. v7 카테고리별 판독 페이지 5장 (docs/verdict/{slug}/) ── */
+function renderFactCategoryPage(fact) {
+  const title = `${FACT_OVER_STAMP} ${fact.over?.name ?? '-'} ${fact.over?.deltaLabel ?? ''} vs ${FACT_GEM_STAMP} ${fact.gem?.name ?? '-'} ${fact.gem?.deltaLabel ?? ''} — ${fact.label} GenRank ${fact.week} 판독 · 갈만한데`;
+  const description = factShareText(fact, { url: '' }).split('\n').slice(0, 3).join(' ').slice(0, 240);
+  const canonical = `${SITE_ORIGIN}/${fact.pagePath}`;
+  const body = `<article class="ssg-block">
+  <p class="ssg-kicker">측정 주 ${escapeHtml(fact.week ?? '-')} · ${escapeHtml(fact.label)} · 출처: GenRank.com</p>
+  <h1 class="ssg-h1">${escapeHtml(fact.headline)}</h1>
+  <p class="ssg-p">${escapeHtml(fact.verdictLine)}</p>
+  <div class="v7-page v7-embed"><div class="v7-fact-embed">${renderFactCardHtml(fact, { active: true })}</div></div>
+  <p class="ssg-small">${escapeHtml(factShareText(fact, { url: '' }))}</p>
+  <div class="ssg-block">${renderFactRulesHtml([fact], snapshot)}</div>
+  <p class="ssg-small"><a href="../../">갈만한데 팩트 판독기 홈에서 카테고리 1탭으로 보기</a> · <a href="../../findings/">데이터 발견 전체 리포트</a> · <a href="../../compare/sangdo/family-young/">이전 호: 상도동 코스 비교</a></p>
+</article>`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: fact.headline,
+    description,
+    url: canonical,
+    inLanguage: 'ko-KR',
+    datePublished: fact.weekStart ?? snapshot.meta?.collectedAt ?? null,
+    isBasedOn: [fact.editionUrl, fact.categoryUrl].filter(Boolean),
+    citation: [...new Set([fact.leader, fact.over, fact.gem, fact.closest?.a, fact.closest?.b].map((s) => s?.entityUrl).filter(Boolean))],
+  };
+  return {
+    html: standalonePage({ title, description, canonical, prefix: '../../', active: 'verdict', body, jsonLd }),
+    relDir: `verdict/${fact.slug}`,
+    canonical,
+  };
 }
 
 /* ── 5. sitemap.xml · robots.txt ────────────── */
@@ -1456,6 +1603,14 @@ function main() {
   const findingsOut = renderFindingsPage();
   writePage(findingsOut.relDir, findingsOut.html);
 
+  // 4-v7) 카테고리별 판독 페이지 5장 (docs/verdict/{slug}/)
+  const factUrls = [];
+  for (const fact of v7Facts) {
+    const out = renderFactCategoryPage(fact);
+    writePage(out.relDir, out.html);
+    factUrls.push({ loc: out.canonical, priority: '0.7' });
+  }
+
   // 4-1) 주간 반복 리마인더 .ics (매주 금요일 21:00 KST)
   const weeklyIcs = buildWeeklyReminderIcs({
     date: BUILD_DATE,
@@ -1487,6 +1642,7 @@ function main() {
   // 5) sitemap · robots
   const urls = [
     { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
+    ...factUrls,
     { loc: findingsOut.canonical, priority: '0.9' },
     ...compareUrls,
     ...placeUrls,
@@ -1504,8 +1660,17 @@ function main() {
     comparePages: compareUrls.length,
     placePages: placeUrls.length,
     findingsPages: 1,
-    totalHtml: 1 + compareUrls.length + placeUrls.length + 1,
+    factPages: factUrls.length,
+    totalHtml: 1 + factUrls.length + compareUrls.length + placeUrls.length + 1,
     sitemapUrls: urls.length,
+    facts: v7Facts.map((f) => ({
+      key: f.key,
+      slug: f.slug,
+      over: f.over ? { name: f.over.name, rank: f.over.rank, delta: f.over.rankDelta, score: f.over.score } : null,
+      gem: f.gem ? { name: f.gem.name, rank: f.gem.rank, delta: f.gem.rankDelta, score: f.gem.score } : null,
+      closest: f.closest ? { gap: f.closest.gap, a: f.closest.a.name, b: f.closest.b.name } : null,
+      dominanceRatio: f.dominance?.ratio ?? null,
+    })),
     findings: findingsData.findings.map((f) => ({ id: f.id, stat: f.stat })),
     paradox: (findingsData.paradox ?? []).map((p) => ({ id: p.id, stat: p.stat })),
     blindSpot: blindSpotDefault?.rows?.map((r) => ({ departureId: r.departureId, index: r.index })) ?? [],
@@ -1520,7 +1685,7 @@ function main() {
     weeklyIcs: WEEKLY_ICS_NAME,
   };
   writeFileSync(join(docsDir, 'ssg-manifest.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL · ${RSS_FEED_NAME} · ${WEEKLY_ICS_NAME}`);
+  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 카테고리 판독 ${summary.factPages} · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL · ${RSS_FEED_NAME} · ${WEEKLY_ICS_NAME}`);
   for (const f of summary.findings) console.log(`  · ${f.id}: ${f.stat}`);
 }
 

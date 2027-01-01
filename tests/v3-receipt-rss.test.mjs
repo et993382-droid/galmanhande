@@ -377,13 +377,12 @@ test('역설 헤드라인 팩트: 실제 계산값(왕복 2시간 이상 0~10곳
   assert.ok(findingsHtml.includes('AI 출발지 맹점 지수 (0~100)'));
   assert.ok(findingsHtml.includes('41.4 (보통)'));
   assert.ok(findingsHtml.includes('92.5 (매우 높음)'));
-  // 첫 화면 하이라이트(역설 칩) + 홈 정적 리포트
+  // v7 홈은 이동 시간 추정 판독을 첫 화면에서 내렸고, 이전 호 데이터 발견 리포트로 링크한다
   const homeHtml = readFileSync(join(docs, 'index.html'), 'utf8');
-  assert.ok(homeHtml.includes('signal-paradox'));
-  assert.ok(homeHtml.includes('./findings/#paradox'));
-  assert.ok(homeHtml.includes(p1.stat));
-  assert.ok(homeHtml.includes('이번 주의 역설'));
-  assert.ok(homeHtml.includes(p2.stat));
+  assert.ok(homeHtml.includes('./findings/'));
+  assert.ok(homeHtml.includes('./compare/sangdo/family-young/'));
+  assert.ok(!homeHtml.includes(p1.stat) && !homeHtml.includes(p2.stat));
+  assert.ok(!homeHtml.includes('이번 주의 역설'));
 });
 
 /* ── 4. 주간 반복 .ics ──────────────────────── */
@@ -507,14 +506,15 @@ test('README 맨 위 25줄: 한 줄 요약·배포 URL·GenRank API v2 경로·5
   assert.ok(top.includes('GENRANK_API_KEY=') && top.includes('npm run fetch:genrank'));
   assert.ok(top.includes('npm run build'));
   assert.ok(top.includes('npm test'));
-  // v4에서 README 상단 갤러리를 mobile-home · mobile-compare · mobile-findings로 교체(모바일 영수증은 docs/screenshots/mobile-receipt.png에 유지)
-  for (const name of ['mobile-home.png', 'mobile-compare.png', 'mobile-findings.png']) {
+  // v7 README 상단 갤러리: 모바일 v7 3장 + 데스크톱 v7 1장
+  for (const name of ['mobile-v7-home.png', 'mobile-v7-switch.png', 'mobile-v7-notes.png', 'desktop-v7-home.png']) {
     assert.ok(top.includes(`docs/screenshots/${name}`), `README 상단 스크린샷 ${name}`);
     const png = join(docs, 'screenshots', name);
     assert.ok(existsSync(png), `docs/screenshots/${name} 없음`);
     const buf = readFileSync(png);
     assert.deepEqual([...buf.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'PNG 시그니처');
-    assert.ok(buf.readUInt32BE(16) >= 390 && buf.readUInt32BE(20) >= 844, `${name} 크기`);
+    if (name.startsWith('desktop')) assert.ok(buf.readUInt32BE(16) >= 1280 && buf.readUInt32BE(20) >= 800, `${name} 크기`);
+    else assert.ok(buf.readUInt32BE(16) >= 390 && buf.readUInt32BE(20) >= 844, `${name} 크기`);
   }
   assert.ok(!/grk_[A-Za-z0-9_-]{12,}/.test(readme));
 });
@@ -523,15 +523,13 @@ test('README 맨 위 25줄: 한 줄 요약·배포 URL·GenRank API v2 경로·5
 
 test('v3 정적 산출물: 홈·비교 페이지에 영수증·맹점 지수·주간 알림/RSS 버튼, 소스 계약', () => {
   const home = readFileSync(join(docs, 'index.html'), 'utf8');
-  assert.ok(home.includes('id="time-theft-receipt"'));
-  assert.ok(home.includes('주말 시간 도둑 영수증'));
-  assert.ok(home.includes('왕복 도둑맞은 시간'));
-  assert.ok(home.includes('1시간 12분'));
-  assert.ok(home.includes('AI 출발지 맹점 지수'));
-  assert.ok(home.includes('41.4'));
-  assert.ok(home.includes('id="blindspot-table"'));
+  // v7 홈: 첫 화면은 팩트 판독 카드, 주간 알림·RSS 버튼과 이전 호 리포트 링크는 그 아래에 남는다
+  assert.ok(!home.includes('id="time-theft-receipt"'));
+  assert.ok(!home.includes('왕복 도둑맞은 시간'));
   assert.ok(home.includes('매주 금요일 밤 알림 받기 (.ics)'));
   assert.ok(home.includes('RSS 구독 (feed.xml)'));
+  assert.ok(home.includes('id="fact-cards"'));
+  assert.ok(home.includes('./findings/'));
 
   const compare = readFileSync(join(docs, 'compare', 'sangdo', 'family-young', 'index.html'), 'utf8');
   assert.ok(compare.includes('id="receipt"'));
