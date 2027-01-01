@@ -20,6 +20,7 @@ import {
 import { buildFeedXml } from '../src/lib/feed.js';
 import {
   editionUrl,
+  editionUrlFor,
   entityUrl,
   indexRankings,
   normalizePlaceId,
@@ -47,6 +48,33 @@ import {
   deltaLabel,
   factShareText,
 } from '../src/lib/factcheck.js';
+import {
+  buildWeatherVerdict,
+  weatherShareText,
+  renderRegionTabsHtml,
+  renderScenarioTabsHtml,
+  renderReadoutHtml,
+  renderDecisionHtml,
+  renderCrossHtml,
+  renderBoardHtml,
+  renderRulesHtml,
+  renderEvidenceHtml as renderWeatherEvidenceHtml,
+  renderOtherPagesHtml,
+  renderStaticVerdictHtml,
+  WV_DISCLAIMER,
+} from '../src/lib/weatherverdict.js';
+import {
+  REGIONS,
+  SCENARIOS,
+  WEATHER_DEFAULT_REGION,
+  WEATHER_DEFAULT_SCENARIO,
+  OPEN_METEO_ENDPOINT,
+  readingsForRegion,
+  formatKstStamp,
+  formatLocalStamp,
+  WEATHER_THRESHOLDS,
+} from '../src/lib/weather.js';
+import { ENV_CRITERIA, REGION_NOTE, classificationCounts } from '../src/lib/place-env.js';
 import { formatKm, formatMinutes, formatLegSummary, formatTransfers, escapeHtml } from '../src/lib/format.js';
 import { haversineKm, estimateLeg, round1 } from '../src/lib/geo.js';
 
@@ -54,6 +82,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const docsDir = join(root, 'docs');
 const snapshot = JSON.parse(readFileSync(join(root, 'src/data/genrank-snapshot.json'), 'utf8'));
 const catalog = JSON.parse(readFileSync(join(root, 'src/data/catalog.json'), 'utf8'));
+// v8: Open-Meteo 실시간 기상 내장 스냅샷(빌드 시점 실제 호출값) + 장소 실내/야외/혼합 수동 분류표
+const weatherSnapshot = JSON.parse(readFileSync(join(root, 'src/data/weather-snapshot.json'), 'utf8'));
+const placeEnvData = JSON.parse(readFileSync(join(root, 'src/data/place-env.json'), 'utf8'));
 // v7 「과대평가 경보 vs 숨은 찐」 팩트 판독 — 스냅샷의 rank·score·previousRank만으로 빌드 때마다 다시 계산한다.
 const factCheck = buildFactCheck(snapshot);
 if (!factCheck.ok) {
@@ -319,11 +350,12 @@ function navHtml(prefix, active, week) {
     `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<header class="ssg-header">
   <a class="brand" href="${prefix}">갈만한데</a>
-  <span class="ssg-week">측정 주 ${escapeHtml(week)} · 출처: GenRank.com</span>
+  <span class="ssg-week">측정 주 ${escapeHtml(week)} · 출처: GenRank.com × Open-Meteo</span>
   <nav class="ssg-nav" aria-label="정적 리포트">
-    ${link(`${prefix}verdict/travel/`, 'verdict', '카테고리별 판독')}
-    ${link(`${prefix}findings/`, 'findings', '이전 호: 데이터 발견')}
-    ${link(`${prefix}compare/sangdo/family-young/`, 'compare', '이전 호: 코스 비교')}
+    ${link(`${prefix}`, 'home', '지금 갈 곳')}
+    ${link(`${prefix}evidence/`, 'evidence', '데이터 출처')}
+    ${link(`${prefix}verdict/travel/`, 'verdict', 'v7 판독')}
+    ${link(`${prefix}findings/`, 'findings', '데이터 발견')}
   </nav>
 </header>`;
 }
@@ -338,6 +370,7 @@ function standalonePage({
   active,
   body,
   jsonLd = null,
+  footerNote = null,
 }) {
   const ld = jsonLd
     ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
@@ -351,7 +384,7 @@ function standalonePage({
 <meta name="description" content="${escapeHtml(description)}" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${escapeHtml(canonical)}" />
-<link rel="alternate" type="application/rss+xml" title="갈만한데 — 주말 시간 도둑 리포트 (측정 주 ${escapeHtml(WEEK)})" href="${prefix}${RSS_FEED_NAME}" />
+<link rel="alternate" type="application/rss+xml" title="갈만한데 — 날씨 × GenRank 교차 판독 (측정 주 ${escapeHtml(WEEK)})" href="${prefix}${RSS_FEED_NAME}" />
 <meta name="theme-color" content="#FFFFFF" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="갈만한데" />
@@ -364,6 +397,7 @@ function standalonePage({
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${escapeHtml(ogTitle ?? title)}" />
+<meta name="twitter:description" content="${escapeHtml(ogDescription ?? description)}" />
 <meta name="twitter:image" content="${escapeHtml(OG_IMAGE)}" />
 <link rel="icon" type="image/svg+xml" href="${prefix}favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -379,8 +413,8 @@ ${navHtml(prefix, active, WEEK)}
 ${body}
 </main>
 <footer class="ssg-footer">
-  <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')}). 이 페이지의 코스 비교에 쓰인 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.</p>
-  <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 팩트 판독기 홈</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a> · <a href="${prefix}compare/sangdo/family-young/">코스 비교 리포트</a></p>
+  <p>측정 주 ${escapeHtml(WEEK)} (주 시작 ${escapeHtml(WEEK_START ?? '-')}) · 순위 출처: <a href="${escapeHtml(editionUrl(WEEK, 'places-travel-attractions'))}" target="_blank" rel="noopener noreferrer">GenRank.com API v2</a> 주간 순위(수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')})${footerNote ? ` · ${escapeHtml(footerNote)}` : '. 이 페이지의 코스 비교에 쓰인 장소 좌표·도로 거리 환산·이동 시간은 앱의 추정치입니다.'}</p>
+  <p>지도 © OpenStreetMap contributors · <a href="${prefix}">갈만한데 날씨 교차 판독기 홈</a> · <a href="${prefix}evidence/">데이터 출처·근거</a> · <a href="${prefix}verdict/travel/">v7 카테고리별 판독</a> · <a href="${prefix}findings/">데이터 발견 전체 리포트</a></p>
   <p class="ssg-utility"><a class="utility-link" href="${prefix}${WEEKLY_ICS_NAME}" download="${WEEKLY_ICS_NAME}">매주 금요일 밤 알림 받기 (.ics)</a> <a class="utility-link" href="${prefix}${RSS_FEED_NAME}" type="application/rss+xml">RSS 구독 (feed.xml)</a></p>
 </footer>
 </body>
@@ -1404,10 +1438,30 @@ function homeSsgHtml() {
 </details>`;
 }
 
-/* ── v7: 홈 docs/index.html 주입 (팩트 판독기) ── */
+/* ── v7/v8 공용: 카테고리별 v7 판독 사실 + v8 날씨 교차 판독 ── */
 const v7Facts = factCheck.categories;
 const v7DefaultFact = factCheck.byKey[FACT_DEFAULT_CATEGORY] ?? v7Facts[0];
-const V7_TARGET_LINE = "토요일 아침 9시, 나서기 전 — AI 1위와 숨은 찐, 10초 판독";
+const V8_TARGET_LINE = '지금 갈 수 있는 곳 — 인기 1위 × 실시간 날씨, 나서기 전 10초 판독';
+
+function buildVerdictForBuild(regionId, scenarioId) {
+  const regionSnap = weatherSnapshot.regions?.[regionId];
+  if (!regionSnap) return { ok: false, reason: 'NO_WEATHER_REGION' };
+  const readings = readingsForRegion(regionSnap, { mode: 'snapshot' });
+  return buildWeatherVerdict({
+    snapshot,
+    placeEnvData,
+    reading: readings[scenarioId],
+    regionId,
+    scenarioId,
+    weatherMeta: weatherSnapshot.meta,
+  });
+}
+
+const v8DefaultVerdict = buildVerdictForBuild(WEATHER_DEFAULT_REGION, WEATHER_DEFAULT_SCENARIO);
+if (!v8DefaultVerdict.ok) {
+  console.error(`[prerender] v8 날씨 판독 불가: ${v8DefaultVerdict.reason}`);
+  process.exit(1);
+}
 
 function koreanWeekDate(weekStart) {
   if (!weekStart) return null;
@@ -1416,125 +1470,107 @@ function koreanWeekDate(weekStart) {
   return `${y}년 ${m}월 ${d}일 주간`;
 }
 
-function v7Title() {
-  const f = v7DefaultFact;
-  const over = f.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${f.over.name} ${f.over.deltaLabel}` : `${f.label} 상위 10위 하락 없음`;
-  const gem = f.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${f.gem.name} ${f.gem.deltaLabel}` : '상승 없음';
-  return `${over} vs ${gem} — GenRank ${WEEK} 팩트 판독기 · 갈만한데`;
+function v8Title(v = v8DefaultVerdict) {
+  return `${v.headline} · GenRank ${v.week} × Open-Meteo · 갈만한데 날씨 교차 판독`;
 }
 
-function v7Desc() {
-  const f = v7DefaultFact;
-  const over =
-    f.overStatus === 'faller'
-      ? `${f.label} 1~10위 중 가장 많이 내려간 곳은 ${f.over.name}(${f.over.rank}위, ${f.over.deltaLabel}, ${f.over.scoreText}점)`
-      : `${f.label} 1~10위 중 내려간 곳은 없음`;
-  const gem =
-    f.gemStatus === 'riser'
-      ? `50곳 전체에서 가장 많이 오른 곳은 ${f.gem.name}(${f.gem.rank}위, ${f.gem.deltaLabel}, ${f.gem.scoreText}점)`
-      : '50곳 중 오른 곳 없음';
-  return `토요일 아침 9시, 서울 출발 전 10초 판독. GenRank.com 주간 순위(측정 주 ${WEEK})의 순위·점수·지난주 순위 세 값만으로 ${over}, ${gem}${f.momentumSpread !== null ? ` — 상승폭 차 ${f.momentumSpread}계단` : ''}. GenRank.com 원문 링크·길찾기·저장·공유까지.`;
+function v8Desc(v = v8DefaultVerdict) {
+  const r = v.reading;
+  const d = v.decision;
+  const alt = v.alternate;
+  return `${v.region.name} ${r.scenarioLabel} Open-Meteo ${r.tempC.toFixed(1)}°C(체감 ${r.feelsC.toFixed(1)}°C·강수확률 ${r.precipProb}%·풍속 ${r.windMs.toFixed(1)}m/s·${r.condition}) × GenRank.com ${v.week} 순위. ${v.crossLine}. 오늘의 결정 1곳 ${d?.name ?? '-'}(${d?.categoryShort ?? ''} ${d?.rank ?? '-'}위·${d?.envLabel ?? ''}), 대체 1곳 ${alt?.name ?? '-'} — GenRank.com 원문 링크·길찾기·저장·공유.`;
 }
 
-function v7Standfirst() {
-  return `GenRank.com 주간 순위(측정 주 ${WEEK})의 순위·점수·지난주 순위만으로 과대평가 경보와 숨은 찐을 가립니다. 카테고리 칩을 누르면 판독 카드가 바로 바뀝니다.`;
+function v8Standfirst(v = v8DefaultVerdict) {
+  return `GenRank.com 주간 순위(측정 주 ${WEEK}) × Open-Meteo 실시간 날씨로 오늘 갈 곳 1곳과 대체 1곳을 고릅니다. 지역·상황 칩을 누르면 판정이 바로 바뀝니다.`;
 }
 
-function v7Dateline() {
+function v8Dateline() {
   const ws = WEEK_START ?? snapshot.meta?.weekStart;
   if (ws && /^\d{4}-\d{2}-\d{2}$/.test(String(ws))) return `${String(ws).replace(/-/g, '.')} 주간`;
   return koreanWeekDate(ws) ?? `측정 주 ${WEEK}`;
 }
 
-function v7Issue() {
+function v8Issue() {
   const issue = String(WEEK ?? '').split('-')[1] ?? '';
-  return issue ? `제${issue}호 · FACT CHECK` : 'FACT CHECK';
+  return issue ? `제${issue}호 · 날씨 판독` : '날씨 판독';
 }
 
-function v7JsonLd() {
+function v8JsonLd(v = v8DefaultVerdict) {
   const citations = [];
   for (const f of v7Facts) {
-    if (f.editionUrl) citations.push(f.editionUrl);
     if (f.categoryUrl) citations.push(f.categoryUrl);
-    for (const s of [f.leader, f.over, f.gem, f.closest?.a, f.closest?.b]) {
-      if (s?.entityUrl) citations.push(s.entityUrl);
-    }
   }
+  for (const c of [v.decision, v.alternate, v.held]) {
+    if (c?.entityUrl) citations.push(c.entityUrl);
+  }
+  if (v.decision?.editionUrl) citations.push(v.decision.editionUrl);
   const uniq = [...new Set(citations)];
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: v7Title(),
+    name: v8Title(v),
     url: `${SITE_ORIGIN}/`,
     inLanguage: 'ko-KR',
-    description: v7Desc(),
+    description: v8Desc(v),
     datePublished: snapshot.meta?.collectedAt ?? WEEK_START,
     dateModified: snapshot.meta?.collectedAt ?? WEEK_START,
     publisher: { '@type': 'Person', name: '김은선' },
-    about: { '@type': 'Thing', name: `GenRank.com 주간 순위 측정 주 ${WEEK}` },
-    isBasedOn: v7Facts.map((f) => ({
-      '@type': 'CreativeWork',
-      name: `GenRank.com ${WEEK} ${f.label} 에디션`,
-      url: f.editionUrl,
-    })),
+    about: { '@type': 'Thing', name: `GenRank.com 주간 순위 측정 주 ${WEEK} × Open-Meteo 실시간 기상` },
+    isBasedOn: [
+      {
+        '@type': 'CreativeWork',
+        name: `GenRank.com ${WEEK} 주간 순위`,
+        url: editionUrlFor(snapshot, 'places-travel-attractions'),
+      },
+      { '@type': 'Dataset', name: 'Open-Meteo 실시간 예보 API', url: 'https://open-meteo.com/' },
+    ],
     citation: uniq,
   };
 }
 
-function v7CardsHtml() {
-  return v7Facts
-    .map((f) => renderFactCardHtml(f, { active: f.key === v7DefaultFact.key }))
-    .join('\n');
-}
-
-function v7OtherListHtml() {
-  const items = v7Facts.map((f) => {
-    const over = f.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${f.over.name} ${f.over.deltaLabel}` : '상위 10위 하락 없음';
-    const gem = f.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${f.gem.name} ${f.gem.deltaLabel}` : '상승 없음';
-    return `<li><a href="./${f.pagePath}"><b>${escapeHtml(f.label)}</b> — ${escapeHtml(over)} / ${escapeHtml(gem)}</a></li>`;
-  });
-  items.push('<li><a href="./findings/"><b>이전 호: 데이터 발견</b> — 58.9점 때의 시간 도둑 영수증·맹점 지수·발견 4건</a></li>');
-  items.push('<li><a href="./compare/sangdo/family-young/"><b>이전 호: 상도동 코스 비교</b> — 이동 시간 추정 기반 비교 페이지 30개</a></li>');
-  return items.join('\n');
-}
-
 function injectHome() {
   let html = readFileSync(join(docsDir, 'index.html'), 'utf8');
-  // v5 SEO: 헤드의 <meta>/<link> 태그를 한 줄로 정리한다(단순 정규식 크롤러도 읽을 수 있게).
+  // 헤드의 <meta>/<link> 태그를 한 줄로 정리한다(단순 정규식 크롤러도 읽을 수 있게).
   html = html.replace(/<(meta|link)\b[\s\S]*?>/g, (tag) => tag.replace(/\s*\r?\n\s*/g, ' ').replace(/ >/g, '>'));
-  const title = v7Title();
-  const desc = v7Desc();
+  const v = v8DefaultVerdict;
+  const title = v8Title(v);
+  const desc = v8Desc(v);
   const ogTitle = title;
-  const ogDesc = `측정 주 ${WEEK} · ${v7DefaultFact.overStatus === 'faller' ? `${FACT_OVER_STAMP} ${v7DefaultFact.over.name} ${v7DefaultFact.over.deltaLabel}` : '하락 없음'} vs ${v7DefaultFact.gemStatus === 'riser' ? `${FACT_GEM_STAMP} ${v7DefaultFact.gem.name} ${v7DefaultFact.gem.deltaLabel}` : '상승 없음'} — GenRank.com 주간 순위의 순위·점수·지난주 순위만으로 10초 판독.`;
+  const ogDesc = `측정 주 ${WEEK} · Open-Meteo 관측 ${v.reading.observedStamp ?? '-'} KST(${v.reading.tempC.toFixed(1)}°C·체감 ${v.reading.feelsC.toFixed(1)}°C) · ${v.crossLine}`;
   const replacements = [
-    ['{{V7_TITLE}}', title],
-    ['{{V7_DESC}}', desc],
-    ['{{V7_OG_TITLE}}', ogTitle],
-    ['{{V7_OG_DESC}}', ogDesc],
-    ['{{V7_DATELINE}}', v7Dateline()],
-    ['{{V7_ISSUE}}', v7Issue()],
-    ['{{V7_H1}}', V7_TARGET_LINE],
-    ['{{V7_STAND}}', v7Standfirst()],
-    ['{{V7_JSONLD}}', `<script type="application/ld+json">${JSON.stringify(v7JsonLd()).replace(/</g, '\\u003c')}</script>`],
-    ['{{SSG_V7_TABS}}', renderFactTabsHtml(v7Facts, { activeKey: v7DefaultFact.key })],
-    ['{{SSG_V7_CARDS}}', v7CardsHtml()],
-    ['{{SSG_V7_RULES}}', renderFactRulesHtml(v7Facts, snapshot)],
-    ['{{SSG_V7_SAVED}}', ''],
-    ['{{SSG_V7_OTHER}}', v7OtherListHtml()],
+    ['{{V8_TITLE}}', title],
+    ['{{V8_DESC}}', desc],
+    ['{{V8_OG_TITLE}}', ogTitle],
+    ['{{V8_OG_DESC}}', ogDesc],
+    ['{{V8_DATELINE}}', v8Dateline()],
+    ['{{V8_ISSUE}}', v8Issue()],
+    ['{{V8_H1}}', V8_TARGET_LINE],
+    ['{{V8_STAND}}', v8Standfirst(v)],
+    ['{{V8_JSONLD}}', `<script type="application/ld+json">${JSON.stringify(v8JsonLd(v)).replace(/</g, '\\u003c')}</script>`],
+    ['{{SSG_V8_REGIONS}}', renderRegionTabsHtml({ regionId: v.region.id })],
+    ['{{SSG_V8_SCENARIOS}}', renderScenarioTabsHtml({ scenarioId: v.scenario.id })],
+    ['{{SSG_V8_READOUT}}', renderReadoutHtml(v)],
+    ['{{SSG_V8_DECISION}}', renderDecisionHtml(v, { saved: false })],
+    ['{{SSG_V8_CROSS}}', renderCrossHtml(v)],
+    ['{{SSG_V8_BOARD}}', renderBoardHtml(v)],
+    ['{{SSG_V8_RULES}}', renderRulesHtml(v)],
+    ['{{SSG_V8_EVIDENCE}}', renderWeatherEvidenceHtml(v, { weatherSnapshot, placeEnvData })],
+    ['{{SSG_V8_SAVED}}', ''],
+    ['{{SSG_V8_OTHER}}', renderOtherPagesHtml(v)],
   ];
   for (const [token, value] of replacements) {
-    if (token === '{{SSG_V7_SAVED}}') {
+    if (token === '{{SSG_V8_SAVED}}') {
       html = html.split(token).join(value);
       continue;
     }
     if (!html.includes(token)) throw new Error(`docs/index.html에 ${token} 자리표시자가 없습니다`);
     html = html.split(token).join(value);
   }
-  if (html.includes('{{V7_')) throw new Error('docs/index.html에 치환되지 않은 v7 토큰이 남아 있습니다');
+  if (html.includes('{{V8_') || html.includes('{{SSG_')) throw new Error('docs/index.html에 치환되지 않은 v8 토큰이 남아 있습니다');
   html = html.replace(/og-image\.png\?v=2026-53/g, `og-image.png?v=${WEEK}`);
   writeFileSync(join(docsDir, 'index.html'), html);
 }
-
 /* ── 4-2. v7 카테고리별 판독 페이지 5장 (docs/verdict/{slug}/) ── */
 function renderFactCategoryPage(fact) {
   const title = `${FACT_OVER_STAMP} ${fact.over?.name ?? '-'} ${fact.over?.deltaLabel ?? ''} vs ${FACT_GEM_STAMP} ${fact.gem?.name ?? '-'} ${fact.gem?.deltaLabel ?? ''} — ${fact.label} GenRank ${fact.week} 판독 · 갈만한데`;
@@ -1563,6 +1599,182 @@ function renderFactCategoryPage(fact) {
   return {
     html: standalonePage({ title, description, canonical, prefix: '../../', active: 'verdict', body, jsonLd }),
     relDir: `verdict/${fact.slug}`,
+    canonical,
+  };
+}
+
+/* ── 4-3. v8 날씨 × GenRank 교차 판독 정적 페이지 (weather/{region}/{scenario}/) ── */
+function renderWeatherPage(region, scenario) {
+  const v = buildVerdictForBuild(region.id, scenario.id);
+  if (!v.ok) throw new Error(`v8 판독 불가 ${region.id}/${scenario.id}: ${v.reason}`);
+  const title = `${v.headline} · ${region.name} ${scenario.label} · 갈만한데 날씨 교차 판독`;
+  const description = `${region.name} ${scenario.label} 정적 판독 — ${v8Desc(v)}`.slice(0, 340);
+  const canonical = `${SITE_ORIGIN}/weather/${region.id}/${scenario.id}/`;
+  const body = `<article class="ssg-block">
+  <p class="ssg-kicker">측정 주 ${escapeHtml(v.week ?? '-')} · ${escapeHtml(region.name)}(${escapeHtml(String(region.lat))}, ${escapeHtml(
+    String(region.lng),
+  )}) · ${escapeHtml(scenario.label)} · 출처: GenRank.com × Open-Meteo</p>
+  <h1 class="ssg-h1">${escapeHtml(v.headline)}</h1>
+  <p class="ssg-p">${escapeHtml(v.crossLine)}</p>
+  ${renderStaticVerdictHtml(v, { weatherSnapshot, placeEnvData })}
+  <p class="ssg-small">${escapeHtml(weatherShareText(v, { url: '' }))}</p>
+  <p class="ssg-small"><a href="../../../">갈만한데 날씨 교차 판독기 홈</a> · <a href="../now/">${escapeHtml(
+    region.name,
+  )} 지금 실시간</a> · <a href="../../../evidence/">데이터 출처·근거</a> · <a href="../../../verdict/travel/">v7 카테고리별 판독</a></p>
+</article>`;
+  const citation = [...new Set([v.decision, v.alternate, v.held].map((c) => c?.entityUrl).filter(Boolean))];
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: v.headline,
+    description,
+    url: canonical,
+    inLanguage: 'ko-KR',
+    datePublished: snapshot.meta?.collectedAt ?? WEEK_START,
+    dateModified: snapshot.meta?.collectedAt ?? WEEK_START,
+    isBasedOn: [v.decision?.editionUrl, OPEN_METEO_ENDPOINT].filter(Boolean),
+    citation,
+  };
+  return {
+    html: standalonePage({
+      title,
+      description,
+      canonical,
+      prefix: '../../../',
+      active: 'weather',
+      body,
+      jsonLd,
+      footerNote: `기상 출처: Open-Meteo 예보 API(${weatherSnapshot.meta?.endpoint ?? OPEN_METEO_ENDPOINT}) 관측 ${v.reading.observedStamp ?? '-'} KST · 내장 스냅샷 수집 ${formatKstStamp(
+        weatherSnapshot.meta?.fetchedAt,
+      )} KST · 실내/야외/혼합·권역은 사람이 수동 분류한 추정`,
+    }),
+    relDir: `weather/${region.id}/${scenario.id}`,
+    canonical,
+  };
+}
+
+/* ── 4-4. v8 데이터 출처·근거 페이지 (docs/evidence/) ── */
+function renderEvidencePage() {
+  const v = v8DefaultVerdict;
+  const cls = classificationCounts(placeEnvData);
+  const fetchedStamp = formatKstStamp(weatherSnapshot.meta?.fetchedAt);
+  const title = `데이터 출처·근거 — GenRank.com API v2 × Open-Meteo 실시간 기상 · 갈만한데 날씨 교차 판독`;
+  const description = `GenRank.com API v2 주간 순위(측정 주 ${WEEK}, 5개 카테고리 × 50곳 = 250행)와 Open-Meteo 예보 API(${OPEN_METEO_ENDPOINT})의 실제 호출 구조·응답 샘플(관측 ${
+    v.reading.observedStamp ?? '-'
+  } KST · 스냅샷 수집 ${fetchedStamp} KST), 장소 실내 ${cls.env.indoor}·야외 ${cls.env.outdoor}·혼합 ${cls.env.mixed} 수동 분류 기준, 폴백·상태 규칙을 전부 공개합니다.`;
+  const canonical = `${SITE_ORIGIN}/evidence/`;
+  const th = WEATHER_THRESHOLDS;
+  const regionRows = REGIONS.map((r) => {
+    const snap = weatherSnapshot.regions?.[r.id];
+    const c = snap?.current ?? {};
+    const cond = (() => {
+      const code = Number(c.weatherCode);
+      return Number.isFinite(code) ? `${code}` : '-';
+    })();
+    return `<tr><th scope="row">${escapeHtml(r.name)} <span class="ssg-small">${escapeHtml(r.full)}</span></th><td>${escapeHtml(
+      String(r.lat),
+    )}, ${escapeHtml(String(r.lng))}</td><td>${escapeHtml(c.time ?? '-')}</td><td>${escapeHtml(
+      c.temperature !== null && c.temperature !== undefined ? Number(c.temperature).toFixed(1) : '-',
+    )}°C</td><td>${escapeHtml(c.apparent !== null && c.apparent !== undefined ? Number(c.apparent).toFixed(1) : '-')}°C</td><td>${escapeHtml(
+      c.precipProb !== null && c.precipProb !== undefined ? String(c.precipProb) : '-',
+    )}%</td><td>${escapeHtml(c.windSpeed !== null && c.windSpeed !== undefined ? Number(c.windSpeed).toFixed(1) : '-')}m/s</td><td>${escapeHtml(
+      cond,
+    )}</td></tr>`;
+  }).join('');
+  const matrixRows = REGIONS.map((r) => {
+    const cells = SCENARIOS.map((s) => {
+      const vv = buildVerdictForBuild(r.id, s.id);
+      if (!vv.ok) return `<td>${escapeHtml(vv.reason ?? '-')}</td>`;
+      return `<td><a href="../weather/${escapeHtml(r.id)}/${escapeHtml(s.id)}/"><b>${escapeHtml(vv.decision.name)}</b> 지금 고!(◎)</a><br><span class="ssg-small">${escapeHtml(
+        vv.held.name,
+      )} ${escapeHtml(vv.held.verdict.text)} · ${escapeHtml(vv.reading.tempC.toFixed(1))}°C/체감 ${escapeHtml(vv.reading.feelsC.toFixed(1))}°C</span><br><a class="ssg-small" href="${escapeHtml(
+        vv.decision.entityUrl,
+      )}" target="_blank" rel="noopener noreferrer">GenRank.com ${escapeHtml(vv.decision.name)} 원문</a></td>`;
+    }).join('');
+    return `<tr><th scope="row">${escapeHtml(r.name)}</th>${cells}</tr>`;
+  }).join('');
+  const sample = weatherSnapshot.regions?.[WEATHER_DEFAULT_REGION]?.raw
+    ? JSON.stringify(
+        {
+          latitude: weatherSnapshot.regions[WEATHER_DEFAULT_REGION].raw.latitude,
+          longitude: weatherSnapshot.regions[WEATHER_DEFAULT_REGION].raw.longitude,
+          current: weatherSnapshot.regions[WEATHER_DEFAULT_REGION].raw.current,
+          current_units: weatherSnapshot.regions[WEATHER_DEFAULT_REGION].raw.current_units,
+          hourly_sample: Object.fromEntries(
+            Object.entries(weatherSnapshot.regions[WEATHER_DEFAULT_REGION].raw.hourly ?? {}).map(([k, arr]) => [k, Array.isArray(arr) ? arr.slice(0, 8) : arr]),
+          ),
+        },
+        null,
+        2,
+      )
+    : '{}';
+  const criteriaHtml = ENV_CRITERIA.map((c) => `<li><b>${escapeHtml(c.label)}</b> — ${escapeHtml(c.text)}</li>`).join('');
+  const body = `<article class="ssg-block">
+  <p class="ssg-kicker">갈만한데 v8 · 날씨 × GenRank 교차 판독 · 측정 주 ${escapeHtml(WEEK)}</p>
+  <h1 class="ssg-h1">데이터 출처·근거</h1>
+  <p class="ssg-p">화면의 모든 숫자는 아래 두 공개 API의 응답값과 사람이 수동으로 붙인 장소 분류표에서만 나옵니다. 추정 이동 시간·가격·적합도 점수는 이 판독에 쓰지 않습니다.</p>
+  <h2 class="ssg-h2">1. GenRank.com API v2 — 주간 순위</h2>
+  <ul class="ssg-list">
+    <li>호출 경로: <code>GET https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&amp;limit=50</code></li>
+    <li>5개 카테고리: ${FACT_CATEGORIES.map((c) => `<code>${escapeHtml(c.key)}</code>`).join(' · ')} × 50곳 = 250행</li>
+    <li>측정 주 <b>${escapeHtml(WEEK)}</b> (주 시작 ${escapeHtml(snapshot.meta?.weekStart ?? '-')}, 이전 주 ${escapeHtml(
+      snapshot.meta?.previousWeek ?? '-',
+    )}, 방법론 ${escapeHtml(snapshot.meta?.methodologyVersion ?? '-')}) · 수집 ${escapeHtml(snapshot.meta?.collectedAt ?? '-')} (${escapeHtml(
+      snapshot.meta?.collectedAtTime ?? '-',
+    )}) · apiConnected ${escapeHtml(String(snapshot.meta?.apiConnected))}</li>
+    <li>쓰는 필드: <code>rank</code> · <code>score</code> · <code>previousRank</code> · <code>name</code> · <code>slug</code> — 상대 인기 = <code>score ÷ 카테고리 1위 score</code></li>
+    <li>배포 스냅샷 원본: <a href="../data/genrank-snapshot.json">data/genrank-snapshot.json</a> · 에디션 원문: ${FACT_CATEGORIES.map(
+      (c) => `<a href="${escapeHtml(editionUrlFor(snapshot, c.key))}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.short)} ${escapeHtml(WEEK)}</a>`,
+    ).join(' · ')}</li>
+  </ul>
+  <h2 class="ssg-h2">2. Open-Meteo 예보 API — 실시간 기상</h2>
+  <ul class="ssg-list">
+    <li>호출 주소: <code>GET ${escapeHtml(OPEN_METEO_ENDPOINT)}?latitude={lat}&amp;longitude={lng}&amp;current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,precipitation,cloud_cover&amp;hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m&amp;daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset&amp;timezone=Asia/Seoul&amp;forecast_days=3&amp;wind_speed_unit=ms</code></li>
+    <li>API 키 없음 · CORS 허용(브라우저에서 직접 호출) · 라이선스 CC BY 4.0 (Open-Meteo)</li>
+    <li>빌드 내장 스냅샷 수집 시각: <b>${escapeHtml(fetchedStamp)} KST</b> (${escapeHtml(weatherSnapshot.meta?.fetchedAt ?? '-')}) — 시각별 관측은 아래 표. 라이브 호출이 성공하면 브라우저가 받은 응답의 <code>current.time</code>과 호출 시각을 화면에 그대로 표시합니다.</li>
+    <li>배포 스냅샷 원본: <a href="../data/weather-snapshot.json">data/weather-snapshot.json</a></li>
+  </ul>
+  <div class="ssg-table-wrap"><table class="ssg-table"><thead><tr><th>지역</th><th>좌표(위도, 경도)</th><th>관측 시각(current.time)</th><th>기온</th><th>체감</th><th>강수확률</th><th>풍속</th><th>날씨코드</th></tr></thead><tbody>${regionRows}</tbody></table></div>
+  <details class="ssg-block"><summary>Open-Meteo 실제 응답 샘플 (${escapeHtml(WEATHER_DEFAULT_REGION)} · ${escapeHtml(
+    weatherSnapshot.regions?.[WEATHER_DEFAULT_REGION]?.current?.time ?? '-',
+  )} 관측)</summary><pre class="ssg-pre">${escapeHtml(sample)}</pre></details>
+  <h2 class="ssg-h2">3. 장소 실내/야외/혼합 · 권역 수동 분류</h2>
+  <p class="ssg-p">GenRank.com API는 장소의 실내/야외 여부나 권역을 주지 않습니다. 그래서 ${escapeHtml(String(cls.total))}개 고유 장소(slug)를 사람이 하나씩 읽고 <b>실내 ${escapeHtml(
+    String(cls.env.indoor),
+  )} · 야외 ${escapeHtml(String(cls.env.outdoor))} · 혼합 ${escapeHtml(String(cls.env.mixed))}</b>과 권역으로 나눈 표(<a href="../data/place-env.json">data/place-env.json</a>)를 직접 만들었습니다. GenRank.com의 공식 값이 아닌 추정 분류이며, 분류가 바뀌면 판정도 바뀝니다.</p>
+  <ul class="ssg-list">${criteriaHtml}</ul>
+  <p class="ssg-small">${escapeHtml(REGION_NOTE)}</p>
+  <h2 class="ssg-h2">4. 판독 규칙과 날씨 임계값</h2>
+  <ul class="ssg-list">
+    <li><b>보류(✗) 신호</b>: 비·눈(강수확률 ≥ ${th.precipProb}% 또는 비·눈 코드) · 한파(체감 ≤ ${th.feelsCold}°C) · 폭염(체감 ≥ ${th.feelsHot}°C) · 강풍(풍속 ≥ ${th.windStrong}m/s)</li>
+    <li><b>주의(△) 신호</b>: 추위(체감 ≤ ${th.feelsChilly}°C) · 더위(체감 ≥ ${th.feelsWarm}°C) · 바람(풍속 ≥ ${th.windBreezy}m/s) · 강수 가능성(≥ 30%)</li>
+    <li><b>장소 속성</b>: 실내 = 언제나 지금 고!(◎, 날씨 무관) · 야외 = ✗/△/◎ · 혼합 = 날씨 좋으면 ◎, 아니면 △</li>
+    <li><b>오늘의 결정 1곳</b>: 날씨가 좋으면 상대 인기 1위 야외 명소, 아니면 상대 인기 1위 실내 명소. <b>대체 1곳</b>: 날씨 좋으면 실내 1위, 아니면 다음 실내(없으면 혼합)</li>
+    <li><b>가상 시나리오</b>: 한파(체감 −13°C) · 비·눈(강수확률 80%) · 맑음(체감 19°C)은 실측이 아니며 화면에 항상 '가상 시나리오' 배지로 표시합니다. 지금 실시간·오늘 밤·내일만 Open-Meteo 응답값입니다.</li>
+  </ul>
+  <h2 class="ssg-h2">5. 지역 × 상황 판독 한눈표 (정적 페이지 30장)</h2>
+  <p class="ssg-small">각 칸은 ${escapeHtml(fetchedStamp)} KST 내장 스냅샷 기준 정적 판독입니다. 칸을 누르면 해당 지역·상황 정적 판독 페이지로 갑니다. 각 칸의 결정 장소 이름 옆 GenRank.com 원문 링크(한글 slug 그대로)도 함께 있습니다.</p>
+  <div class="ssg-table-wrap"><table class="ssg-table ssg-matrix"><thead><tr><th>지역</th>${SCENARIOS.map((s) => `<th>${escapeHtml(s.label)}</th>`).join('')}</tr></thead><tbody>${matrixRows}</tbody></table></div>
+  <p class="ssg-small">${escapeHtml(WV_DISCLAIMER)}</p>
+  <p class="ssg-small"><a href="../">갈만한데 날씨 교차 판독기 홈으로</a> · <a href="../verdict/travel/">v7 카테고리별 판독</a></p>
+</article>`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: 'ko-KR',
+    dateModified: weatherSnapshot.meta?.fetchedAt ?? snapshot.meta?.collectedAt ?? null,
+    isBasedOn: [
+      OPEN_METEO_ENDPOINT,
+      'https://www.genrank.com/api/v2/categories/{categoryKey}/rankings?language=ko&limit=50',
+    ],
+    citation: [editionUrlFor(snapshot, 'places-travel-attractions'), 'https://open-meteo.com/'],
+  };
+  return {
+    html: standalonePage({ title, description, canonical, prefix: '../', active: 'evidence', body, jsonLd, footerNote: '기상 출처: Open-Meteo (CC BY 4.0) · 순위 출처: GenRank.com API v2 · 장소 분류는 수동 추정' }),
+    relDir: 'evidence',
     canonical,
   };
 }
@@ -1611,6 +1823,22 @@ function main() {
     factUrls.push({ loc: out.canonical, priority: '0.7' });
   }
 
+  // 4-v8) 날씨 × GenRank 교차 판독 정적 페이지 5개 지역 × 6개 상황 = 30장 (docs/weather/{region}/{scenario}/)
+  const weatherUrls = [];
+  for (const region of REGIONS) {
+    for (const scenario of SCENARIOS) {
+      const out = renderWeatherPage(region, scenario);
+      writePage(out.relDir, out.html);
+      weatherUrls.push({ loc: out.canonical, priority: '0.70' });
+    }
+  }
+  // 4-v8-evidence) 데이터 출처·근거 페이지 + 배포 스냅샷 JSON 공개
+  const evidenceOut = renderEvidencePage();
+  writePage(evidenceOut.relDir, evidenceOut.html);
+  writeFileIn('data', 'weather-snapshot.json', `${JSON.stringify(weatherSnapshot, null, 2)}\n`);
+  writeFileIn('data', 'place-env.json', `${JSON.stringify(placeEnvData, null, 2)}\n`);
+  writeFileIn('data', 'genrank-snapshot.json', `${JSON.stringify(snapshot, null, 2)}\n`);
+
   // 4-1) 주간 반복 리마인더 .ics (매주 금요일 21:00 KST)
   const weeklyIcs = buildWeeklyReminderIcs({
     date: BUILD_DATE,
@@ -1643,6 +1871,8 @@ function main() {
   const urls = [
     { loc: `${SITE_ORIGIN}/`, priority: '1.0' },
     ...factUrls,
+    ...weatherUrls,
+    { loc: evidenceOut.canonical, priority: '0.8' },
     { loc: findingsOut.canonical, priority: '0.9' },
     ...compareUrls,
     ...placeUrls,
@@ -1661,8 +1891,20 @@ function main() {
     placePages: placeUrls.length,
     findingsPages: 1,
     factPages: factUrls.length,
-    totalHtml: 1 + factUrls.length + compareUrls.length + placeUrls.length + 1,
+    weatherPages: weatherUrls.length,
+    evidencePages: 1,
+    totalHtml: 1 + factUrls.length + weatherUrls.length + 1 + compareUrls.length + placeUrls.length + 1,
     sitemapUrls: urls.length,
+    weather: {
+      snapshotFetchedAt: weatherSnapshot.meta?.fetchedAt ?? null,
+      defaultRegion: WEATHER_DEFAULT_REGION,
+      defaultScenario: WEATHER_DEFAULT_SCENARIO,
+      observedAt: v8DefaultVerdict.reading?.observedAt ?? null,
+      headline: v8DefaultVerdict.headline,
+      decision: v8DefaultVerdict.decision?.name ?? null,
+      held: v8DefaultVerdict.held?.name ?? null,
+      heldVerdict: v8DefaultVerdict.held?.verdict?.text ?? null,
+    },
     facts: v7Facts.map((f) => ({
       key: f.key,
       slug: f.slug,
@@ -1685,7 +1927,7 @@ function main() {
     weeklyIcs: WEEKLY_ICS_NAME,
   };
   writeFileSync(join(docsDir, 'ssg-manifest.json'), `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 카테고리 판독 ${summary.factPages} · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL · ${RSS_FEED_NAME} · ${WEEKLY_ICS_NAME}`);
+  console.log(`[prerender] 완료 — HTML ${summary.totalHtml}개 (홈 1 · 날씨 판독 ${summary.weatherPages} · 출처·근거 ${summary.evidencePages} · v7 판독 ${summary.factPages} · 비교 ${summary.comparePages} · 장소 ${summary.placePages} · 발견 1) · sitemap ${summary.sitemapUrls} URL · ${RSS_FEED_NAME} · ${WEEKLY_ICS_NAME}`);
   for (const f of summary.findings) console.log(`  · ${f.id}: ${f.stat}`);
 }
 

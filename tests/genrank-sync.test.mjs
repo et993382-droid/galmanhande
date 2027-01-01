@@ -805,21 +805,23 @@ test('⑥ 카테고리 에디션 링크·장소(브랜드) 링크 형식', () =>
 });
 
 test('⑥ 출처 표기: 첫 화면 스트립 + 클릭 가능한 GenRank 링크(한글 slug 그대로) + 새 창 속성', () => {
-  // index.html: 첫 화면(원장·출처 줄)에 출처: GenRank.com 스트립이 있고, 카테고리 탭·판독 카드보다 앞에 있다
+  // index.html: 첫 화면(원장·출처 줄)에 출처: GenRank.com 스트립이 있고, 지역·상황 칩·판독 카드보다 앞에 있다
   const ledeIdx = INDEX_HTML.indexOf('<section class="lede"');
   const stripIdx = INDEX_HTML.indexOf('id="source-strip"');
-  const tabsIdx = INDEX_HTML.indexOf('id="fact-tabs"');
-  const cardsIdx = INDEX_HTML.indexOf('id="fact-cards"');
-  assert.ok(ledeIdx > 0 && stripIdx > ledeIdx && tabsIdx > stripIdx && cardsIdx > tabsIdx, '스트립 위치');
+  const tabsIdx = INDEX_HTML.indexOf('id="region-tabs"');
+  const scenarioIdx = INDEX_HTML.indexOf('id="scenario-tabs"');
+  const cardsIdx = INDEX_HTML.indexOf('id="wx-decision-wrap"');
+  assert.ok(ledeIdx > 0 && stripIdx > ledeIdx && tabsIdx > stripIdx && scenarioIdx > tabsIdx && cardsIdx > scenarioIdx, '스트립 위치');
   assert.match(INDEX_HTML, /<p class="source-strip" id="source-strip"/);
   assert.match(
     INDEX_HTML,
-    /<a id="source-link" href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions" target="_blank" rel="noopener noreferrer"/,
+    /<a id="source-link" href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/,
   );
   assert.match(INDEX_HTML, /출처: <a id="source-link"[\s\S]*?>GenRank\.com<\/a>/);
   assert.match(INDEX_HTML, /<span id="source-strip-week">측정 주 2026-53<\/span>/);
   assert.match(INDEX_HTML, /<span id="foot-week">2026-53<\/span>/);
-  assert.match(INDEX_HTML, /id="api-badge"[\s\S]*?data-source="live"/);
+  assert.match(INDEX_HTML, /id="api-badge"[\s\S]*?data-source="snapshot"/);
+  assert.ok(INDEX_HTML.includes('Open-Meteo'));
 
   // v7.js · factcheck.js: 장소 원문(한글 slug 그대로) · 카테고리 · 에디션 링크 모두 새 창 + noopener noreferrer
   const fc = readFileSync(join(root, 'src/lib/factcheck.js'), 'utf8');

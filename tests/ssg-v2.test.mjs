@@ -60,12 +60,22 @@ test('SSG 기본 산출물: index · findings · compare 30 · place · sitemap 
   assert.ok(manifest.placePages >= 20, `place pages ${manifest.placePages}`);
   assert.equal(manifest.findingsPages, 1);
   assert.equal(manifest.factPages, 5);
-  assert.equal(manifest.totalHtml, 61);
-  assert.equal(allHtmlFiles.length, 61);
+  assert.equal(manifest.weatherPages, 30);
+  assert.equal(manifest.evidencePages, 1);
+  assert.equal(manifest.totalHtml, 92);
+  assert.equal(allHtmlFiles.length, 92);
   assert.ok(existsSync(join(docs, 'index.html')));
   for (const slug of ['travel', 'shopping', 'cultural', 'entertainment', 'events']) {
     assert.ok(existsSync(join(docs, 'verdict', slug, 'index.html')), `verdict/${slug}`);
   }
+  for (const region of ['seoul', 'busan', 'gangneung', 'jeju', 'gyeongju']) {
+    for (const scenario of ['now', 'tonight', 'tomorrow', 'coldwave', 'rain-snow', 'clear']) {
+      assert.ok(existsSync(join(docs, 'weather', region, scenario, 'index.html')), `weather/${region}/${scenario}`);
+    }
+  }
+  assert.ok(existsSync(join(docs, 'evidence', 'index.html')));
+  assert.ok(existsSync(join(docs, 'data', 'weather-snapshot.json')));
+  assert.ok(existsSync(join(docs, 'data', 'place-env.json')));
   assert.ok(existsSync(join(docs, 'findings', 'index.html')));
   assert.ok(existsSync(join(docs, 'sitemap.xml')));
   assert.ok(existsSync(join(docs, 'robots.txt')));
@@ -81,42 +91,45 @@ test('SSG 기본 산출물: index · findings · compare 30 · place · sitemap 
   }
 });
 
-test('docs/index.html: JS 꺼진 curl에서도 읽히는 v7 판독 카드 5장 + 측정 주 2026-53 + GenRank.com 원문 링크(한글 slug 그대로)', () => {
+test('docs/index.html: JS 꺼진 curl에서도 읽히는 v8 교차 판독(오늘의 결정 1곳·야외 1위 보류·대체 1곳) + 측정 주 2026-53 + Open-Meteo + GenRank.com 원문 링크(한글 slug 그대로)', () => {
   const html = readFileSync(join(docs, 'index.html'), 'utf8');
   const text = stripHtml(html);
   assert.ok(text.length >= 2500, `text ${text.length}자`);
   assert.ok(text.includes('측정 주 2026-53'));
   assert.ok(text.includes('출처: GenRank.com'));
-  assert.ok(text.includes('과대평가 경보') && text.includes('숨은 찐'));
-  // 다섯 카테고리 판독 카드가 모두 정적 HTML에 있다 (JS가 꺼져도 읽힌다)
-  for (const key of ['places-travel-attractions', 'places-shopping', 'places-cultural', 'places-entertainment', 'events-cultural']) {
-    assert.ok(html.includes(`data-cat="${key}"`), `ticket ${key}`);
-  }
-  // 실제 API 수치가 박혀 있다: 낙산공원 10위 ▼2 53.6915 / 안목해변 47위 ▲31 17.9525 / 0.0148점 차
-  assert.ok(html.includes('낙산공원') && html.includes('53.6915'));
-  assert.ok(html.includes('안목해변') && html.includes('17.9525'));
-  assert.ok(html.includes('0.0148'));
-  assert.ok(html.includes('33계단'));
+  assert.ok(text.includes('Open-Meteo'));
+  assert.ok(text.includes('지금 고!(◎)') && text.includes('보류(✗)'));
+  assert.ok(text.includes('오늘의 결정 1곳') && text.includes('대체 1곳') && text.includes('야외 1위'));
+  // 첫 화면 정적 판독 카드(서울·지금 실시간, 빌드 내장 스냅샷) — 국립중앙박물관 지금 고!, N서울타워 보류
+  assert.ok(text.includes('국립중앙박물관') && text.includes('N서울타워'));
+  assert.ok(text.includes('-9.1°C') && text.includes('체감 -13.4°C'));
+  assert.ok(html.includes('data-decision-slug="국립중앙박물관"'));
+  assert.ok(html.includes('data-held-slug="n서울타워" data-held-verdict="hold"'));
+  assert.ok(html.includes('id="decision-card"'));
+  for (const region of ['seoul', 'busan', 'gangneung', 'jeju', 'gyeongju']) assert.ok(html.includes(`data-region="${region}"`), region);
+  for (const sc of ['now', 'tonight', 'tomorrow', 'coldwave', 'rain-snow', 'clear']) assert.ok(html.includes(`data-scenario="${sc}"`), sc);
   // 클릭 가능한 GenRank.com 링크: 장소 원문(한글 slug 그대로) · 카테고리 · 측정 주 에디션
-  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/낙산공원"/);
-  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/안목해변"/);
-  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/c\/places-travel-attractions"/);
-  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/국립중앙박물관"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\/n서울타워"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/c\/places-cultural"/);
+  assert.match(html, /href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-cultural"/);
   assert.ok((html.match(/data-gr-link="entity"/g) ?? []).length >= 10);
-  // 바로 할 일: 길찾기(네이버지도 검색) · 저장 · 공유
+  assert.equal([...html.matchAll(/href="(https:\/\/www\.genrank\.com[^"]*)"/g)].filter((m) => m[1].includes('%')).length, 0, '한글 slug 그대로');
+  // 바로 할 일: 길찾기 1개 강조 + 저장·공유 보조
   assert.match(html, /href="https:\/\/map\.naver\.com\/p\/search\//);
-  assert.ok(html.includes('판정 저장') && html.includes('판정 공유'));
-  // 첫 화면에서 걷어 낸 것: 지도·코스 비교표·순위표·순위 변동표·이동 시간 추정
+  assert.ok(html.includes('지금 고! 길찾기') && html.includes('결정 저장') && html.includes('결정 공유'));
+  // 첫 화면에서 걷어 낸 것: 지도·코스 비교표·순위표·이동 시간 추정
   assert.ok(!html.includes('id="map"') && !html.includes('map-pane'));
   assert.ok(!html.includes('class="compare') && !html.includes('대조표'));
   assert.ok(!html.includes('id="fact-strip"'));
   assert.ok(!html.includes('왕복 56분') && !html.includes('38분 손해'));
   assert.ok(!html.includes('지난번에 본 코스 이어 보기'));
-  // 첫 화면 순서: 한 줄 타깃 → 출처 → 1탭 카테고리 칩 → 판독 카드
+  // 첫 화면 순서: 한 줄 타깃 → 출처 → 지역 칩 → 상황 칩 → 판독 카드
   const h1 = html.indexOf('class="lede-h1"');
-  const tabs = html.indexOf('id="fact-tabs"');
-  const cards = html.indexOf('id="fact-cards"');
-  assert.ok(h1 > 0 && h1 < tabs && tabs < cards);
+  const tabs = html.indexOf('id="region-tabs"');
+  const scenarios = html.indexOf('id="scenario-tabs"');
+  const cards = html.indexOf('id="wx-decision-wrap"');
+  assert.ok(h1 > 0 && h1 < tabs && tabs < scenarios && scenarios < cards);
   // og:image 최신화
   assert.match(html, /property="og:image" content="https:\/\/et993382-droid\.github\.io\/galmanhande\/og-image\.png\?v=2026-53"/);
   assert.ok(!html.includes('og.png'));
@@ -215,7 +228,13 @@ test('sitemap.xml · robots.txt: 모든 정적 페이지 URL 포함, 마지막 �
   for (const slug of ['travel', 'shopping', 'cultural', 'entertainment', 'events']) {
     assert.ok(sitemap.includes(`<loc>${SITE}/verdict/${slug}/</loc>`), `sitemap verdict/${slug}`);
   }
-  assert.equal((sitemap.match(/<url>/g) ?? []).length, 61);
+  for (const region of ['seoul', 'busan', 'gangneung', 'jeju', 'gyeongju']) {
+    for (const scenario of ['now', 'tonight', 'tomorrow', 'coldwave', 'rain-snow', 'clear']) {
+      assert.ok(sitemap.includes(`<loc>${SITE}/weather/${region}/${scenario}/</loc>`), `sitemap weather/${region}/${scenario}`);
+    }
+  }
+  assert.ok(sitemap.includes(`<loc>${SITE}/evidence/</loc>`));
+  assert.equal((sitemap.match(/<url>/g) ?? []).length, 92);
   assert.ok(sitemap.includes('<lastmod>2026-12-27</lastmod>'));
   const robots = readFileSync(join(docs, 'robots.txt'), 'utf8');
   assert.ok(robots.includes('User-agent: *'));
@@ -462,10 +481,13 @@ test('v7 오류·빈 결과·느린 응답·주간 갱신 워크플로가 구현
   assert.ok(wf.includes("if: steps.secret.outputs.ready == 'true'"));
   assert.ok(wf.includes('건너뜁니다'));
   assert.ok(!/GENRANK_API_KEY:\s*grk_/.test(wf));
-  // docs/index.html은 v7 판독기 셸(상태 패널·판독 카드·판독 공식) 포함
+  // docs/index.html은 v8 판독기 셸(상태 패널·교차 판독 카드·판독 공식·데이터 출처) 포함
   const docsHtml = readFileSync(join(docs, 'index.html'), 'utf8');
   assert.ok(docsHtml.includes('id="fallback-banner"'));
-  assert.ok(docsHtml.includes('id="fact-cards"'));
+  assert.ok(docsHtml.includes('id="wx-readout"'));
+  assert.ok(docsHtml.includes('id="wx-decision-wrap"'));
+  assert.ok(docsHtml.includes('id="wx-board"'));
   assert.ok(docsHtml.includes('id="formula"'));
+  assert.ok(docsHtml.includes('id="evidence"'));
   assert.ok(docsHtml.includes('id="state-empty"'));
 });

@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{{V7_TITLE}}</title>
-    <meta name="description" content="{{V7_DESC}}" />
+    <title>{{V8_TITLE}}</title>
+    <meta name="description" content="{{V8_DESC}}" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#F4EFE4" />
     <link rel="canonical" href="https://et993382-droid.github.io/galmanhande/" />
-    <link rel="alternate" type="application/rss+xml" title="갈만한데 — 주말 시간 도둑 리포트 (측정 주 2026-53)" href="./feed.xml" />
+    <link rel="alternate" type="application/rss+xml" title="갈만한데 — 날씨 × GenRank 교차 판독 (측정 주 2026-53)" href="./feed.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="갈만한데" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:url" content="https://et993382-droid.github.io/galmanhande/" />
-    <meta property="og:title" content="{{V7_OG_TITLE}}" />
-    <meta property="og:description" content="{{V7_OG_DESC}}" />
+    <meta property="og:title" content="{{V8_OG_TITLE}}" />
+    <meta property="og:description" content="{{V8_OG_DESC}}" />
     <meta property="og:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{V7_OG_TITLE}}" />
-    <meta name="twitter:description" content="{{V7_OG_DESC}}" />
+    <meta name="twitter:title" content="{{V8_OG_TITLE}}" />
+    <meta name="twitter:description" content="{{V8_OG_DESC}}" />
     <meta name="twitter:image" content="https://et993382-droid.github.io/galmanhande/og-image.png?v=2026-53" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,85 +30,97 @@
     <script>
       document.documentElement.classList.add('js');
     </script>
-    {{V7_JSONLD}}
+    {{V8_JSONLD}}
   </head>
-  <body class="v7">
-    <div id="app" class="v7-page">
+  <body class="v7 v8">
+    <div id="app" class="v7-page v8-page">
       <header class="masthead">
         <div class="masthead-row">
-          <p class="masthead-side masthead-date">{{V7_DATELINE}}</p>
-          <a class="masthead-brand" href="./" aria-label="갈만한데 팩트 판독기 홈">갈만한데</a>
-          <p class="masthead-side masthead-kind">{{V7_ISSUE}}</p>
+          <p class="masthead-side masthead-date">{{V8_DATELINE}}</p>
+          <a class="masthead-brand" href="./" aria-label="갈만한데 날씨 교차 판독기 홈">갈만한데</a>
+          <p class="masthead-side masthead-kind">{{V8_ISSUE}}</p>
         </div>
         <nav class="masthead-nav" aria-label="정적 리포트">
-          <a href="./verdict/travel/">카테고리별 판독</a>
-          <a href="./findings/">이전 호: 데이터 발견</a>
-          <a href="./compare/sangdo/family-young/">이전 호: 코스 비교</a>
+          <a href="./" aria-current="page">지금 갈 수 있는 곳</a>
+          <a href="./evidence/">데이터 출처·근거</a>
+          <a href="./verdict/travel/">v7 판독</a>
+          <a href="./findings/">데이터 발견</a>
         </nav>
       </header>
 
       <main class="sheet">
         <section class="lede" id="lede" aria-label="무엇을 해 주는 곳인가">
-          <h1 class="lede-h1">{{V7_H1}}</h1>
-          <p class="lede-stand">{{V7_STAND}}</p>
+          <h1 class="lede-h1">{{V8_H1}}</h1>
+          <p class="lede-stand">{{V8_STAND}}</p>
         </section>
 
         <div class="source-strip-row">
-          <p class="source-strip" id="source-strip" aria-label="순위 데이터 출처">
+          <p class="source-strip" id="source-strip" aria-label="순위·기상 데이터 출처">
             출처: <a id="source-link" href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com</a>
             <span class="dot" aria-hidden="true">·</span>
             <span id="source-strip-week">측정 주 2026-53</span>
             <span class="dot" aria-hidden="true">·</span>
-            <span id="source-strip-api">GenRank API v2 실측</span>
+            <span id="source-strip-weather">Open-Meteo 실시간 기상</span>
+            <span class="dot" aria-hidden="true">·</span>
+            <span id="source-strip-obs">관측 2027-01-02 07:45 KST</span>
           </p>
-          <button type="button" class="source-badge" id="api-badge" data-source="live" title="데이터 출처 보기">라이브 API</button>
+          <button type="button" class="source-badge" id="api-badge" data-source="snapshot" title="데이터 출처 보기">내장 스냅샷</button>
         </div>
 
         <div class="fallback-banner" id="fallback-banner" role="status" aria-live="polite" hidden>
-          <span id="fallback-text">지난 수집본 2026-53 스냅샷 기준으로 보여 드립니다.</span>
-          <button type="button" class="btn-line" id="btn-fallback-retry">다시 시도</button>
+          <span id="fallback-text">Open-Meteo 실시간 호출에 실패해 내장 스냅샷으로 보여 드립니다.</span>
+          <button type="button" class="btn-line" id="btn-fallback-retry">실시간 다시 시도</button>
         </div>
 
-        <nav class="fact-tabs" id="fact-tabs" role="tablist" aria-label="카테고리 1탭 선택">{{SSG_V7_TABS}}</nav>
+        <section class="wx-controls" id="wx-controls" aria-label="지역과 상황 선택">
+          <div class="wx-control-row">
+            <p class="wx-control-label" id="region-label">지역 <span>실제 위경도로 Open-Meteo 호출</span></p>
+            <nav class="wx-chips" id="region-tabs" role="tablist" aria-labelledby="region-label">{{SSG_V8_REGIONS}}</nav>
+          </div>
+          <div class="wx-control-row">
+            <p class="wx-control-label" id="scenario-label">상황 <span>지금·오늘 밤·내일은 예보, 한파·비·눈·맑음은 가상 시나리오</span></p>
+            <nav class="wx-chips wx-chips--scenario" id="scenario-tabs" role="tablist" aria-labelledby="scenario-label">{{SSG_V8_SCENARIOS}}</nav>
+          </div>
+        </section>
 
         <div class="state-panel state-slow" id="state-slow" role="status" aria-live="polite" hidden>
           <span class="spinner" aria-hidden="true"></span>
-          <span id="state-slow-text">GenRank API 주간 순위를 불러오는 중입니다…</span>
-          <button type="button" class="btn-line" id="btn-slow-cancel">저장 스냅샷으로 보기</button>
+          <span id="state-slow-text">Open-Meteo에서 실시간 날씨를 불러오는 중입니다…</span>
+          <button type="button" class="btn-line" id="btn-slow-cancel">내장 스냅샷으로 보기</button>
         </div>
         <div class="state-panel state-empty" id="state-empty" role="status" aria-live="polite" hidden>
-          <h2>판독할 순위를 읽지 못했습니다</h2>
-          <p>GenRank.com 순위 스냅샷이 비어 있거나 형식이 맞지 않습니다. 저장된 스냅샷으로 다시 시도해 주세요.</p>
+          <h2>판독할 후보를 읽지 못했습니다</h2>
+          <p>GenRank.com 순위 스냅샷이나 장소 분류표가 비어 있거나 형식이 맞지 않습니다. 저장된 스냅샷으로 다시 시도해 주세요.</p>
           <button type="button" class="btn-fact btn-fact--go" id="btn-empty-retry">다시 시도</button>
         </div>
         <div class="state-panel state-error" id="state-error" role="alert" hidden>
-          <h2>요청을 마치지 못했습니다</h2>
-          <p id="state-error-text">실시간 순위를 불러오지 못해도 저장된 2026-53 스냅샷으로 판독은 그대로 이어집니다.</p>
+          <h2>실시간 날씨를 불러오지 못했습니다</h2>
+          <p id="state-error-text">Open-Meteo 호출에 실패해도 내장 스냅샷으로 판독은 그대로 이어집니다.</p>
           <button type="button" class="btn-fact btn-fact--go" id="btn-state-retry">다시 시도</button>
         </div>
 
-        <div class="sheet-grid">
-          <section class="tickets-wrap" aria-label="이번 주 판독 카드">
-            <div class="tickets" id="fact-cards">{{SSG_V7_CARDS}}</div>
-            <p class="ticket-hint" id="ticket-hint">카테고리 칩을 누르면 판독 카드가 바로 바뀝니다. 같은 측정 주 안에서는 숫자가 그대로입니다.</p>
-            <noscript>
-              <p class="noscript-note">JavaScript가 꺼져 있어 5개 카테고리 판독 카드를 모두 펼쳐 보여 드립니다. 카테고리별 주소(<a href="./verdict/travel/">관광</a> · <a href="./verdict/shopping/">쇼핑</a> · <a href="./verdict/cultural/">박물관·문화</a> · <a href="./verdict/entertainment/">엔터테인먼트</a> · <a href="./verdict/events/">문화 이벤트</a>)에서도 같은 내용을 볼 수 있습니다.</p>
-            </noscript>
-          </section>
+        <section class="wx-block wx-readout-block" id="wx-readout" aria-live="polite" aria-label="지금 기상 관측">{{SSG_V8_READOUT}}</section>
+        <section class="wx-decision-wrap" id="wx-decision-wrap" aria-label="오늘의 결정 1곳">{{SSG_V8_DECISION}}</section>
+        <section class="wx-cross" id="wx-cross" aria-label="야외 1위와 대체 1곳">{{SSG_V8_CROSS}}</section>
+        <section class="wx-board" id="wx-board" aria-label="권역 후보 판독표">{{SSG_V8_BOARD}}</section>
 
+        <div class="sheet-grid">
+          <section class="wx-rules-block" id="formula" aria-label="판독 공식과 날씨 기준">
+            <h2 class="side-title">판독 공식 <span>계산기 없이 손으로 검산</span></h2>
+            <div id="wx-rules">{{SSG_V8_RULES}}</div>
+          </section>
           <aside class="sheet-side">
-            <section class="side-block" id="formula" aria-label="판독 공식과 데이터 근거">
-              <h2 class="side-title">판독 공식 <span>계산기 없이 손으로 검산</span></h2>
-              <div id="fact-rules">{{SSG_V7_RULES}}</div>
+            <section class="side-block" id="evidence" aria-label="데이터 출처와 근거">
+              <div id="wx-evidence">{{SSG_V8_EVIDENCE}}</div>
             </section>
           </aside>
         </div>
 
-        <section class="saved-facts" id="saved-facts" aria-live="polite" hidden>{{SSG_V7_SAVED}}</section>
+        <section class="saved-facts" id="saved-facts" aria-live="polite" hidden>{{SSG_V8_SAVED}}</section>
 
-        <section class="other-issues" id="other-issues" aria-label="이번 주 다른 판독과 정적 리포트">
-          <h2 class="side-title">이번 주 다른 판독 <span>같은 스냅샷에서 계산</span></h2>
-          <ul class="other-list" id="other-list">{{SSG_V7_OTHER}}</ul>
+        <section class="other-issues" id="other-issues" aria-label="지역·상황별 정적 판독과 이전 호 리포트">
+          <h2 class="side-title">지역·상황별 정적 판독 <span>같은 스냅샷에서 계산</span></h2>
+          <ul class="other-list" id="other-list">{{SSG_V8_OTHER}}</ul>
           <p class="utility-row">
             <a class="utility-link" id="link-weekly-ics" href="./galmanhande-weekly-friday.ics" download="galmanhande-weekly-friday.ics">매주 금요일 밤 알림 받기 (.ics)</a>
             <a class="utility-link" id="link-rss" href="./feed.xml" type="application/rss+xml">RSS 구독 (feed.xml)</a>
@@ -117,13 +129,13 @@
       </main>
 
       <footer class="colophon">
-        <p class="colophon-brand">갈만한데 — 과대평가 경보 vs 숨은 찐 판독기</p>
-        <p>GenRank.com 주간 순위의 <code>rank</code>·<code>score</code>·<code>previousRank</code>만으로 판독합니다. 좌표·이동 시간·가격 같은 추정값은 이 판독에 쓰지 않습니다.</p>
-        <p>측정 주 <span id="foot-week">2026-53</span> · 출처: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com</a> · <a href="./sitemap.xml">sitemap</a> · <a href="./feed.xml">RSS</a></p>
-        <p class="colophon-note">GenRank.com 순위는 AI 6곳의 답변에 이름이 나온 횟수로 매긴 언급 순위이며, 품질·판매·가격 순위가 아닙니다.</p>
+        <p class="colophon-brand">갈만한데 — 지금 갈 수 있는 곳, 날씨 × GenRank 교차 판독기</p>
+        <p>GenRank.com 주간 순위(<code>rank</code>·<code>score</code>·<code>previousRank</code>)와 Open-Meteo 실시간 기상(기온·체감·강수확률·풍속·날씨코드)을 교차 판정합니다. 실내/야외/혼합과 권역은 사람이 수동 분류한 추정입니다.</p>
+        <p>측정 주 <span id="foot-week">2026-53</span> · 출처: <a href="https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions" target="_blank" rel="noopener noreferrer">GenRank.com</a> · 기상: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="./sitemap.xml">sitemap</a> · <a href="./feed.xml">RSS</a></p>
+        <p class="colophon-note">GenRank.com 순위는 AI 6곳의 답변에 이름이 나온 횟수로 매긴 언급 순위이며, 품질·판매·가격 순위가 아닙니다. 한파·비·눈·맑음은 실측이 아닌 가상 시나리오입니다.</p>
       </footer>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
-    <script type="module" src="/src/v7.js"></script>
+    <script type="module" src="/src/v8.js"></script>
   </body>
 </html>

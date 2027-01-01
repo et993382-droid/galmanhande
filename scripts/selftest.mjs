@@ -73,12 +73,14 @@ check(
     entityUrl('명동') === 'https://www.genrank.com/ko-kr/e/%EB%AA%85%EB%8F%99',
 );
 check(
-  'v7 출처 스트립: 첫 화면 카드·탭 앞에 출처: GenRank.com + 측정 주 2026-53 (측정 주 에디션 링크)',
+  'v8 출처 스트립: 첫 화면 판독 카드·칩 앞에 출처: GenRank.com + 측정 주 2026-53 + Open-Meteo (측정 주 에디션 링크)',
   indexHtml.indexOf('id="source-strip"') > 0 &&
-    indexHtml.indexOf('id="source-strip"') < indexHtml.indexOf('id="fact-tabs"') &&
-    indexHtml.indexOf('id="fact-tabs"') < indexHtml.indexOf('id="fact-cards"') &&
+    indexHtml.indexOf('id="source-strip"') < indexHtml.indexOf('id="region-tabs"') &&
+    indexHtml.indexOf('id="region-tabs"') < indexHtml.indexOf('id="scenario-tabs"') &&
+    indexHtml.indexOf('id="scenario-tabs"') < indexHtml.indexOf('id="wx-decision-wrap"') &&
     /<a id="source-link" href="https:\/\/www\.genrank\.com\/ko-kr\/w\/2026-53\/c\/places-travel-attractions"[^>]*target="_blank"[^>]*rel="noopener noreferrer">GenRank\.com<\/a>/.test(indexHtml) &&
-    indexHtml.includes('>GenRank.com</a>'),
+    indexHtml.includes('>GenRank.com</a>') &&
+    indexHtml.includes('Open-Meteo'),
 );
 check(
   'v7 기준 주차·하단 출처 줄이 최신 주(2026-53)와 일치',

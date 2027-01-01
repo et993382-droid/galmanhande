@@ -396,8 +396,11 @@ test('주간 반복 .ics: docs/galmanhande-weekly-friday.ics — RRULE 매주 �
   const unfolded = ics.replace(/\r\n[ \t]/g, '');
   assert.ok(unfolded.includes('RRULE:FREQ=WEEKLY;BYDAY=FR;BYHOUR=21;BYMINUTE=0'));
   assert.ok(unfolded.includes('TZID:Asia/Seoul'));
-  assert.ok(unfolded.includes('DTSTART;TZID=Asia/Seoul:20270101T210000'));
-  assert.ok(unfolded.includes('DTEND;TZID=Asia/Seoul:20270101T211500'));
+  // 다음 금요일 21:00 KST — 빌드 날짜에 따라 달라지므로 계산된 날짜로 확인한다.
+  const nextFri = nextFriday(new Date());
+  const nextFriCompact = nextFri.date.replace(/-/g, '');
+  assert.ok(unfolded.includes(`DTSTART;TZID=Asia/Seoul:${nextFriCompact}T210000`), `DTSTART ${nextFri.date}`);
+  assert.ok(unfolded.includes(`DTEND;TZID=Asia/Seoul:${nextFriCompact}T211500`), `DTEND ${nextFri.date}`);
   assert.ok(unfolded.includes(WEEKLY_REMINDER_SUMMARY));
   assert.ok(unfolded.includes('BEGIN:VALARM'));
   for (const line of ics.split('\r\n').filter(Boolean)) {
@@ -506,8 +509,8 @@ test('README 맨 위 25줄: 한 줄 요약·배포 URL·GenRank API v2 경로·5
   assert.ok(top.includes('GENRANK_API_KEY=') && top.includes('npm run fetch:genrank'));
   assert.ok(top.includes('npm run build'));
   assert.ok(top.includes('npm test'));
-  // v7 README 상단 갤러리: 모바일 v7 3장 + 데스크톱 v7 1장
-  for (const name of ['mobile-v7-home.png', 'mobile-v7-switch.png', 'mobile-v7-notes.png', 'desktop-v7-home.png']) {
+  // v8 README 상단 갤러리: 모바일 v8 3장 + 데스크톱 v8 1장
+  for (const name of ['mobile-v8-home.png', 'mobile-v8-switch.png', 'mobile-v8-evidence.png', 'desktop-v8-home.png']) {
     assert.ok(top.includes(`docs/screenshots/${name}`), `README 상단 스크린샷 ${name}`);
     const png = join(docs, 'screenshots', name);
     assert.ok(existsSync(png), `docs/screenshots/${name} 없음`);
@@ -523,12 +526,13 @@ test('README 맨 위 25줄: 한 줄 요약·배포 URL·GenRank API v2 경로·5
 
 test('v3 정적 산출물: 홈·비교 페이지에 영수증·맹점 지수·주간 알림/RSS 버튼, 소스 계약', () => {
   const home = readFileSync(join(docs, 'index.html'), 'utf8');
-  // v7 홈: 첫 화면은 팩트 판독 카드, 주간 알림·RSS 버튼과 이전 호 리포트 링크는 그 아래에 남는다
+  // v8 홈: 첫 화면은 날씨 × GenRank 교차 판독, 주간 알림·RSS 버튼과 이전 호 리포트 링크는 그 아래에 남는다
   assert.ok(!home.includes('id="time-theft-receipt"'));
   assert.ok(!home.includes('왕복 도둑맞은 시간'));
   assert.ok(home.includes('매주 금요일 밤 알림 받기 (.ics)'));
   assert.ok(home.includes('RSS 구독 (feed.xml)'));
-  assert.ok(home.includes('id="fact-cards"'));
+  assert.ok(home.includes('id="wx-decision-wrap"'));
+  assert.ok(home.includes('id="wx-readout"'));
   assert.ok(home.includes('./findings/'));
 
   const compare = readFileSync(join(docs, 'compare', 'sangdo', 'family-young', 'index.html'), 'utf8');

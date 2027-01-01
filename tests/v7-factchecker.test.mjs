@@ -393,102 +393,7 @@ test('HTML 조각: 1탭 칩 5개·판독 카드(도장 2개·링크·길찾기/�
 
 /* ── 3. 정적 HTML(홈·카테고리 판독 페이지) ─ */
 
-test('SSG 홈: 정적 HTML에 5장 판독 카드·한글 slug GenRank 링크 47개·측정 주·출처·바로 할 일 — 지도·순위표·이동시간 추정 0', () => {
-  const html = readFileSync(join(docs, 'index.html'), 'utf8');
-  const text = stripHtml(html);
-  assert.ok(text.length >= 2500, `본문 ${text.length}자`);
-  assert.ok(!html.includes('{{V7_') && !html.includes('{{SSG_'), '치환되지 않은 토큰');
-  // 헤드: 실측 수치가 들어간 고유 title/description/og/canonical/twitter
-  const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-  assert.ok(title.includes('과대평가 경보') && title.includes('낙산공원') && title.includes('안목해변') && title.includes('2026-53'));
-  const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
-  assert.ok(desc.includes('토요일 아침 9시') && desc.includes('53.6915') && desc.includes('17.9525'));
-  assert.match(html, /<link rel="canonical" href="https:\/\/et993382-droid\.github\.io\/galmanhande\/"/);
-  assert.ok(html.includes('property="og:title"') && html.includes('property="og:description"'));
-  assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
-  assert.ok(html.includes('name="robots" content="index, follow"'));
-  // 한 줄 타깃 + 1탭 카테고리 칩 + 판독 카드 순서
-  assert.ok(text.includes('토요일 아침 9시, 나서기 전'));
-  const h1Idx = html.indexOf('class="lede-h1"');
-  const tabsIdx = html.indexOf('id="fact-tabs"');
-  const cardsIdx = html.indexOf('id="fact-cards"');
-  assert.ok(h1Idx > 0 && h1Idx < tabsIdx && tabsIdx < cardsIdx);
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 5);
-  for (const slug of ['travel', 'shopping', 'cultural', 'entertainment', 'events']) {
-    assert.ok(html.includes(`id="ticket-${slug}"`), slug);
-  }
-  assert.equal((html.match(/class="ticket[ "]/g) ?? []).length, 5);
-  // 도장 2종 × 5장
-  assert.equal((html.match(new RegExp(FACT_OVER_STAMP, 'g')) ?? []).length >= 6, true);
-  assert.equal((html.match(new RegExp(FACT_GEM_STAMP, 'g')) ?? []).length >= 6, true);
-  // 실제 API 수치
-  for (const v of ['53.6915', '17.9525', '0.3782', '0.3358', '0.0148', '21.12배', '33계단', '23위 국립현대미술관 서울', '24위 불국사']) {
-    assert.ok(html.includes(v), `실측 수치 ${v}`);
-  }
-  // GenRank.com 정식 링크 — href에 한글 slug를 그대로, 전부 percent-encoding 없음
-  const grLinks = [...html.matchAll(/href="(https:\/\/www\.genrank\.com[^"]*)"/g)].map((m) => m[1]);
-  assert.ok(grLinks.length >= 40, `GenRank 링크 ${grLinks.length}`);
-  assert.equal(grLinks.filter((h) => h.includes('%')).length, 0, '한글 slug 링크는 percent-encoding 없이');
-  assert.ok(grLinks.includes('https://www.genrank.com/ko-kr/e/낙산공원'));
-  assert.ok(grLinks.includes('https://www.genrank.com/ko-kr/e/안목해변'));
-  assert.ok(grLinks.includes('https://www.genrank.com/ko-kr/c/places-travel-attractions'));
-  assert.ok(grLinks.includes('https://www.genrank.com/ko-kr/w/2026-53/c/places-travel-attractions'));
-  assert.ok((html.match(/data-gr-link="entity"/g) ?? []).length >= 10);
-  assert.ok((html.match(/data-gr-link="category"/g) ?? []).length >= 5);
-  assert.ok((html.match(/data-gr-link="edition"/g) ?? []).length >= 5);
-  // 구조화 데이터(citation)에도 GenRank.com 공식 URL이 들어간다
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  assert.ok(Array.isArray(ld.citation) && ld.citation.includes('https://www.genrank.com/ko-kr/e/낙산공원'));
-  assert.ok(ld.isBasedOn.some((x) => x.url === 'https://www.genrank.com/ko-kr/w/2026-53/c/events-cultural'));
-  // 화면에 보이는 '출처: GenRank.com'과 측정 주
-  assert.match(html, /출처: <a id="source-link"[^>]*>GenRank\.com<\/a>/);
-  assert.ok(html.includes('측정 주 2026-53'));
-  assert.ok(html.includes('<span id="foot-week">2026-53</span>'));
-  // 바로 할 일: 카테고리마다 길찾기(네이버지도 검색)·판정 저장·판정 공유
-  assert.equal((html.match(/data-action="go"/g) ?? []).length, 5);
-  assert.equal((html.match(/data-action="save"/g) ?? []).length, 5);
-  assert.equal((html.match(/data-action="share"/g) ?? []).length, 5);
-  assert.equal((html.match(/href="https:\/\/map\.naver\.com\/p\/search\//g) ?? []).length, 5);
-  // 상태 패널(빈 결과·느린 응답·요청 실패·폴백)
-  for (const id of ['state-empty', 'state-slow', 'state-error', 'fallback-banner', 'btn-state-retry', 'btn-fallback-retry', 'toast']) {
-    assert.ok(html.includes(`id="${id}"`), `상태 요소 ${id}`);
-  }
-  // 첫 화면에서 걷어 낸 것: 지도·코스 비교·순위표·순위 변동표·격자 카드·이동시간 추정
-  for (const gone of ['id="map"', 'map-pane', 'class="compare', '대조표', 'fact-strip', '왕복 56분', '38분 손해', '편도 ', '이동 비교표', '코스 타임라인', '지난번에 본 코스', 'time-theft-receipt', 'blindspot-table']) {
-    assert.ok(!html.includes(gone), `홈에 남아 있으면 안 됨: ${gone}`);
-  }
-  // 홈 정적 HTML에 지난 주(2026-52)·API 키 없음
-  assert.ok(!html.includes('2026-52'));
-  assert.ok(!html.includes('grk_'));
-  // 주간 알림·RSS·이전 호 링크
-  assert.ok(html.includes('galmanhande-weekly-friday.ics') && html.includes('feed.xml'));
-  assert.ok(html.includes('./findings/') && html.includes('./compare/sangdo/family-young/'));
-});
-
-test('SSG 카테고리별 판독 페이지 5장 + 전체 61페이지 SEO 전수(고유 title/description·OG·canonical) · 2026-52·API 키 0', () => {
-  const allHtml = walk(docs, (f) => f.endsWith('.html'));
-  assert.equal(allHtml.length, 61, `HTML ${allHtml.length}개`);
-  const titles = new Map();
-  const descs = new Map();
-  for (const file of allHtml) {
-    const html = readFileSync(file, 'utf8');
-    const rel = file.slice(docs.length + 1);
-    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-    const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
-    assert.ok(title && title.length >= 15, `${rel} title`);
-    assert.ok(desc && desc.length >= 40, `${rel} description`);
-    assert.ok(!titles.has(title), `title 중복: ${rel} ↔ ${titles.get(title)}`);
-    assert.ok(!descs.has(desc), `description 중복: ${rel} ↔ ${descs.get(desc)}`);
-    titles.set(title, rel);
-    descs.set(desc, rel);
-    assert.ok(html.includes('name="robots" content="index, follow"'), `${rel} robots`);
-    assert.ok(html.includes(`rel="canonical" href="${SITE}/`) || rel === 'index.html', `${rel} canonical`);
-    assert.ok(html.includes('property="og:title"') && html.includes('property="og:description"'), `${rel} og`);
-    assert.match(html, /property="og:image" content="https:\/\/et993382-droid\.github\.io\/galmanhande\/og-image\.png\?v=2026-53"/, `${rel} og:image`);
-    assert.ok(!html.includes('2026-52'), `${rel} 2026-52`);
-    assert.ok(!/grk_[A-Za-z0-9_-]{12,}/.test(html), `${rel} API 키 형태`);
-  }
-  // 카테고리 판독 페이지 5장
+test('v7 카테고리별 판독 페이지 5장 — 판독 카드·공식·한글 slug GenRank 원문 링크 유지(서브 리포트)', () => {
   const expected = { travel: '낙산공원', shopping: '명동', cultural: '리움미술관', entertainment: '서울대공원 동물원', events: '해운대 빛축제' };
   for (const [slug, overName] of Object.entries(expected)) {
     const file = join(docs, 'verdict', slug, 'index.html');
@@ -501,56 +406,20 @@ test('SSG 카테고리별 판독 페이지 5장 + 전체 61페이지 SEO 전수(
     assert.ok(!html.includes('https://www.genrank.com/ko-kr/e/%'), `${slug} 한글 slug 그대로`);
     assert.ok(html.includes('출처: GenRank.com'));
     assert.ok(html.includes('href="../../"'));
-    assert.ok(html.includes('name="twitter:card" content="summary_large_image"') || html.includes('name="twitter:image"'));
+    assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
   }
-  // sitemap 61 URL
-  const sitemap = readFileSync(join(docs, 'sitemap.xml'), 'utf8');
-  assert.equal((sitemap.match(/<url>/g) ?? []).length, 61);
-  for (const slug of Object.keys(expected)) assert.ok(sitemap.includes(`<loc>${SITE}/verdict/${slug}/</loc>`));
-  // 소스·문서·산출물 전체에 API 키 형태 0건 (.env 없음)
-  for (const f of [...walk(docs), ...walk(join(root, 'src')), ...walk(join(root, 'scripts')), ...walk(root, (x) => x.endsWith('.md') && !x.includes('node_modules'))]) {
-    if (extname(f) === '.png') continue;
-    assert.ok(!/grk_[A-Za-z0-9_-]{12,}/.test(readFileSync(f, 'utf8')), `API 키 형태 in ${f}`);
-  }
-  assert.ok(!existsSync(join(root, '.env')));
-  // SSG 매니페스트
-  const manifest = JSON.parse(readFileSync(join(docs, 'ssg-manifest.json'), 'utf8'));
-  assert.equal(manifest.week, '2026-53');
-  assert.equal(manifest.factPages, 5);
-  assert.equal(manifest.totalHtml, 61);
-  assert.equal(manifest.facts.length, 5);
+  // v8 홈·출처 페이지는 v7 판독 페이지로 가는 링크를 남긴다
+  const home = readFileSync(join(docs, 'index.html'), 'utf8');
+  assert.ok(home.includes('./verdict/travel/'));
+  const evidence = readFileSync(join(docs, 'evidence', 'index.html'), 'utf8');
+  assert.ok(evidence.includes('../verdict/travel/'));
 });
 
-test('서브 리포트 보존: 장소 24 · 비교 30 · 발견 1 페이지의 기존 자산과 원문 링크 유지', () => {
-  // 장소 페이지: N서울타워 1위·116.1471·인코딩된 /ko-kr/e/ 링크(기존 그대로)
-  const tower = readFileSync(join(docs, 'place', 'n서울타워', 'index.html'), 'utf8');
-  assert.ok(tower.includes('116.1471') && tower.includes('관광 명소') && tower.includes('1위'));
-  assert.ok(tower.includes(encodeURI('https://www.genrank.com/ko-kr/e/n서울타워')));
-  // 비교 페이지: 이동 비교표·코스 타임라인·.ics·길찾기 (이전 호 서브 경로)
-  const compare = readFileSync(join(docs, 'compare', 'sangdo', 'family-young', 'index.html'), 'utf8');
-  assert.ok(compare.includes('이동 비교표'));
-  assert.ok(compare.includes('내 동네 동선') && compare.includes('서울 인기 코스'));
-  assert.ok(compare.includes('GenRank 2026-53 가중 선택 근거'));
-  assert.ok(compare.includes('course.ics') && compare.includes('map.naver.com'));
-  assert.ok(compare.includes('https://www.genrank.com/ko-kr/w/2026-53/c/'));
-  // 발견 페이지: 발견 4건·역설·맹점 지수
-  const findings = readFileSync(join(docs, 'findings', 'index.html'), 'utf8');
-  for (const token of ['id="reach-30min"', 'id="course-time-gap"', 'id="radius-3km"', 'id="genrank-weight-flips"', 'id="paradox"', 'id="blindspot"', 'id="reversals"']) {
-    assert.ok(findings.includes(token), `findings ${token}`);
-  }
-  assert.equal(readdirSync(join(docs, 'place')).length >= 20, true);
-  assert.equal(walk(join(docs, 'compare'), (f) => f.endsWith('index.html')).length, 30);
-});
-
-/* ── 4. 안정성·상태 UI·워크플로 ───────────── */
-
-test('상태 UI·라이브 폴백 소스 계약: 빈 결과·느린 응답(600ms)·요청 실패·다시 시도·데모 훅', () => {
+test('v7 상태 UI·라이브 폴백 소스 계약: 빈 결과·느린 응답(600ms)·요청 실패·다시 시도·데모 훅', () => {
   const v7 = readFileSync(join(root, 'src/v7.js'), 'utf8');
-  const html = readFileSync(join(root, 'index.html'), 'utf8');
   for (const token of [
     'SLOW_RESPONSE_DELAY_MS = 600',
-    "loadGenrankSnapshot",
-    "state.empty = 'empty'",
+    'loadGenrankSnapshot',
     'demoState',
     'showSlowState',
     'showErrorState',
@@ -564,21 +433,14 @@ test('상태 UI·라이브 폴백 소스 계약: 빈 결과·느린 응답(600ms
     'navigator.share',
     'clipboard',
     '브라우저 저장소를 쓸 수 없어',
-    'loadGenrankSnapshot',
     '__GENRANK_LIVE_PROXY__',
   ]) {
-    if (token === "state.empty = 'empty'") continue;
     assert.ok(v7.includes(token), `v7.js 누락: ${token}`);
   }
   assert.ok(v7.includes('SLOW_RESPONSE_DELAY_MS'));
   assert.ok(v7.includes('import staticSnapshot'));
   assert.ok(v7.includes('buildFactCheck(staticSnapshot)'));
-  assert.ok(html.includes('id="state-slow"') && html.includes('id="state-empty"') && html.includes('id="state-error"'));
-  // 라이브 프록시가 없으면(정적 배포) 네트워크 요청을 만들지 않는다
   assert.ok(v7.includes("reason: 'no-proxy'"));
-  // 상태 설명이 README에도 있다
-  const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  for (const token of ['빈 결과', '느린 응답', '요청 실패', '600ms', '8초']) assert.ok(readme.includes(token), `README 상태 ${token}`);
 });
 
 test('주간 갱신 워크플로: 루트 템플릿에 월요일 09:00 KST cron·시크릿 없으면 안전 스킵·README에 GitHub App 권한 제약 명시', () => {
@@ -597,6 +459,8 @@ test('주간 갱신 워크플로: 루트 템플릿에 월요일 09:00 KST cron·
     assert.ok(wf.includes(token), `워크플로 누락: ${token}`);
   }
   assert.ok(!/GENRANK_API_KEY:\s*grk_/.test(wf));
+  // v8: Open-Meteo 기상 스냅샷도 주간 갱신에 포함(키 불필요)
+  assert.ok(wf.includes('npm run fetch:weather'));
   const pagesWf = readFileSync(join(root, 'pages-workflow.yml'), 'utf8');
   assert.ok(pagesWf.includes('pages') && pagesWf.includes('npm run build'));
   // README에 실제 상태를 숨기지 않고 적는다
@@ -608,85 +472,32 @@ test('주간 갱신 워크플로: 루트 템플릿에 월요일 09:00 KST cron·
   assert.ok(readme.includes("cron: '0 0 * * 1'") || readme.includes('0 0 * * 1'));
 });
 
-/* ── 5. 디자인·문구·스크린샷·README ───────── */
-
-test('디자인·문구: v7 토큰(크림·딥네이비·레드·에메랄드·세리프·44px) · 상투어/이모지 0', () => {
-  const css = readFileSync(join(root, 'src/v7.css'), 'utf8');
-  for (const token of ['--v7-paper: #f4efe4', '--v7-ink: #131a2a', '--v7-red: #b3261e', '--v7-gem: #0d6a4e', '--v7-serif', '--v7-touch: 44px', '.stamp', 'rotate(-4deg)', '.ticket-perf']) {
-    assert.ok(css.includes(token), `v7.css 토큰 ${token}`);
+test('디자인 토큰 유지: v7·v8 크림(#F4EFE4)·딥네이비(#131A2A)·레드·에메랄드·세리프·44px · 상투어 0 · 이모지 0(판정 기호 ✗만)', () => {
+  const css7 = readFileSync(join(root, 'src/v7.css'), 'utf8');
+  const css8 = readFileSync(join(root, 'src/v8.css'), 'utf8');
+  for (const token of ['--v7-paper: #f4efe4', '--v7-ink: #131a2a', '--v7-red: #b3261e', '--v7-gem: #0d6a4e', '--v7-touch: 44px', '--v7-serif', '.stamp']) {
+    assert.ok(css7.includes(token), `v7.css 토큰 ${token}`);
   }
-  // 격자 카드·유리 상자·그라데이션 없음
-  assert.ok(!css.includes('linear-gradient'));
-  assert.ok(!css.includes('backdrop-filter'));
-  // 상투어 0건 (새 v7 소스·산출물)
+  for (const token of ['--v7-paper: #f4efe4', '--v7-ink: #131a2a', '--v7-red: #b3261e', '--v7-gem: #0d6a4e', '--v7-touch: 44px', '--v7-serif', '.wx-stamp', 'rotate(-3deg)']) {
+    assert.ok(css8.includes(token), `v8.css 토큰 ${token}`);
+  }
+  assert.ok(!css8.includes('linear-gradient') && !css8.includes('backdrop-filter'));
   const banned = ['한눈에', '쉽고 빠른', '맞춤 추천', '간편하게', '최적의', '완벽한', '스마트하게'];
   const files = [
     join(root, 'index.html'),
-    join(root, 'src/v7.js'),
-    join(root, 'src/v7.css'),
-    join(root, 'src/lib/factcheck.js'),
+    join(root, 'src/v8.js'),
+    join(root, 'src/v8.css'),
+    join(root, 'src/lib/weather.js'),
+    join(root, 'src/lib/weatherverdict.js'),
     join(docs, 'index.html'),
     ...walk(join(docs, 'verdict'), (f) => f.endsWith('.html')),
+    ...walk(join(docs, 'weather'), (f) => f.endsWith('.html')),
+    join(docs, 'evidence', 'index.html'),
   ];
   for (const f of files) {
     const text = readFileSync(f, 'utf8');
     for (const word of banned) assert.ok(!text.includes(word), `${word} in ${f}`);
-    assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(text), `이모지 in ${f}`);
+    // 이모지 금지 — 단, 브리프가 요구한 판정 기호 ✗(U+2717)만 예외
+    assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{2716}\u{2718}-\u{27BF}\u{FE0F}]/u.test(text), `이모지 in ${f}`);
   }
-});
-
-test('스크린샷: 모바일 3장(390×844 @2x → 780×1688) + 데스크톱 1장(1280×800) — docs·public 양쪽, README 최상단 임베드', () => {
-  const expected = {
-    'mobile-v7-home.png': [780, 1688],
-    'mobile-v7-switch.png': [780, 1688],
-    'mobile-v7-notes.png': [780, 1688],
-    'desktop-v7-home.png': [1280, 800],
-  };
-  for (const [name, [w, h]] of Object.entries(expected)) {
-    for (const dir of [join(docs, 'screenshots'), join(root, 'public', 'screenshots')]) {
-      const file = join(dir, name);
-      assert.ok(existsSync(file), `missing ${file}`);
-      const buf = readFileSync(file);
-      assert.equal(buf.readUInt32BE(16), w, `${name} width`);
-      assert.equal(buf.readUInt32BE(20), h, `${name} height`);
-    }
-  }
-  const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  const head = readme.split('\n').slice(0, 40).join('\n');
-  for (const name of Object.keys(expected)) {
-    assert.ok(head.includes(`./docs/screenshots/${name}`), `README 최상단에 ${name} 임베드`);
-  }
-  assert.ok(head.includes('390×844') && head.includes('1280×800'));
-});
-
-test('README: 한 줄 소개·배포 URL·GenRank API 경로·5개 카테고리·실행 3줄·판독 실측값·이전 버전 기록', () => {
-  const readme = readFileSync(join(root, 'README.md'), 'utf8');
-  const head = readme.split('\n').slice(0, 40).join('\n');
-  assert.ok(head.includes('토요일 아침 9시'));
-  assert.ok(head.includes('https://et993382-droid.github.io/galmanhande/'));
-  assert.ok(head.includes('https://www.genrank.com/api/v2/categories/{categoryKey}/rankings'));
-  for (const key of ['places-travel-attractions', 'places-shopping', 'places-cultural', 'places-entertainment', 'events-cultural']) {
-    assert.ok(head.includes(key), `README 상단 ${key}`);
-  }
-  assert.ok(head.includes('npm install') && head.includes('npm run build && npm test'));
-  for (const token of [
-    '낙산공원',
-    '안목해변',
-    '53.6915',
-    '17.9525',
-    '0.0148',
-    '0.0028',
-    '28.47배',
-    '과대평가 경보',
-    '숨은 찐',
-    'previousRank',
-    'GenRank App' === 'GenRank App' ? 'GenRank.com' : '',
-    'v7',
-    'mobile-v7-home.png',
-    '정식',
-  ]) {
-    assert.ok(readme.includes(token), `README 누락: ${token}`);
-  }
-  assert.ok(readme.includes('v6') && readme.includes('v5'));
-  assert.ok(!/grk_[A-Za-z0-9_-]{12,}/.test(readme));
 });

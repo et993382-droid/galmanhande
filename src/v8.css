@@ -1,0 +1,1018 @@
+/* 갈만한데 v8 — 「지금 갈 수 있는 곳」 날씨 × GenRank 교차 판독기
+   ─────────────────────────────────────────────────────────────
+   v7에서 'AI 탈피 3/3 만점'을 받은 크림(#F4EFE4) + 딥네이비(#131A2A) 스탬프 에디토리얼 토큰을 그대로 계승한다.
+   · 추가 색  --v7-gold #9A7424 (주의 △), --v7-gem #0D6A4E (지금 고! ◎), --v7-red #B3261E (보류 ✗)
+   · 서체     Noto Serif KR 900/700 → 결정 장소 이름·판정·날씨 큰 숫자 / Pretendard → 칩·설명·버튼 / 고정폭 → 관측 시각·수치
+   · 터치     지역·상황 칩 · 저장·공유 보조 버튼 · 길찾기 최소 44px
+   · 밀도     첫 화면(390×844) = 제호 → 한 줄 타깃 → 출처 줄 → 지역·상황 칩 → 기상 관측 줄 →
+              오늘의 결정 1곳(도장·판정 문장·장소·길찾기 1개 강조)이 한 화면에 들어온다.
+   · 격자 카드·유리 상자·그라데이션 없음. 종이 위 규칙선과 도장만. */
+
+:root {
+  --v7-paper: #f4efe4;
+  --v7-paper-hi: #fbf8f1;
+  --v7-paper-deep: #eae2d2;
+  --v7-ink: #131a2a;
+  --v7-ink-2: #37415a;
+  --v7-muted: #6b7184;
+  --v7-hair: #cfc5b1;
+  --v7-red: #b3261e;
+  --v7-red-deep: #8e1b15;
+  --v7-red-wash: #f4deda;
+  --v7-gem: #0d6a4e;
+  --v7-gem-deep: #084b37;
+  --v7-gem-wash: #d9ede4;
+  --v7-gold: #9a7424;
+  --v7-gold-wash: #f3e8cc;
+  --v7-serif: 'Noto Serif KR', 'Nanum Myeongjo', Georgia, 'Times New Roman', serif;
+  --v7-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', system-ui, sans-serif;
+  --v7-mono: 'IBM Plex Mono', 'D2Coding', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --v7-touch: 44px;
+}
+
+body.v8 {
+  margin: 0;
+  background: var(--v7-paper);
+  color: var(--v7-ink);
+  font-family: var(--v7-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+body.v8 #app {
+  min-height: 100vh;
+  display: block;
+  background: var(--v7-paper);
+}
+
+body.v8 [hidden] {
+  display: none !important;
+}
+
+/* 정적 리포트 헤더: 좁은 화면에서도 브랜드가 세로로 찌그러지지 않게 */
+.ssg-header .brand {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.ssg-nav {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ssg-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 지역·상황 토글 ───────────────────────── */
+.v8-page .wx-controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0 6px;
+}
+
+.v8-page .wx-control-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.v8-page .wx-control-label {
+  margin: 0;
+  font-family: var(--v7-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--v7-ink);
+  line-height: 1.25;
+}
+
+.v8-page .wx-control-label span {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 8.5px;
+  letter-spacing: 0;
+  color: var(--v7-muted);
+}
+
+.v8-page .wx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v8-page .wx-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--v7-touch);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 6px;
+  border: 1px solid var(--v7-ink);
+  border-radius: 0;
+  background: var(--v7-paper-hi);
+  color: var(--v7-ink-2);
+  font-family: var(--v7-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.v8-page .wx-chip-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.v8-page .wx-chip-sub {
+  font-family: var(--v7-mono);
+  font-size: 7.5px;
+  letter-spacing: -0.02em;
+  color: var(--v7-muted);
+  line-height: 1.1;
+}
+
+.v8-page .wx-chip--scenario {
+  flex: 1 1 auto;
+  padding: 0 8px;
+}
+
+.v8-page .wx-chip--scenario .wx-chip-name {
+  font-size: 12.5px;
+}
+
+.v8-page .wx-chip[aria-selected='true'] {
+  background: var(--v7-ink);
+  color: var(--v7-paper-hi);
+  border-color: var(--v7-ink);
+}
+
+.v8-page .wx-chip[aria-selected='true'] .wx-chip-sub {
+  color: var(--v7-hair);
+}
+
+.v8-page .wx-chip:focus-visible,
+.v8-page .wx-cta:focus-visible,
+.v8-page .wx-subbtn:focus-visible,
+.v8-page .wx-textlink:focus-visible,
+.v8-page .gr-origin:focus-visible {
+  outline: 2px solid var(--v7-red);
+  outline-offset: 2px;
+}
+
+/* ── 기상 관측 줄 ─────────────────────────── */
+.v8-page .wx-readout-block {
+  margin: 4px 0 10px;
+}
+
+.v8-page .wx-readout-block > div,
+.v8-page .wx-embed-readout > div {
+  border-top: 2px solid var(--v7-ink);
+  border-bottom: 1px solid var(--v7-hair);
+  padding: 7px 0 6px;
+}
+
+.v8-page .wx-readout-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 3px;
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--v7-ink);
+  font-family: var(--v7-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.v8-page .wx-mode-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--v7-gold);
+}
+
+.v8-page .wx-mode-badge[data-mode='live']::before {
+  background: var(--v7-gem);
+}
+
+.v8-page .wx-mode-badge[data-mode='preset']::before {
+  background: var(--v7-red);
+}
+
+.v8-page .wx-mode-badge[data-mode='live'] {
+  border-color: var(--v7-gem);
+  color: var(--v7-gem-deep);
+}
+
+.v8-page .wx-mode-badge[data-mode='preset'] {
+  border-color: var(--v7-red);
+  color: var(--v7-red-deep);
+}
+
+.v8-page .wx-readout-line {
+  margin: 0 0 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-readout-line .dot {
+  color: var(--v7-hair);
+  margin: 0 1px;
+}
+
+.v8-page .wx-temp {
+  font-family: var(--v7-serif);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.v8-page .wx-feels {
+  font-weight: 700;
+}
+
+.v8-page .wx-readout-verdict {
+  margin: 0 0 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-readout-verdict b {
+  color: var(--v7-red);
+  font-weight: 700;
+}
+
+.v8-page .wx-readout-verdict[data-level='good'] b {
+  color: var(--v7-gem);
+}
+
+.v8-page .wx-readout-verdict[data-level='caution'] b {
+  color: var(--v7-gold);
+}
+
+.v8-page .wx-readout-stamp {
+  margin: 0;
+  font-family: var(--v7-mono);
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--v7-muted);
+}
+
+/* ── 티켓(판정 카드) 공통 ─────────────────── */
+.v8-page .wx-ticket {
+  position: relative;
+  background: var(--v7-paper-hi);
+  border: 2px solid var(--v7-ink);
+  padding: 13px 14px 12px;
+  box-shadow: 5px 5px 0 rgba(19, 26, 42, 0.1);
+}
+
+.v8-page .wx-ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--v7-hair);
+  font-family: var(--v7-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-ticket-head p {
+  margin: 0;
+}
+
+.v8-page .wx-ticket-head .dot {
+  color: var(--v7-hair);
+  margin: 0 2px;
+}
+
+.v8-page .wx-ticket-head b {
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-stamp {
+  display: inline-block;
+  margin: 6px 0 4px;
+  padding: 2px;
+  border: 2px solid currentColor;
+  transform: rotate(-3deg);
+  transform-origin: left center;
+  line-height: 1;
+}
+
+.v8-page .wx-stamp span {
+  display: inline-block;
+  border: 1px solid currentColor;
+  padding: 3px 8px 2px;
+  font-family: var(--v7-serif);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.v8-page .wx-stamp--go {
+  color: var(--v7-gem);
+}
+
+.v8-page .wx-stamp--hold {
+  color: var(--v7-red);
+}
+
+.v8-page .wx-stamp--caution {
+  color: var(--v7-gold);
+}
+
+.v8-page .wx-crossline {
+  margin: 0 0 2px;
+  font-family: var(--v7-serif);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-name {
+  margin: 0 0 2px;
+  font-family: var(--v7-serif);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-name--sm {
+  font-size: 20px;
+}
+
+.v8-page .wx-meta {
+  margin: 0 0 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-meta .dot {
+  color: var(--v7-hair);
+  margin: 0 1px;
+}
+
+.v8-page .wx-meta b {
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-score {
+  font-family: var(--v7-mono);
+  font-weight: 700;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-delta {
+  font-family: var(--v7-mono);
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-pop {
+  display: inline-block;
+  margin-left: 4px;
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  color: var(--v7-muted);
+}
+
+.v8-page .wx-env {
+  display: inline-block;
+  padding: 1px 5px 0;
+  border: 1px solid currentColor;
+  font-family: var(--v7-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.v8-page .wx-env--indoor {
+  color: var(--v7-gem-deep);
+  background: var(--v7-gem-wash);
+}
+
+.v8-page .wx-env--outdoor {
+  color: var(--v7-red-deep);
+  background: var(--v7-red-wash);
+}
+
+.v8-page .wx-env--mixed {
+  color: var(--v7-gold);
+  background: var(--v7-gold-wash);
+}
+
+.v8-page .wx-why {
+  margin: 0 0 5px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-origin {
+  margin: 0 0 7px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.v8-page .gr-origin {
+  color: var(--v7-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--v7-red);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.v8-page .gr-origin--inline {
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-decoration-color: var(--v7-hair);
+}
+
+.v8-page .gr-origin--source {
+  text-decoration-color: var(--v7-red);
+}
+
+/* ── 오늘의 결정 1곳 ──────────────────────── */
+.v8-page .wx-decision-wrap {
+  margin-bottom: 10px;
+}
+
+.v8-page .wx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.v8-page .wx-cta {
+  flex: 1 1 100%;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  background: var(--v7-ink);
+  border: 2px solid var(--v7-ink);
+  color: var(--v7-paper-hi);
+  font-family: var(--v7-serif);
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--v7-red);
+}
+
+.v8-page .wx-cta:hover {
+  background: var(--v7-red-deep);
+  border-color: var(--v7-red-deep);
+}
+
+.v8-page .wx-subbtn {
+  flex: 1 1 0;
+  min-height: var(--v7-touch);
+  padding: 0 8px;
+  border: 1px solid var(--v7-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--v7-ink);
+  font-family: var(--v7-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v8-page .wx-subbtn:hover {
+  background: var(--v7-paper-deep);
+}
+
+.v8-page .wx-subbtn--save.is-saved {
+  background: var(--v7-gem-wash);
+  border-color: var(--v7-gem);
+  color: var(--v7-gem-deep);
+}
+
+.v8-page .wx-next {
+  margin: 6px 0 0;
+  font-family: var(--v7-mono);
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: var(--v7-muted);
+}
+
+.v8-page .wx-next b {
+  color: var(--v7-ink);
+}
+
+/* ── 야외 1위 · 대체 1곳 ──────────────────── */
+.v8-page .wx-cross {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.v8-page .wx-cross:empty {
+  display: none;
+}
+
+.v8-page .wx-ticket--side {
+  padding: 11px 12px 10px;
+  box-shadow: 3px 3px 0 rgba(19, 26, 42, 0.08);
+}
+
+.v8-page .wx-card-label {
+  margin: 0 0 2px;
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-card-label span {
+  font-weight: 400;
+  color: var(--v7-muted);
+}
+
+.v8-page .wx-ticket--side .wx-stamp {
+  margin: 5px 0 4px;
+}
+
+.v8-page .wx-ticket--side .wx-stamp span {
+  font-size: 11.5px;
+  padding: 2px 6px 1px;
+}
+
+.v8-page .wx-ticket--side .wx-name--sm {
+  font-size: 19px;
+}
+
+.v8-page .wx-side-action {
+  margin: 2px 0 0;
+}
+
+.v8-page .wx-textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--v7-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--v7-hair);
+  text-underline-offset: 2px;
+}
+
+/* ── 후보 판독표 ──────────────────────────── */
+.v8-page .wx-board {
+  border-top: 2px solid var(--v7-ink);
+  padding-top: 10px;
+  margin-bottom: 16px;
+}
+
+.v8-page .wx-board-title {
+  margin-bottom: 2px;
+}
+
+.v8-page .wx-board-legend {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--v7-hair);
+}
+
+.v8-page .wx-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--v7-hair);
+}
+
+.v8-page .wx-row-no {
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  color: var(--v7-muted);
+  padding-top: 2px;
+}
+
+.v8-page .wx-row-body {
+  min-width: 0;
+  display: block;
+}
+
+.v8-page .wx-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+  line-height: 1.4;
+}
+
+.v8-page .wx-row-verdict {
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.v8-page .wx-row[data-verdict='go'] .wx-row-verdict {
+  color: var(--v7-gem);
+}
+
+.v8-page .wx-row[data-verdict='caution'] .wx-row-verdict {
+  color: var(--v7-gold);
+}
+
+.v8-page .wx-row[data-verdict='hold'] .wx-row-verdict {
+  color: var(--v7-red);
+}
+
+.v8-page .wx-row-tag {
+  font-family: var(--v7-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  border: 1px solid var(--v7-ink);
+  color: var(--v7-ink);
+  white-space: nowrap;
+}
+
+.v8-page .wx-row-name {
+  font-family: var(--v7-serif);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: -0.02em;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-row-meta {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--v7-muted);
+}
+
+.v8-page .wx-row .gr-origin--inline {
+  align-self: center;
+  padding-top: 2px;
+}
+
+/* ── 판독 공식·데이터 출처 ────────────────── */
+.v8-page .wx-rules-block {
+  min-width: 0;
+}
+
+.v8-page .wx-criteria {
+  margin: 8px 0 6px;
+  padding: 0;
+  border-top: 1px solid var(--v7-hair);
+}
+
+.v8-page .wx-criteria div {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--v7-hair);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.v8-page .wx-criteria dt {
+  font-family: var(--v7-mono);
+  font-weight: 700;
+  color: var(--v7-ink);
+}
+
+.v8-page .wx-criteria dd {
+  margin: 0;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-raw {
+  margin: 6px 0;
+  border: 1px solid var(--v7-hair);
+  background: var(--v7-paper);
+}
+
+.v8-page .wx-raw summary {
+  min-height: var(--v7-touch);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--v7-ink);
+  cursor: pointer;
+}
+
+.v8-page .wx-raw pre {
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid var(--v7-hair);
+  font-family: var(--v7-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--v7-ink-2);
+}
+
+.v8-page .wx-evidence-links {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.v8-page .wx-evidence-links a {
+  color: var(--v7-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--v7-red);
+  text-underline-offset: 2px;
+}
+
+.v8-page .saved-weather {
+  margin: 1px 0 0;
+  font-family: var(--v7-mono);
+  font-size: 9.5px;
+  color: var(--v7-muted);
+}
+
+/* ── 정적 판독 페이지 안에 넣는 v8 카드 ──── */
+.v8-embed .wx-readout-block,
+.v7-embed .wx-readout-block {
+  margin-bottom: 10px;
+}
+
+.v8-embed .wx-embed-cross,
+.v7-embed .wx-embed-cross {
+  margin: 10px 0 14px;
+}
+
+.v8-embed .wx-embed-cross .wx-cross,
+.v7-embed .wx-embed-cross .wx-cross {
+  margin-bottom: 0;
+}
+
+/* ── 모바일 390px ────────────────────────── */
+@media (max-width: 720px) {
+  .v8-page .wx-controls {
+    gap: 5px;
+    padding: 6px 0 4px;
+  }
+  .v8-page .wx-control-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .v8-page .wx-control-label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 9px;
+  }
+  .v8-page .wx-control-label span {
+    display: inline;
+    margin-top: 0;
+    font-size: 8px;
+  }
+  .v8-page .wx-chip {
+    padding: 1px 4px;
+  }
+  .v8-page .wx-chip-name {
+    font-size: 12.5px;
+  }
+  .v8-page .wx-chip-sub {
+    font-size: 7px;
+  }
+  .v8-page .wx-chip--scenario {
+    padding: 0 6px;
+  }
+  .v8-page .wx-chip--scenario .wx-chip-name {
+    font-size: 11.5px;
+  }
+  .v8-page .wx-readout-block {
+    margin: 2px 0 7px;
+  }
+  .v8-page .wx-readout-block > div {
+    padding: 5px 0 5px;
+  }
+  .v8-page .wx-readout-kicker {
+    margin-bottom: 2px;
+    font-size: 8.5px;
+  }
+  .v8-page .wx-readout-line {
+    font-size: 11.5px;
+    margin-bottom: 2px;
+  }
+  .v8-page .wx-temp {
+    font-size: 17px;
+  }
+  .v8-page .wx-readout-verdict {
+    font-size: 10.5px;
+    margin-bottom: 2px;
+  }
+  .v8-page .wx-readout-stamp {
+    font-size: 8px;
+  }
+  .v8-page .wx-ticket {
+    padding: 10px 12px 10px;
+    box-shadow: 4px 4px 0 rgba(19, 26, 42, 0.1);
+  }
+  .v8-page .wx-ticket-head {
+    font-size: 8px;
+    padding-bottom: 4px;
+  }
+  .v8-page .wx-stamp {
+    margin: 5px 0 3px;
+  }
+  .v8-page .wx-stamp span {
+    font-size: 11.5px;
+    padding: 2px 6px 1px;
+  }
+  .v8-page .wx-crossline {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 1px;
+  }
+  .v8-page .wx-name {
+    font-size: 25px;
+  }
+  .v8-page .wx-meta {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .v8-page .wx-pop {
+    font-size: 8.5px;
+    margin-left: 2px;
+  }
+  .v8-page .wx-why {
+    font-size: 10.5px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+  .v8-page .wx-origin {
+    font-size: 10px;
+    margin-bottom: 5px;
+  }
+  .v8-page .wx-cta {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .v8-page .wx-subbtn {
+    font-size: 11.5px;
+  }
+  .v8-page .wx-next {
+    font-size: 7.5px;
+    margin-top: 5px;
+  }
+  .v8-page .wx-cross {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .v8-page .wx-ticket--side {
+    padding: 9px 11px 8px;
+  }
+  .v8-page .wx-ticket--side .wx-name--sm {
+    font-size: 18px;
+  }
+  .v8-page .wx-board {
+    padding-top: 8px;
+    margin-bottom: 12px;
+  }
+  .v8-page .wx-row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 6px 0 5px;
+  }
+  .v8-page .wx-row-name {
+    font-size: 12.5px;
+  }
+  .v8-page .wx-row-meta {
+    font-size: 9px;
+  }
+  .v8-page .wx-row .gr-origin--inline {
+    font-size: 9.5px;
+  }
+  .v8-page .wx-criteria div {
+    grid-template-columns: 40px minmax(0, 1fr);
+    font-size: 10px;
+  }
+  .v8-page .sheet-grid {
+    margin-top: 4px;
+  }
+}
+
+/* ── 데스크톱 넓은 화면 ──────────────────── */
+@media (min-width: 980px) {
+  .v8-page .lede {
+    padding: 16px 0 8px;
+  }
+  .v8-page .wx-control-row {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .v8-page .wx-chips {
+    flex-wrap: nowrap;
+  }
+  .v8-page .wx-chip {
+    flex: 0 0 auto;
+    min-width: 112px;
+    padding: 4px 14px;
+  }
+  .v8-page .wx-chip--scenario {
+    min-width: 0;
+    padding: 4px 16px;
+  }
+  .v8-page .wx-control-label span {
+    font-size: 9px;
+  }
+  .v8-page .wx-ticket {
+    padding: 20px 26px 18px;
+  }
+  .v8-page .wx-name {
+    font-size: 40px;
+  }
+  .v8-page .wx-crossline {
+    font-size: 16px;
+  }
+  .v8-page .wx-actions {
+    flex-wrap: nowrap;
+  }
+  .v8-page .wx-cta {
+    flex: 0 1 300px;
+  }
+  .v8-page .wx-subbtn {
+    flex: 0 0 132px;
+  }
+  .v8-page .wx-name--sm {
+    font-size: 24px;
+  }
+  .v8-page .wx-ticket--side .wx-name--sm {
+    font-size: 24px;
+  }
+  .v8-page .wx-board-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-page .wx-stamp {
+    transform: none;
+  }
+}
